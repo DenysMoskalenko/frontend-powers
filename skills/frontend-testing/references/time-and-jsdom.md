@@ -193,4 +193,4 @@ test("unstubGlobals removed them again", () => {
 });
 ```
 
-The second test depends on order only in one direction: it passes whether it runs first or after the stubbing test, which is the property it pins.
+The second test depends on order only in one direction: it passes whether it runs first or after the stubbing test, which is the property it pins. Before jsdom 31.1 its first line is `expect(window.matchMedia).toBeUndefined();`.

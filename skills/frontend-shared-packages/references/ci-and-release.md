@@ -1,7 +1,8 @@
 # CI, release and registry consumers
 
 The workspace CI, the additions a publishing workspace needs, the release procedure, the setup of
-an app in another repository, and the container build. Commands and messages are pnpm 12.29's;
+an app in another repository, and the container build. Commands and messages are pnpm 12.29's
+(the `--no-git-checks` error was last seen on 12.22);
 the release ran end to end against a local registry at pnpm 12.22, and a separate app installed, type-checked,
 tested and built the published packages.
 
