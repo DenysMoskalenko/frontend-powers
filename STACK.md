@@ -3,15 +3,15 @@
 One pick per concern. Decided 19 November 2026, revised 23 November 2026 after an outside
 specialist's review.
 
-Toolchain: Node 26.13, pnpm 12.22, TypeScript 7.0. python-powers (FastAPI) and rust-powers (axum)
+Toolchain: Node 26.15, pnpm 12.29, TypeScript 7.0. python-powers (FastAPI) and rust-powers (axum)
 are the sibling projects for the backends this frontend calls.
-Validated 23 November 2026 on the scaffold in `skills/frontend-scaffolding/assets/app/`:
-`pnpm install --frozen-lockfile`, `pnpm dedupe --check`, `pnpm check` (102 tests),
-`pnpm test:coverage` (lines 95.2 %, branches 91.5 %), `pnpm api:generate` with no drift,
-`pnpm build` (entry 149,474 B gzip), `pnpm test:e2e` (12 passed: Playwright against the production
+Validated 16 December 2026 on the scaffold in `skills/frontend-scaffolding/assets/app/`:
+`pnpm install --frozen-lockfile`, `pnpm dedupe --check`, `pnpm check` (107 tests),
+`pnpm test:coverage` (lines 95.2 %, branches 92.5 %), `pnpm api:generate` with no drift,
+`pnpm build` (entry 149,435 B gzip), `pnpm test:e2e` (12 passed: Playwright against the production
 build behind the generated headers, in the `chromium` and `phone` projects), and the Caddy
 container. The audit gate (`pnpm audit --prod --audit-level=high`, `pnpm audit signatures`) last
-ran on 22 November.
+ran on 16 December.
 
 Version policy: exact versions live only in the scaffold's `package.json` and `pnpm-lock.yaml`, the
 baseline every gate above ran on; this file and the skills name a package by its major (and the
@@ -146,9 +146,9 @@ audit (see Build).
   +0.4 KB gzip. Code therefore carries no new `useMemo`, `useCallback` or `memo`.
 - **Browser floor**: Baseline Widely Available on the audit date: the newest Chrome, Edge,
   Firefox and Safari released on or before the audit date minus 30 months, Firefox never below
-  128 (Tailwind 4 needs it). On 23 November 2026 `build.target` is
-  `["chrome125", "edge125", "firefox128", "safari17.5"]` (Chrome 125 and Safari 17.5 of May 2024;
-  `ios17.5` builds byte-identical output, so it is left out). It moves at every version audit
+  128 (Tailwind 4 needs it). On 16 December 2026 `build.target` is
+  `["chrome126", "edge126", "firefox128", "safari17.5"]` (Chrome 126 of June 2024, Safari 17.5 of
+  May 2024; `ios17.5` builds byte-identical output, so it is left out). It moves at every version audit
   (`maintenance/release-audit.md`), and every copy under `skills/` moves with it; the validator
   fails a stale one. At this floor `light-dark()` ships natively: the Lightning CSS rewrite and
   its "stays light after build" caveats are gone. Browser code never uses an API the floor
@@ -156,8 +156,8 @@ audit (see Build).
   `for await`. Vite's own default (`baseline-widely-available`, fixed at 2026-01-01) is lower and
   lowers syntax only.
 - **Bundle budget**: a plugin in `vite.config.ts` gzips the entry chunk, its static imports and its
-  CSS in `generateBundle` and fails the build over 160 KB. The scaffold measures 149,474 B
-  (23 November 2026), of which zod is about 24 KB because `validateSearch` stays in the entry
+  CSS in `generateBundle` and fails the build over 160 KB. The scaffold measures 149,435 B
+  (16 December 2026), of which zod is about 24 KB because `validateSearch` stays in the entry
   chunk. Headroom is not a
   reserve: a change that grows the entry first checks what can leave it (a dynamic import, a route
   chunk), then raises the budget by the measured growth in the same change, naming the cause.
@@ -209,7 +209,7 @@ audit (see Build).
   `defaultPendingComponent` replaces the old page on later navigations. The shell renders while
   the root match is pending: it reads router context through `useRouter().options.context` and
   never suspends. `shellComponent` is documented for server-rendered document shells; its
-  client-side behaviour is verified on router 1.170.46 (router-core 1.171.39), so every router
+  client-side behaviour is verified on router 1.171.0 (router-core 1.172.0), so every router
   upgrade reruns the first-load test in `src/routes/__root.test.tsx` and the slow-first-load
   spec in `e2e/smoke.spec.ts`.
 - A pending navigation shows one `role="progressbar"` named "Loading page" (visible after
@@ -530,19 +530,19 @@ audit (see Build).
 
 ## Watch
 
-Picks that held on 22 November 2026 against a close alternative, reviewed 23 November 2026. Each row is reopened only when
+Picks that held on 22 November 2026 against a close alternative, reviewed 16 December 2026. Each row is reopened only when
 its event happens; sizes are gzip.
 
 | Pick | Alternative | Why not now | Revisit when |
 |---|---|---|---|
 | TypeScript 7.0, Biome `types` domain | TypeScript 7.1 with typescript-eslint | 7.0 ships no compiler API; typescript-eslint 8.73 peers only on 7.1 prerelease builds | TypeScript 7.1 and a typescript-eslint release supporting it are both stable |
 | React Compiler through Babel (`@rolldown/plugin-babel`) | the native Oxc compiler, `react({ compiler: true })` | `@vitejs/plugin-react` calls it experimental; on the scaffold it built in about 250 ms against 0.8 to 1.25 s, same chunks, entry +96 B | `@vitejs/plugin-react` drops "experimental" from it |
-| Biome 2 with the GritQL boundary plugin | Oxlint (type-aware) with oxfmt | oxfmt is 0.79, pre-1.0; Biome is the baseline the sibling stacks share | oxfmt 1.0 ships and Oxlint can express the boundary rules |
+| Biome 2 with the GritQL boundary plugin | Oxlint (type-aware) with oxfmt | oxfmt is 0.83, pre-1.0; Biome is the baseline the sibling stacks share | oxfmt 1.0 ships and Oxlint can express the boundary rules |
 | jsdom for route tests | Vitest browser mode | moving rewrites `renderRoute` and the MSW setup (`vitest/browser` events, sealed-module mocking); the Node project already takes the tests that need no DOM (median run about 3.3 s, 102 tests, 23 November) | layout-dependent tests become common, such as the first app that must test a virtua list's rows |
 | jsdom 31 | a real browser engine | the scaffold suite passes unchanged on jsdom 31; its gaps (layout, the new CSS engine's computed styles) are left to Playwright | a jsdom release breaks a route test on behaviour all three browser engines agree on |
 | orval 8 | Kubb 5 | Kubb's client, zod and MSW plugins version independently (137 releases since May); orval ships weekly minors with no open regression in this config | orval releases stall for two months, or an 8.x regression in its react-query, zod or msw output stays open across a minor |
-| zod 4 classic | `zod/mini` (orval `variant: "mini"`), valibot 1.5 | scaffold entry 147,692 B against 130,979 B with `zod/mini` (-16.7 KB) and 124,975 B with valibot (-22.7 KB), measured 19 November; the entry is 149,474 B on 23 November; `zod/mini` moves every schema to the functional API, valibot's output has no limit constants and developer-facing messages | the entry budget binds after everything that can leave the entry has left |
-| TanStack Form 1 | TanStack Form 2 | 2.0 is an alpha (2.0.0-alpha.3, 23 October 2026) | 2.0 is released as stable, or `useFieldContext` checks the field's value type |
+| zod 4 classic | `zod/mini` (orval `variant: "mini"`), valibot 1.5 | scaffold entry 147,692 B against 130,979 B with `zod/mini` (-16.7 KB) and 124,975 B with valibot (-22.7 KB), measured 19 November; the entry is 149,435 B on 16 December; `zod/mini` moves every schema to the functional API, valibot's output has no limit constants and developer-facing messages | the entry budget binds after everything that can leave the entry has left |
+| TanStack Form 1 | TanStack Form 2 | 2.0 is an alpha (2.0.0-alpha.4, 13 December 2026) | 2.0 is released as stable, or `useFieldContext` checks the field's value type |
 | TanStack Router | React Router 8 data mode | no typed, validated search params; typegen is framework-mode only | React Router ships typed, validated search params in data mode |
 | Base UI | Ark UI 5 | both are clean under the CSP; Dialog, Select and Menu bundle to 74.9 KB with Base UI against 51.5 KB with Ark, but overlays load in route chunks and a switch migrates every kit | `src/shared/ui` breaks the entry budget, or Base UI's monthly minors stop |
 | i18next + react-i18next | Lingui 6 | Lingui's runtime is 4.5 KB against 22.7 KB (esbuild, React external), but it needs a macro compiler plugin and existing apps run i18next | a new app with no i18next code starts and the entry budget binds |
@@ -552,7 +552,7 @@ its event happens; sizes are gzip.
 | `Date` and `Intl` | `Temporal` | the browser floor lacks it (first in Chrome 144, Firefox 139 and Safari 27.3) | the floor reaches those versions |
 | `new URL` in `try`/`catch`; a `getReader()` loop over a stream | `URL.parse`; `for await` over a `ReadableStream` | `URL.parse` needs Chrome 126 and Safari 18, stream async iteration Safari 27 | the floor reaches them |
 | no `style-src-elem` in a CSP exception | `style-src-elem` to allow one `<style>` element | it needs Safari 26.2, above the floor; a Safari without it falls back to `style-src` | the floor reaches Safari 26.2 |
-| root `shellComponent` for the first-load shell | a root `pendingComponent` (remounts the header), a router `defaultPendingComponent` (replaces the old page on later navigations) | `shellComponent` is documented for server-rendered shells; its client-side behaviour is verified on router 1.170.46 only | every router upgrade: rerun the first-load test in `src/routes/__root.test.tsx` and the slow-first-load spec in `e2e/smoke.spec.ts` |
+| root `shellComponent` for the first-load shell | a root `pendingComponent` (remounts the header), a router `defaultPendingComponent` (replaces the old page on later navigations) | `shellComponent` is documented for server-rendered shells; its client-side behaviour is verified on router 1.171.0 only | every router upgrade: rerun the first-load test in `src/routes/__root.test.tsx` and the slow-first-load spec in `e2e/smoke.spec.ts` |
 | a 409 with field errors in `details` | the axum sibling's constant 409 body | the template's contract expects `details` naming the field; without it the form shows a form-level message | rust-powers sends field details on a conflict |
 | a Vite harness app for a UI kit | Storybook 10 | the harness checks the kit as a production build under the production CSP; Storybook adds a catalogue, controls and story tests, not that check | a kit is consumed by more than one team or reviewed by designers who need a catalogue; Storybook then sits beside the harness |
 | `.codex-plugin/plugin.json` | the root `plugin.json` of the portable Agent Plugins layout | Codex documents the current file as its compatibility fallback, and it installs | the Codex CLI's own scaffold stops emitting the compatibility layout; migrate with the sibling plugins |
@@ -666,8 +666,8 @@ first.
 What stays exact, and the validator checks every copy under `skills/`: the `devEngines` pnpm and
 Node and the Playwright image, against the scaffold's `package.json`, and the images below.
 
-Container images: `node:26.13.1-trixie-slim` (build stage), `caddy:2.11.9-alpine` (binary source),
-both pinned by digest in the scaffold's `Dockerfile`; `mcr.microsoft.com/playwright:v1.65.1-noble`
+Container images: `node:26.15.0-trixie-slim` (build stage), `caddy:2.11.9-alpine` (binary source),
+both pinned by digest in the scaffold's `Dockerfile`; `mcr.microsoft.com/playwright:v1.66.0-noble`
 in CI, pinned by digest like the CI `node` image. End-to-end services of the add-ons, pinned by
 digest where the skills show them: `quay.io/keycloak/keycloak:26.8.2`,
 `centrifugo/centrifugo:v6.10.3`.
@@ -691,7 +691,7 @@ app does when it first adds the package.
     "lucide-react": "1",
     "oidc-client-ts": "3",
     "react-i18next": "18",
-    "virtua": "0.55",
+    "virtua": "0.56",
     "zustand": "5"
   },
   "devDependencies": {

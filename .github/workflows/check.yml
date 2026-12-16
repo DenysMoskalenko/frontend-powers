@@ -37,9 +37,9 @@ jobs:
       - run: python3 scripts/validate_skills.py --strict --base origin/${{ github.base_ref }}
         if: github.event_name == 'pull_request'
       - run: python3 -B scripts/test_validate_skills.py
-      - run: pnpm dlx @j178/prek@0.5.11 run --all-files --config .pre-commit-config.yaml
+      - run: pnpm dlx @j178/prek@0.5.12 run --all-files --config .pre-commit-config.yaml
       # Needs no credentials: it checks the manifests, the marketplace file and each SKILL.md's YAML.
-      - run: pnpm dlx @anthropic-ai/claude-code@2.1.328 plugin validate --strict .
+      - run: pnpm dlx @anthropic-ai/claude-code@2.1.346 plugin validate --strict .
       - run: python3 scripts/check_snippets.py
 
   # The template's own gate, as a new app's CI runs it. The copy sits beside the checkout, outside the repository.

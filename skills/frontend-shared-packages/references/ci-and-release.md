@@ -140,7 +140,7 @@ jobs:
         app: [web, ui-harness]
     # Pinned by digest; the tag in the comment equals @playwright/test in the catalog. It carries the browsers.
     container:
-      image: mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # v1.65.1-noble
+      image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe # v1.66.0-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -210,7 +210,7 @@ stays as is):
    stage: e2e
 -  # Pinned by digest; the tag in the comment equals @playwright/test in package.json. It carries the browsers.
 +  # Pinned by digest; the tag in the comment equals @playwright/test in the catalog. It carries the browsers.
-   image: mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # v1.65.1-noble
+   image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe # v1.66.0-noble
 +  parallel:
 +    matrix:
 +      - APP: [web, ui-harness]
@@ -230,8 +230,8 @@ stays as is):
 ## Publishing additions
 
 `pnpm-workspace.yaml` gains the lockstep group and the registry for the scope (the URL is the key;
-pnpm 12 does not expand `${VAR}` in it and fails the command on one). Use pnpm 12.22.0 or later, the
-pinned version: before it, adding or changing a scoped registry let `pnpm install` reuse the
+pnpm 12 does not expand `${VAR}` in it and fails the command on one). Use pnpm 12.22 or later, as
+the pinned version is: before 12.22, adding or changing a scoped registry let `pnpm install` reuse the
 lockfile's verification and skip `minimumReleaseAge` and `trustPolicy` for the new registry.
 
 ```yaml
@@ -436,7 +436,7 @@ the workspace:
   Vitest compiles them and passes, and `import type` is erased. Inside the workspace the same
   imports work, because the link resolves outside `node_modules`.
 - A React or Base UI version other than the packages' peers installs with
-  `[WARN] Issues with peer dependencies found. Run "pnpm peers check" to list them.`, and
+  `✗ 1 peer dependency has issues: react (see "pnpm peers check")`, and
   `pnpm peers check` in CI turns it into a failure.
 
 ## Container build of one app

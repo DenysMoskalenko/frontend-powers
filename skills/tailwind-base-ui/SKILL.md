@@ -2,7 +2,7 @@
 name: tailwind-base-ui
 description: "Use when using or wrapping a Base UI (@base-ui/react) button, dialog, menu, select or toast in src/shared/ui, editing src/styles.css or Tailwind CSS 4 (@theme, light-dark(), @container, breakpoints), adding a colour token or dark mode, or adding any package that renders UI (chart, date picker, virtual list, icons, font) under a strict CSP; on style-src-elem, 'Applying inline style violates', noTailwindRestyledComponents, bg-[--var], tailwind.config.js. Not for visual direction (frontend-design), motion (animate), component API design (vercel-composition-patterns), or biome.json (frontend-tooling)."
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Tailwind 4 and Base UI

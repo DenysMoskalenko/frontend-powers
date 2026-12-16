@@ -2,12 +2,12 @@
 name: frontend-scaffolding
 description: "Use when creating a brand-new frontend from nothing: start, bootstrap or scaffold a new SPA, React app, admin panel, dashboard UI or web client for an OpenAPI backend in a directory without package.json. Copies a template with list, detail and form pages, Vitest, Biome, hooks, GitHub and GitLab CI, a container image and Cloudflare config, green from the first commit. Not for features in an existing app (frontend-project-structure), a second app (frontend-shared-packages) or tooling (frontend-tooling)."
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Frontend Scaffolding (Greenfield Only)
 
-Assumes pnpm 12.22, Node 26.13, Vite 8.3, TypeScript 7.0, orval 8.48, Playwright 1.65.
+Assumes pnpm 12.29, Node 26.15, Vite 8.4, TypeScript 7.0, orval 8.53, Playwright 1.66.
 
 ## Important
 
@@ -42,8 +42,8 @@ Assumes pnpm 12.22, Node 26.13, Vite 8.3, TypeScript 7.0, orval 8.48, Playwright
 
 ## 1. Prerequisites
 
-`git`, network access, and any `pnpm` on the `PATH` (it switches itself to 12.22.0). Without
-pnpm: `npm install --global pnpm@12.22.0`; on `EACCES` ask the user to install it, never `sudo`.
+`git`, network access, and any `pnpm` on the `PATH` (it switches itself to 12.29.0). Without
+pnpm: `npm install --global pnpm@12.29.0`; on `EACCES` ask the user to install it, never `sudo`.
 
 ## 2. Copy the template and rename
 
@@ -99,7 +99,7 @@ pnpm exec playwright install chromium webkit   # once per machine; on Linux add 
 `--with-deps` needs root; without root, ask the user to run
 `sudo pnpm exec playwright install-deps chromium webkit`.
 
-pnpm switches to 12.22.0 and installs Node 26.13.1 from `devEngines`; `pnpm` scripts and
+pnpm switches to 12.29.0 and installs Node 26.15.0 from `devEngines`; `pnpm` scripts and
 `pnpm exec` use that Node, a bare `node` does not. A frozen-lockfile error means `package.json`
 was edited: revert it.
 

@@ -169,7 +169,7 @@ reviewed diff instead of silently.
 | Key | What it would do |
 |---|---|
 | `override.query.useQuery: true` | also generates query getters for POST and DELETE (`getCreateOrderQueryKey`); GET operations already get queries and the rest mutations by default |
-| `override.query.mutationInvalidates` | its generated `onSuccess` calls `invalidateQueries` without returning it, so the mutation settles before the refetch, and the mutation getter's signature becomes `(queryClient, options)` |
+| `override.query.mutationInvalidates` | the mutation getter's signature becomes `(queryClient, options)`; before orval 8.53 its generated `onSuccess` also called `invalidateQueries` without returning it, so the mutation settled before the refetch |
 | `override.operations.<id>.query.useInfinite` | keys the query `['infinite', 'users', params]`, which `getListUsersQueryKey()` invalidation misses, and casts its options so a missing `getNextPageParam` compiles |
 | `runtimeValidation` (under `override.fetch` or `override.query`) | parses every own-backend response at runtime, shipping a schema per endpoint; the backend owns its contract and publishes it as `openapi.json`, and a response that breaks it is a backend bug to fix there |
 | `override.namingConvention.properties` | renames the TypeScript properties only; the JSON on the wire stays snake_case and no longer matches |

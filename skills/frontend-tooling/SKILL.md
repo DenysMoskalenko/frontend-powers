@@ -1,13 +1,13 @@
 ---
 name: frontend-tooling
-description: "Use when changing package.json scripts, pnpm-workspace.yaml, tsconfig.json, biome.json, vite.config.ts, knip.json, .pre-commit-config.yaml or the CI files, or adding, removing or upgrading a dependency — ERR_PNPM_NO_MATURE_MATCHING_VERSION, ERR_PNPM_IGNORED_BUILDS, Agent skills awaiting approval, allowBuilds, devEngines, TS5102 baseUrl, TS5108, biome-ignore, the entry budget, pnpm check or CI failing on config. Not for fixing one lint finding (frontend-code-style), import-boundary rules (frontend-project-structure), Dockerfile or headers (frontend-deploy), or a new app (frontend-scaffolding)."
+description: "Use when changing package.json scripts, pnpm-workspace.yaml, tsconfig.json, biome.json, vite.config.ts, knip.json, .pre-commit-config.yaml or the CI files, or adding, removing or upgrading a dependency — ERR_PNPM_NO_MATURE_MATCHING_VERSION, ERR_PNPM_IGNORED_BUILDS, Packages awaiting approval, allowBuilds, devEngines, TS5102 baseUrl, TS5108, biome-ignore, the entry budget, pnpm check or CI failing on config. Not for fixing one lint finding (frontend-code-style), import-boundary rules (frontend-project-structure), Dockerfile or headers (frontend-deploy), or a new app (frontend-scaffolding)."
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Frontend Tooling
 
-Assumes pnpm 12.22, Node 26.13, TypeScript 7.0, Vite 8.3, @vitejs/plugin-react 6.3, Biome 2.6, Vitest 5.1, knip 6.46, prek 0.5, Playwright 1.65.
+Assumes pnpm 12.29, Node 26.15, TypeScript 7.0, Vite 8.4, @vitejs/plugin-react 6.3, Biome 2.6, Vitest 5.1, knip 6.56, prek 0.5, Playwright 1.66.
 
 Names such as `apiFetch`, `ApiError`, `createAppRouter`, `renderRoute` and the `pnpm` scripts come from the frontend-scaffolding template. In a project built differently, read its own modules, helpers, scripts and libraries and use those (a helper with the same name may have another shape), and say so when it has no equivalent instead of adding one, or a package this skill assumes, unasked. Apply these rules to new code; when editing existing code, keep its public contract, structure and tuned configuration, even where a table below calls the pattern older, and report differences instead of rewriting, unless asked. The project's own plan and architecture documents win over this skill. If the project pins another major of a package than the line above, or an older minor, check the API or configuration key in the installed package before using it, follow the project and say which rules do not apply.
 
@@ -30,7 +30,7 @@ Names such as `apiFetch`, `ApiError`, `createAppRouter`, `renderRoute` and the `
 ## References
 
 - `references/package-and-pnpm.md` — `package.json` (without its dependency lists) and
-  `pnpm-workspace.yaml` verbatim, the pnpm 12.22 error output and fix for each install failure,
+  `pnpm-workspace.yaml` verbatim, the pnpm 12.29 error output and fix for each install failure,
   upgrades, lockfile, audit, bumping pnpm or Node. Open it before touching a dependency or when
   an install fails.
 - `references/typescript-biome-knip.md` — `tsconfig.json`, `biome.json`, `boundaries.grit` and
@@ -78,7 +78,7 @@ Never delete the lockfile.
 
 ## Runtime and package manager
 
-`devEngines` pins pnpm 12.22.0 and Node 26.13.1 with `onFail: "download"`: any pnpm 12 switches
+`devEngines` pins pnpm 12.29.0 and Node 26.15.0 with `onFail: "download"`: any pnpm 12 switches
 to the pin and installs that Node into `node_modules`. Images bootstrap with
 `npm install --global pnpm@$PNPM_VERSION`. A bump edits `devEngines`, `.gitlab-ci.yml` and the
 Dockerfile in one commit. `pnpm outdated` lists both pins, as `pnpm (dev)` and `node (dev)`; the
@@ -118,6 +118,8 @@ Fixing one finding in code is `frontend-code-style`'s; Dockerfile, wrangler and 
 | `.nvmrc`, `actions/setup-node`, `pnpm/action-setup` | `devEngines.runtime`; `pnpm/setup` installs pnpm, Node and dependencies in one step |
 | `.npmrc` `save-exact=true`, `npm_config_store_dir` | `saveExact` in `pnpm-workspace.yaml`; `PNPM_CONFIG_STORE_DIR` |
 | `packageManagerStrict` | removed: `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS` |
+| `auditConfig.ignoreGhsas` | `audit.ignore`; pnpm 12.28 warns that pnpm 13 will not read `auditConfig` |
+| `Agent skills awaiting approval: <pkg>.` (before pnpm 12.23) | `Packages awaiting approval:` with `<pkg>  skills` under it; decline the same way |
 | `"baseUrl": "."`, `"moduleResolution": "node"` | `paths` alone, `module: "preserve"`; TS5102 and TS5108 in TypeScript 7 |
 | `tsconfig.app.json` + `tsconfig.node.json` + `references`, `tsc -b` | one `tsconfig.json`, `tsc` |
 | `build.rollupOptions`, `output.manualChunks`, `advancedChunks` | `build.rolldownOptions.output.codeSplitting` (the scaffold's one group is zod's) |

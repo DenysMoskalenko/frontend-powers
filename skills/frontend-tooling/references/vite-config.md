@@ -145,8 +145,8 @@ export default defineConfig({
   ],
   build: {
     // The browser floor: Baseline Widely Available at the last version audit (the newest releases on
-    // or before 23 May 2024), Firefox raised to 128 for Tailwind 4. It moves at every audit.
-    target: ["chrome125", "edge125", "firefox128", "safari17.5"],
+    // or before 16 June 2024), Firefox raised to 128 for Tailwind 4. It moves at every audit.
+    target: ["chrome126", "edge126", "firefox128", "safari17.5"],
     // An inlined data: URL would need data: in the CSP's img-src and font-src.
     assetsInlineLimit: 0,
     // Written for the error tracker's upload, never referenced from the bundle, never deployed.
@@ -307,7 +307,7 @@ RolldownError: entry + static imports: <n> B gzip (budget 160000 B)
 
 ### The browser floor
 
-`build.target` is `chrome125`, `edge125`, `firefox128`, `safari17.5`: the browsers that are
+`build.target` is `chrome126`, `edge126`, `firefox128`, `safari17.5`: the browsers that are
 Baseline Widely Available on the date of the last version audit (the newest releases at least 30
 months old), with Firefox never below 128, which Tailwind 4 needs. It moves at every version
 audit, never between them. Vite 8's own default (`baseline-widely-available`) is a fixed, older

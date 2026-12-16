@@ -93,7 +93,7 @@ A test that provokes an HTTP error status still passes: the browser's "Failed to
 | Project | Device | For |
 |---|---|---|
 | `chromium` | `devices["Desktop Chrome"]` | the desktop layout in the engine most users run |
-| `phone` | `devices["iPhone 17e"]`: WebKit, 390 × 664, touch | the narrow layout (with `expectNoSidewaysScroll`) and bugs only Safari's engine has |
+| `phone` | `devices["iPhone 17e"]`: WebKit, 390 × 651, touch | the narrow layout (with `expectNoSidewaysScroll`) and bugs only Safari's engine has |
 
 The `phone` project runs the WebKit that ships with `@playwright/test`, which is newer than the oldest browsers the app supports, so neither project catches an API or CSS feature missing on the floor; that rule is `frontend-code-style`'s, and the floor `frontend-tooling`'s. Locally, install both engines once with `pnpm exec playwright install chromium webkit`; the CI image carries them. `--project=chromium` runs one.
 

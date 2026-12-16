@@ -14,17 +14,17 @@ including the rejected alternatives.
 
 | Package | Tested with | Role |
 | --- | --- | --- |
-| Node, pnpm | 26.13, 12.22 | runtime and package manager, pinned in `devEngines` |
+| Node, pnpm | 26.15, 12.29 | runtime and package manager, pinned in `devEngines` |
 | TypeScript | 7.0 | the native compiler, one strict `tsconfig.json` |
-| Vite, `@vitejs/plugin-react` | 8.3, 6.3 | build on Rolldown, React Compiler on in dev, build and tests |
+| Vite, `@vitejs/plugin-react` | 8.4, 6.3 | build on Rolldown, React Compiler on in dev, build and tests |
 | React | 19.3 | UI library |
-| TanStack Router, Query | 1.170, 5.108 | file routes and loaders; server state |
-| orval | 8.48 | query hooks, zod schemas and MSW handlers from a committed `openapi.json` |
+| TanStack Router, Query | 1.171, 5.108 | file routes and loaders; server state |
+| orval | 8.53 | query hooks, zod schemas and MSW handlers from a committed `openapi.json` |
 | zod, TanStack Form | 4.6, 1.33 | validation at trust boundaries; forms |
 | Tailwind CSS, `@base-ui/react` | 4.3, 1.9 | static CSS and unstyled accessible parts |
-| Biome, knip | 2.6, 6.46 | lint, format, module boundaries, dead code |
-| Vitest, MSW, Playwright | 5.1, 3.0, 1.65 | route integration tests and end-to-end tests |
-| wrangler, Caddy | 4.165, 2.11 | Cloudflare static assets, or a container on `scratch` |
+| Biome, knip | 2.6, 6.56 | lint, format, module boundaries, dead code |
+| Vitest, MSW, Playwright | 5.1, 3.0, 1.66 | route integration tests and end-to-end tests |
+| wrangler, Caddy | 4.173, 2.11 | Cloudflare static assets, or a container on `scratch` |
 
 A new app starts on the template's tested versions and moves every package whose newest release
 past the three-day cooldown keeps its major to that release. Add-ons are listed in STACK.md by the major

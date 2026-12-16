@@ -119,14 +119,14 @@ MSW 3 does not touch timers; a handler that calls `delay(ms)` needs the same `ad
 
 ## jsdom gaps
 
-Measured in jsdom 31.0 under the scaffold's setup.
+Measured in jsdom 31.0 under the scaffold's setup; the `matchMedia` row in jsdom 31.3.
 
 | Missing or different | What happens | Do |
 |---|---|---|
 | Layout: `getBoundingClientRect()` and `offsetWidth`/`offsetHeight` are `0` | a virtualized list renders no rows; anything measured has size zero | assert layout in Playwright; when a component only needs a size to render, `vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(40)` (restored by `restoreMocks`) |
 | `window.scrollTo`, `scrollBy`: "Not implemented" | the router calls `scrollTo` on every navigation | `src/test/setup-dom.ts` assigns a no-op `scrollTo`; add others there the same way when a component calls them |
 | `Element.prototype.scrollIntoView` is `undefined` | `TypeError: … is not a function` in the component | add `Element.prototype.scrollIntoView = () => {};` beside the `scrollTo` line in `src/test/setup-dom.ts` |
-| `matchMedia` is `undefined` | `TypeError` on first render of anything reading a media query | `stubMatchMedia` below, per test |
+| `matchMedia` answers for a fixed light 1024 × 768 screen (since jsdom 31.1; `undefined` before) | a dark-theme or narrow-layout test gets the default answer | `stubMatchMedia` below, per test |
 | `ResizeObserver`, `IntersectionObserver` are `undefined` | `ReferenceError` on mount | `stubObservers` below, per test; what they would observe is Playwright's |
 | The platform `reportError` only dispatches an `error` event and logs `Uncaught [Error: …]` to the virtual console | a reported error would pass the test, so the setup file replaces it with one that records each call and fails the test after its body | a test that expects a report: `vi.stubGlobal("reportError", vi.fn())` and assert the call, as `src/app/error-reporting.dom.test.ts` does |
 | A focused element that becomes disabled or hidden keeps focus until the next animation frame, then blurs to `body` | `expect(document.body).toHaveFocus()` right after the change fails | `await waitFor(() => expect(document.body).toHaveFocus())`, or assert where the app moves focus next |
@@ -146,7 +146,7 @@ Add these to `src/test/` when the first component needs them, not before:
 // file: src/test/browser-stubs.ts
 import { vi } from "vitest";
 
-/** jsdom has no matchMedia: answers each query with `matches(query)`. Removed after the test. */
+/** Overrides jsdom's fixed matchMedia answers with `matches(query)`. Removed after the test. */
 export function stubMatchMedia(matches: (query: string) => boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: matches(query),
@@ -188,7 +188,7 @@ test("the stubs answer like the platform for the duration of one test", () => {
 });
 
 test("unstubGlobals removed them again", () => {
-  expect(window.matchMedia).toBeUndefined();
+  expect(window.matchMedia("(prefers-color-scheme: dark)").matches).toBe(false);
   expect(globalThis.ResizeObserver).toBeUndefined();
 });
 ```

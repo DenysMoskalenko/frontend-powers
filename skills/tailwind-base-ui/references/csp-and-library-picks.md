@@ -254,7 +254,7 @@ export function UsersGrid({ users }: { users: UserResponse[] }) {
 }
 ```
 
-The install prints `Agent skills awaiting approval: @tanstack/react-table.`: decline with
+The install lists `@tanstack/react-table  skills` under `Packages awaiting approval:`: decline with
 `pnpm approve '!@tanstack/react-table'`, which writes `skills: false` under `permissions` in
 `pnpm-workspace.yaml`, as the scaffold does for the router.
 

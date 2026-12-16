@@ -240,7 +240,7 @@ versions are not checked: skill text names majors, and a version noted where a f
 of a row under a `Prior-version` heading, and reports `file:line`, the name, the version found
 and the pin. It also
 checks the browser floor: STACK.md states it as one `build.target` list
-(`["chrome125", "edge125", "firefox128", "safari17.5"]`), and every `chrome<N>`, `edge<N>`,
+(`["chrome126", "edge126", "firefox128", "safari17.5"]`), and every `chrome<N>`, `edge<N>`,
 `firefox<N>`, `safari<N.N>` or `ios<N.N>` token in any file under `skills/` (the template's
 `vite.config.ts` included) must equal it, as must a prose version (`Firefox 128 and Safari 17.5`)
 in a markdown sentence or table cell that contains the word floor. A version the clause before it

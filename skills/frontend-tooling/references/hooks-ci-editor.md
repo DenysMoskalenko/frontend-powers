@@ -170,7 +170,7 @@ jobs:
     timeout-minutes: 20
     # Pinned by digest; the tag in the comment equals @playwright/test in package.json. It carries the browsers.
     container:
-      image: mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # v1.65.1-noble
+      image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe # v1.66.0-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -218,14 +218,14 @@ workflow:
     on_new_commit: interruptible
 
 variables:
-  PNPM_VERSION: 12.22.0
+  PNPM_VERSION: 12.29.0
   PNPM_CONFIG_STORE_DIR: $CI_PROJECT_DIR/.pnpm-store
   # A placeholder: this build proves the bundle compiles and fits its budget; deploys build per environment.
   PUBLIC_API_ORIGIN: https://api.example.com
 
 default:
   # Pinned by digest, like the Dockerfile; the tag is in the comment.
-  image: node@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc # 26.13.1-trixie-slim
+  image: node@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 # 26.15.0-trixie-slim
   interruptible: true
   # Node 26 ships no corepack. pnpm then switches to devEngines.packageManager and installs devEngines.runtime.
   before_script:
@@ -296,7 +296,7 @@ e2e:
   extends: .not-scheduled
   stage: e2e
   # Pinned by digest; the tag in the comment equals @playwright/test in package.json. It carries the browsers.
-  image: mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579 # v1.65.1-noble
+  image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe # v1.66.0-noble
   script:
     - pnpm test:e2e
   artifacts:

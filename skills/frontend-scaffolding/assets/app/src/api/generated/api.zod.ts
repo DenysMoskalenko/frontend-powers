@@ -12,6 +12,7 @@ import * as zod from 'zod';
  * @summary List users, newest first.
  */
 export const listUsersQueryLimitDefault = 20;
+export const listUsersQueryLimitMin = 1;
 export const listUsersQueryLimitMax = 100;
 
 export const listUsersQueryOffsetDefault = 0;
@@ -21,7 +22,7 @@ export const listUsersQueryOffsetMax = 10000;
 
 
 export const ListUsersQueryParams = zod.object({
-  "limit": zod.int().min(1).max(listUsersQueryLimitMax).default(listUsersQueryLimitDefault),
+  "limit": zod.int().min(listUsersQueryLimitMin).max(listUsersQueryLimitMax).default(listUsersQueryLimitDefault),
   "offset": zod.int().min(listUsersQueryOffsetMin).max(listUsersQueryOffsetMax).default(listUsersQueryOffsetDefault)
 })
 
@@ -51,13 +52,14 @@ export const ListUsersResponse = zod.object({
  * 422 when the body fails validation, 409 when the email is taken.
  * @summary Create a user.
  */
+export const createUserBodyNameMin = 1;
 export const createUserBodyNameMax = 100;
 
 
 
 export const CreateUserBody = zod.object({
   "email": zod.email(),
-  "name": zod.string().min(1).max(createUserBodyNameMax)
+  "name": zod.string().min(createUserBodyNameMin).max(createUserBodyNameMax)
 })
 
 export const CreateUserResponse = zod.object({
