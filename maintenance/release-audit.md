@@ -205,7 +205,7 @@ Cut-off: the three-day cooldown on 16 December 2026 at 21:00Z, so 13 December 21
 
 | Moved | From | To | Why it matters |
 |---|---|---|---|
-| pnpm (`devEngines`, CI, Dockerfile) | 12.22.0 | 12.29.0 | 12.23 lists skill approvals as `Packages awaiting approval:`; 12.24 rewords the peer warning and writes keys in the file's quote style; 12.26 refuses a `devEngines.runtime` Node inside the cooldown; 12.28 makes `pnpm audit --ignore` write `audit.ignore` and deprecates `auditConfig` |
+| pnpm (`devEngines`, CI, Dockerfile) | 12.22.0 | 12.29.0 | 12.23 lists skill approvals as `Packages awaiting approval:`; 12.24 rewords the peer warning, writes keys in the file's quote style and warns about an `allowBuilds` entry no dependency matches (`workerd` after `pnpm remove wrangler`); 12.26 refuses a `devEngines.runtime` Node inside the cooldown; 12.28 makes `pnpm audit --ignore` write `audit.ignore` and deprecates `auditConfig` |
 | Node (`devEngines`, `node` image) | 26.13.1 | 26.15.0 | security release; no skill claim changes |
 | orval | 8.48.0 | 8.53.0 | 8.53 fixes GHSA-58mc-22m2-xq2p and makes `mutationInvalidates` return the invalidation; 8.52 generates a stream function and no key for a `text/event-stream` operation; 8.49 drops `@orval/zod`'s TypeScript 6; the client regenerates with typed query keys and `...Min` constants |
 | jsdom | 31.0.1 | 31.3.0 | 31.1 adds `window.matchMedia`, which broke the stub test in `frontend-testing` |
@@ -225,8 +225,9 @@ Held back:
 - Keycloak 26.8.3 (15 December; 37 security fixes, CVE-2026-127227 and CVE-2026-114461 among
   them) and Centrifugo v6.10.6 (14 December; rebuilt on Go and `x/net` releases scanners no longer
   flag). Both are inside the cooldown and fix advisories, but neither move was proven: the add-on
-  verify copy that `make snippets` builds lacks the add-on's hand-applied steps, so its end-to-end
-  specs never reach Keycloak's form. The 26.8.2 tag was re-pushed on 7 and 14 December with no
+  verify copy that `make snippets` builds lacks the add-on's hand-applied steps (`PUBLIC_AUTH_ORIGIN`
+  in `vite.config.ts`'s `PUBLIC_ENV`, the protected routes under `_signed-in/`), so its bundle has no
+  auth origin and its end-to-end specs never reach Keycloak's form; Centrifugo's were not run. The 26.8.2 tag was re-pushed on 7 and 14 December with no
   published reason, so the pinned digest `7e66a96e…` stays too. Centrifugo v6.10.5 (6 December,
   past the cut-off) fixes GHSA-3r6c-vgv7-h9mr, which enforces `allowed_origins` on HTTP-streaming
   and SSE only; the skill connects over WebSocket, so it waits for the same proof as v6.10.6.
@@ -257,8 +258,7 @@ For the next audit:
 - Proposals for the owner, not applied: orval's typed keys make the explicit
   `getQueryData<T>`/`setQueryData<T>` generics redundant; orval's `...Min` constants could replace
   `.min(1)` in the form examples (the evals match the literal); orval's generated stream function
-  against `apiEvents`; pnpm 12.24 warns about the `workerd: false` entry left after
-  `pnpm remove wrangler`; wrangler 4.173 recommends Cloudflare's `cf` CLI; Biome 2.6.9 to 2.6.11 add
+  against `apiEvents`; wrangler 4.173 recommends Cloudflare's `cf` CLI; Biome 2.6.9 to 2.6.11 add
   nursery rules for Tailwind and TanStack Query.
 
 ## Browser floor of 16 December 2026
