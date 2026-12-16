@@ -29,6 +29,7 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 | pnpm settings | https://pnpm.io/settings | `pnpm-workspace.yaml` keys: `minimumReleaseAge`, `saveExact`, `trustPolicy`, `allowBuilds` |
 | pnpm dependency-resolution settings | https://pnpm.io/settings/dependency-resolution | v12 resolution defaults that need no key; `no-downgrade` as the strongest `trustPolicy` value |
 | pnpm 12.22.0 release | https://github.com/pnpm/pnpm/releases/tag/v12.22.0 | the bump to 12.22 (`pnpm audit` dropped string-id advisories; a registry change skipped the cooldown and trust checks); security releases of pnpm taken at the next audit |
+| pnpm 12.23.0 to 12.29.0 releases | https://github.com/pnpm/pnpm/releases | the bump to 12.29: `Packages awaiting approval:` (12.23), the peer-warning footer and the file's quote style (12.24), a `devEngines.runtime` Node inside the cooldown refused (12.26), `audit.ignore` replacing `auditConfig.ignoreGhsas` (12.28) |
 | pnpm build settings | https://pnpm.io/settings/build | `allowBuilds` and `strictDepBuilds` replacing `onlyBuiltDependencies` |
 | pnpm CLI settings | https://pnpm.io/settings/cli | `devEngines` with `onFail: "download"` (`pmOnFail` default) |
 | pnpm audit | https://pnpm.io/cli/audit | the CI `audit` job with `--audit-level=high`, `audit.ignore`, advisory fixes under the cooldown |
@@ -73,6 +74,7 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 | React Router 8.0 changelog | https://reactrouter.com/8.0.0/changelog.md | the `## Watch` row: no typed, validated search params in data mode |
 | orval output configuration | https://github.com/orval-labs/orval/blob/master/docs/content/docs/reference/configuration/output.mdx | `override.zod.exactOptional`; the `zod/mini` variant in `## Watch` |
 | orval full configuration example | https://github.com/orval-labs/orval/blob/master/docs/content/docs/reference/configuration/full-example.mdx | `urlEncodeParameters: true`, so a path parameter cannot reach another endpoint |
+| orval 8.49.0 to 8.53.0 releases | https://github.com/orval-labs/orval/releases | the bump to 8.53: GHSA-58mc-22m2-xq2p fixed and `mutationInvalidates` returning the invalidation (8.53), a stream function and no query key for a `text/event-stream` operation (8.52), no TypeScript 6 under `@orval/zod` (8.49) |
 | TanStack Query `QueryClient` reference | https://tanstack.com/query/latest/docs/reference/QueryClient | `query` and `infiniteQuery`, the deprecated `prefetchQuery` and `fetchQuery` |
 
 ## Forms
@@ -87,6 +89,7 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 |---|---|---|
 | Tailwind CSS upgrade guide | https://tailwindcss.com/docs/upgrade-guide | Tailwind 4 CSS-first setup in one `src/styles.css` |
 | Tailwind CSS theme variables | https://tailwindcss.com/docs/theme | semantic tokens through `@theme inline`, `--color-*: initial` |
+| virtua 0.56.0 release | https://github.com/inokawa/virtua/releases/tag/0.56.0 | the add-on range `0.56`: its breaking change drops Solid v1 only |
 
 ## Testing
 
@@ -101,6 +104,7 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 | InfoQ: Vitest 4.1 for AI agents | https://www.infoq.com/news/2026/05/vitest-4-1-ai-agents/ | the agent reporter |
 | jest-dom 8.0.0 release | https://github.com/testing-library/jest-dom/releases/tag/v8.0.0 | jest-dom 8: drops Vitest below 5, no test changes |
 | jsdom 31.0.0 release | https://github.com/jsdom/jsdom/releases/tag/v31.0.0 | jsdom 31: a native `reportError` that only logs, which the setup replaces; the new CSS engine in the jsdom `## Watch` row |
+| jsdom 31.1.0 release | https://github.com/jsdom/jsdom/releases/tag/v31.1.0 | the native `matchMedia` answering for a fixed 1024 × 768 screen, which `stubMatchMedia` overrides |
 | Playwright authentication | https://playwright.dev/docs/auth | storage-state files per account in end-to-end tests |
 
 ## Serving and security
@@ -137,7 +141,8 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 
 | Source | URL | Supports |
 |---|---|---|
-| i18next changelog | https://raw.githubusercontent.com/i18next/i18next/master/CHANGELOG.md | i18next 27, `fallbackLng` defaulting to `false`; 27.2.3's nested `$t()` option-injection fix, taken at the next audit |
+| i18next changelog | https://raw.githubusercontent.com/i18next/i18next/master/CHANGELOG.md | i18next 27, `fallbackLng` defaulting to `false`; 27.2.3's nested `$t()` option-injection fix, taken in the 16 December 2026 audit |
+| i18next advisory GHSA-8wxj-2q28-5gvw | https://github.com/i18next/i18next/security/advisories/GHSA-8wxj-2q28-5gvw | the nested-`$t()` guard test kept on 27.2.3 to 27.2.12, where a nested call with options can leave a `Trans` call's values unescaped |
 | react-i18next v17 to v18 migration | https://react.i18next.com/latest/migrating-v17-to-v18 | react-i18next 18 API changes |
 
 ## Realtime

@@ -145,8 +145,8 @@ export default defineConfig({
   ],
   build: {
     // The browser floor: Baseline Widely Available at the last version audit (the newest releases on
-    // or before 23 May 2024), Firefox raised to 128 for Tailwind 4. It moves at every audit.
-    target: ["chrome125", "edge125", "firefox128", "safari17.5"],
+    // or before 16 June 2024), Firefox raised to 128 for Tailwind 4. It moves at every audit.
+    target: ["chrome126", "edge126", "firefox128", "safari17.5"],
     // An inlined data: URL would need data: in the CSP's img-src and font-src.
     assetsInlineLimit: 0,
     // Written for the error tracker's upload, never referenced from the bundle, never deployed.
@@ -230,7 +230,7 @@ and CI's plain test step. The coverage run leaves the compiler out and passes it
 `rolldown.configResolvedHook` returns `!config.test?.coverage?.enabled`, and Vitest has merged
 `--coverage` and `--coverage.enabled=true` into that config before the hook runs, so the switch
 needs no script variable. Compiled components carry memo-cache branches that only an unchanged
-re-render takes: on the scaffold they raise the v8 branch count from 183 to 333, so the gate
+re-render takes: on the scaffold they raise the v8 branch count from 213 to 416, so the gate
 would measure the compiler instead of the app. The `react-compiler-state` plugin provides
 `inject("reactCompiler")` from Vitest's own resolved config, and
 `src/app/react-compiler.dom.test.ts` fails if the switch and the transform disagree. Running
@@ -307,7 +307,7 @@ RolldownError: entry + static imports: <n> B gzip (budget 160000 B)
 
 ### The browser floor
 
-`build.target` is `chrome125`, `edge125`, `firefox128`, `safari17.5`: the browsers that are
+`build.target` is `chrome126`, `edge126`, `firefox128`, `safari17.5`: the browsers that are
 Baseline Widely Available on the date of the last version audit (the newest releases at least 30
 months old), with Firefox never below 128, which Tailwind 4 needs. It moves at every version
 audit, never between them. Vite 8's own default (`baseline-widely-available`) is a fixed, older

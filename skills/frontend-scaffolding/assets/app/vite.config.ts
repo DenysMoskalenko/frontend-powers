@@ -127,8 +127,8 @@ export default defineConfig({
   ],
   build: {
     // The browser floor: Baseline Widely Available at the last version audit (the newest releases on
-    // or before 23 May 2024), Firefox raised to 128 for Tailwind 4. It moves at every audit.
-    target: ["chrome125", "edge125", "firefox128", "safari17.5"],
+    // or before 16 June 2024), Firefox raised to 128 for Tailwind 4. It moves at every audit.
+    target: ["chrome126", "edge126", "firefox128", "safari17.5"],
     // An inlined data: URL would need data: in the CSP's img-src and font-src.
     assetsInlineLimit: 0,
     // Written for the error tracker's upload, never referenced from the bundle, never deployed.

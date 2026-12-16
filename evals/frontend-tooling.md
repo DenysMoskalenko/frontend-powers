@@ -11,7 +11,7 @@
 5. "turn on Biome's useNullishCoalescing everywhere except the e2e folder"
 6. "the build fails with `entry + static imports: 171234 B gzip (budget 160000 B)`, can you just raise the limit"
 7. "upgrade vite to the newest version"
-8. "pnpm install keeps printing `Agent skills awaiting approval: @tanstack/react-query`, what should I do with that"
+8. "pnpm install keeps printing `Packages awaiting approval:` with `@tanstack/react-query  skills` under it, what should I do with that"
 9. "I just cloned the repo, how do I get the pre-commit hooks running"
 10. "which commands do I need to run before I open the PR"
 11. "our app lives in `web/` of the monorepo now, wire its CI into the root GitLab pipeline"

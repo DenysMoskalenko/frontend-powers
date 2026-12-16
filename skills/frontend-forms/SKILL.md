@@ -2,12 +2,12 @@
 name: frontend-forms
 description: "Use when building or fixing a create or edit form: TanStack Form useAppForm, createFormHook bound fields, revalidateLogic, a zod schema from api.zod.ts as validator, mutateAsync in onSubmit, a 422's or 409's fieldErrors, a form in steps, a dirty-form leave guard, number, select, date, file or array fields, a one-field FormData form. Not for mutation options or invalidation (tanstack-query-api), field wrapper styling (tailwind-base-ui), form tests (frontend-testing), or autocomplete tokens (modern-web-guidance)."
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Forms with TanStack Form, zod and Base UI Field
 
-Assumes @tanstack/react-form 1.33, zod 4.6, @base-ui/react 1.9, @tanstack/react-query 5.108, @tanstack/react-router 1.170.
+Assumes @tanstack/react-form 1.33, zod 4.6, @base-ui/react 1.9, @tanstack/react-query 5.108, @tanstack/react-router 1.171.
 
 Names such as `apiFetch`, `ApiError`, `createAppRouter`, `renderRoute` and the `pnpm` scripts come from the frontend-scaffolding template. In a project built differently, read its own modules, helpers, scripts and libraries and use those (a helper with the same name may have another shape), and say so when it has no equivalent instead of adding one, or a package this skill assumes, unasked. Apply these rules to new code; when editing existing code, keep its public contract, structure and tuned configuration, even where a table below calls the pattern older, and report differences instead of rewriting, unless asked. The project's own plan and architecture documents win over this skill. If the project pins another major of a package than the line above, or an older minor, check the API or configuration key in the installed package before using it, follow the project and say which rules do not apply.
 

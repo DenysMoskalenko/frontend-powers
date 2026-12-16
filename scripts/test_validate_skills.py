@@ -338,10 +338,10 @@ case("floor_missing_in_stack", lambda c: sub(c, "STACK.md", r'\["chrome\d+"', '[
 
 def move_floor_by_the_book(c: Path) -> None:
     """The floor moves in STACK.md only: the template and every skill copy are reported."""
-    sub(c, "STACK.md", r'\["chrome\d+", "edge\d+"', '["chrome126", "edge126"')
+    sub(c, "STACK.md", r'\["chrome\d+", "edge\d+"', '["chrome999", "edge999"')
 
 
-case("floor_move_lists_stale_copies", move_floor_by_the_book, floor_error(r"chrome125", file=r"skills/frontend-scaffolding/assets/app/vite\.config\.ts"))
+case("floor_move_lists_stale_copies", move_floor_by_the_book, floor_error(r"chrome\d+", file=r"skills/frontend-scaffolding/assets/app/vite\.config\.ts"))
 
 # --base
 case("base_unknown_ref", lambda c: None, r"git diff against 'no-such-ref' failed", "--base", "no-such-ref", git=True, baseline_clean=False)

@@ -199,6 +199,79 @@ loop, since stream async iteration needs Safari 27. Next floor moves: Chrome 126
 Edge 126, Firefox stays 128, Safari 17.6 (29 July 2024), once the audit date passes 30 months
 after them. Nothing runs on a real floor browser: Playwright's engines are current builds.
 
+## Audit of 16 December 2026
+
+Cut-off: the three-day cooldown on 16 December 2026 at 21:00Z, so 13 December 21:00Z.
+
+| Moved | From | To | Why it matters |
+|---|---|---|---|
+| pnpm (`devEngines`, CI, Dockerfile) | 12.22.0 | 12.29.0 | 12.23 lists skill approvals as `Packages awaiting approval:`; 12.24 rewords the peer warning, writes keys in the file's quote style and warns about an `allowBuilds` entry no dependency matches (`workerd` after `pnpm remove wrangler`); 12.26 refuses a `devEngines.runtime` Node inside the cooldown; 12.28 makes `pnpm audit --ignore` write `audit.ignore` and deprecates `auditConfig` |
+| Node (`devEngines`, `node` image) | 26.13.1 | 26.15.0 | security release; no skill claim changes |
+| orval | 8.48.0 | 8.53.0 | 8.53 fixes GHSA-58mc-22m2-xq2p and makes `mutationInvalidates` return the invalidation; 8.52 generates a stream function and no key for a `text/event-stream` operation; 8.49 drops `@orval/zod`'s TypeScript 6; the client regenerates with typed query keys and `...Min` constants |
+| jsdom | 31.0.1 | 31.3.0 | 31.1 adds `window.matchMedia`, which broke the stub test in `frontend-testing` |
+| `@tanstack/react-router`, `router-plugin` | 1.170.46, 1.169.0 | 1.171.0, 1.170.1 | the first-load test and the slow-first-load spec pass; `routeTree.gen.ts` unchanged |
+| `@playwright/test` and its image | 1.65.1 | 1.66.0 | pin lines; `devices["iPhone 17e"]` is 390 × 651 (the skill said 664, wrong on 1.65.1 too) |
+| vite, knip, wrangler | 8.3.8, 6.46.1, 4.165.0 | 8.4.2, 6.56.0, 4.173.1 | pin lines only |
+| Query, Form, Biome, Vitest, MSW, user-event, `@babel/core`, `@rolldown/plugin-babel`, `@vitejs/plugin-react`, axe, `@types/*` | 5.108.0, 1.33.5, 2.6.8, 5.1.1, 3.0.7, … | 5.108.7, 1.33.6, 2.6.11, 5.1.2, 3.0.10, … | no teaching impact; Query 5.108.5 and 5.108.6 break the `useMutationState` optimistic list, so never stop there |
+| prek | 0.5.11 | 0.5.12 | fix-only; the scaffold and `.github/workflows/check.yml` |
+| i18next (add-on) | 27.2.2 | 27.2.12 | 27.2.3 escapes `{{x}}` in nested options but `{{- x}}` still rewrites them, and GHSA-8wxj-2q28-5gvw (since 27.2.3, fixed in 27.2.13) lets a nested `$t()` with options make a `Trans` call render its other values unescaped: the guard test stays, its "delete this test" comment was wrong |
+| i18next-cli, Faro, lucide-react (add-ons) | 1.91.2, 2.14.0, 1.76.0 | 1.98.0, 2.16.0, 1.91.0 | pin lines; Faro 2.16.0 still needs the `@opentelemetry/api` override (`pnpm peers check` fails without it) |
+| virtua (add-on range) | 0.55 | 0.56 | the breaking change is Solid only; the React build is byte-identical |
+| Claude Code in `check.yml` | 2.1.328 | 2.1.346 | newest past the cut-off |
+| (re-measured) coverage branches without and with the React Compiler | 183, 333 | 213, 416 | STACK.md and `vite-config.md`; the reason to run coverage uncompiled holds |
+
+Held back:
+
+- Keycloak 26.8.3 (15 December; 37 security fixes, CVE-2026-127227 and CVE-2026-114461 among
+  them) and Centrifugo v6.10.6 (14 December; rebuilt on Go and `x/net` releases scanners no longer
+  flag). Both are inside the cooldown and fix advisories, but neither move was proven: the add-on
+  verify copy that `make snippets` builds lacks the add-on's hand-applied steps (`PUBLIC_AUTH_ORIGIN`
+  in `vite.config.ts`'s `PUBLIC_ENV`, the protected routes under `_signed-in/`), so its bundle has no
+  auth origin and its end-to-end specs never reach Keycloak's form; Centrifugo's were not run. The 26.8.2 tag was re-pushed on 7 and 14 December with no
+  published reason, so the pinned digest `7e66a96e…` stays too. Centrifugo v6.10.5 (6 December,
+  past the cut-off) fixes GHSA-3r6c-vgv7-h9mr, which enforces `allowed_origins` on HTTP-streaming
+  and SSE only; the skill connects over WebSocket, so it waits for the same proof as v6.10.6.
+- i18next 27.2.13 (15 December, GHSA-8wxj-2q28-5gvw): inside the cooldown, and add-ons have no
+  lockfile to take it early.
+- prek 0.6.1: outside the `"0.5"` range. The config is unchanged, but on Git 2.54+ `prek install`
+  registers the hook in git config, so `frontend-scaffolding` ("into `.git/hooks`") and
+  `hooks-ci-editor.md` ("the shim carries `--cd=web`") would change.
+- Inside the cooldown, no security fix: vite 8.4.3 and 8.4.4, knip 6.56.1 and 6.56.2, msw 3.0.11,
+  `@babel/core` 8.1.8, `@types/react` 19.3.4, wrangler 4.174.0 and 4.175.0, lucide-react 1.92 and 1.93, Faro 2.16.1.
+
+Unchanged after checking: Caddy 2.11.9 (no 2.11.10; same digest), the three GitHub actions (SHAs
+re-resolved), React, zod, Base UI, Tailwind, TypeScript and every other add-on.
+
+For the next audit:
+
+- Keycloak 26.8.3 or later and Centrifugo v6.10.6 or later, each after an end-to-end run from an
+  app assembled from the add-on's text, not from the verify copy.
+- i18next 27.2.13 or later.
+- Base UI: no release for 68 days on the audit date, the longest gap so far; the v1.10.0 release
+  pull request has been open since 15 December. No release by the next audit fires its `## Watch` row.
+- prek 0.6, as above. Caddy 2.11.10. The Faro override (still needed on 2.16.0).
+- `frontend-tooling`'s description now triggers on `Packages awaiting approval`: run its triggering
+  evals with the approval AGENTS.md requires. `frontend-testing`'s still names "jsdom lacking
+  matchMedia", true only before jsdom 31.1; the descriptions total 7,977 of 8,000 characters.
+- Keycloak runs by tag locally (`auth-tests.md`, now digest `8671e6d0…`) and by digest `7e66a96e…`
+  in CI: one image move settles both.
+- Proposals for the owner, not applied: orval's typed keys make the explicit
+  `getQueryData<T>`/`setQueryData<T>` generics redundant; orval's `...Min` constants could replace
+  `.min(1)` in the form examples (the evals match the literal); orval's generated stream function
+  against `apiEvents`; wrangler 4.173 recommends Cloudflare's `cf` CLI; Biome 2.6.9 to 2.6.11 add
+  nursery rules for Tailwind and TanStack Query.
+
+## Browser floor of 16 December 2026
+
+`chrome126`, `edge126`, `firefox128`, `safari17.5` (was `chrome125`, `edge125`): the newest
+releases on or before 16 June 2024 from `@mdn/browser-compat-data` 8.1.13; Firefox 127 raised to
+128, Safari 17.6 (29 July 2024) not yet reached. Every non-map file of the scaffold's build is
+byte-identical to the build at the old floor. With Firefox and Safari unchanged, no API or CSS
+feature the skills use moved across the floor, and every `## Watch` row that waits for the floor
+still waits on Safari (`URL.parse` 18, stream async iteration 27, `style-src-elem` 26.2,
+`Temporal` 27.3). Next floor moves: Chrome 127 (23 July 2024), Edge 127 (25 July 2024), Safari 17.6
+(29 July 2024), Firefox 129 (6 August 2024).
+
 ## Red Flags — STOP
 
 | Signal | Instead |

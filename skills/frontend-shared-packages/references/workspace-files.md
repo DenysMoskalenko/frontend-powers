@@ -52,12 +52,12 @@ packages/api/      package.json tsconfig.json vitest.config.ts orval.config.ts o
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.22.0",
+      "version": "12.29.0",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": "26.13.1",
+      "version": "26.15.0",
       "onFail": "download"
     }
   },
@@ -73,7 +73,7 @@ packages/api/      package.json tsconfig.json vitest.config.ts orval.config.ts o
 ```
 
 - `devEngines` lives here only. A `pnpm` run inside `apps/web` reads it too and switches to
-  12.22.0 with Node 26.13.1.
+  12.29.0 with Node 26.15.0.
 - `pnpm -r` never includes the root project, so `tsc && pnpm -r typecheck` does not recurse;
   `--include-workspace-root` would add it.
 - Root `vitest` runs only the boundary-plugin test (`--dir biome-plugins`): without `--dir` it
@@ -113,7 +113,7 @@ permissions:
     skills: false
 ```
 
-| Key | Behaviour at pnpm 12.22 |
+| Key | Behaviour at pnpm 12.29 |
 |---|---|
 | `packages` | the project globs; the root is always a project too |
 | `catalog` | `"catalog:"` in any `dependencies`, `devDependencies` or `peerDependencies` resolves here; `pnpm pack` and `pnpm publish` write the catalog's exact version into the manifest; a publishing workspace adds a `peers` catalog of ranges (`references/ci-and-release.md`) |
@@ -121,7 +121,7 @@ permissions:
 | the rest | the scaffold's supply-chain block, unchanged; `frontend-tooling` owns its keys |
 
 `catalogMode: strict` (and `prefer`) also moves a workspace reference into the catalog:
-`pnpm add '@org/ui@workspace:*'` writes `'@org/ui': workspace:*` under `catalog` and `"catalog:"`
+`pnpm add '@org/ui@workspace:*'` writes `"@org/ui": workspace:*` under `catalog` and `"catalog:"`
 in the app. Write `"@org/ui": "workspace:*"` into the app's `package.json` by hand and run
 `pnpm install` instead.
 

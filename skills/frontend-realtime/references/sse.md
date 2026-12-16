@@ -337,8 +337,10 @@ export async function followEvents(
 A stream the screen shows (a job log, progress, a generated answer) is a query whose `queryFn` is
 `experimental_streamedQuery`. `data` grows per chunk (an array by default, or `reducer` plus
 `initialValue` for a string), `status` is `success` from the first chunk, and `fetchStatus` stays
-`fetching` until the stream ends. The key is hand-written because the generated client has no
-stream functions.
+`fetching` until the stream ends. The key is hand-written because orval generates no query key or
+options for a `text/event-stream` operation. The stream function it generates from orval 8.52 needs
+a mutator that resolves to the unread `Response`, which `apiFetch` does not, so `apiEvents` reads
+the stream.
 
 ```ts,verify
 // file: src/features/jobs/job-log-stream.ts
@@ -348,7 +350,7 @@ import { apiEvents } from "@/api/event-stream";
 /** Log lines as the job writes them: `data` grows per event, `fetchStatus` stays "fetching" to the end. */
 export const jobLogQueryOptions = (jobId: string) =>
   queryOptions({
-    // A stream is not in the generated client, so its key is written here.
+    // orval generates no key for a stream, so it is written here.
     queryKey: ["jobs", jobId, "log"],
     queryFn: streamedQuery({
       // Query aborts `signal` when the last component reading the log unmounts.

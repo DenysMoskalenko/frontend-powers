@@ -2,7 +2,7 @@
 name: frontend-realtime
 description: "Use when adding live updates or streaming: SSE over fetch with eventsource-parser, EventSource cannot send an Authorization header, Last-Event-ID, experimental_streamedQuery, a Centrifugo channel with the centrifuge client, newSubscription, getData, recovered false, PUBLIC_REALTIME_ORIGIN or wss in connect-src, pushing events into the Query cache with cancelQueries and setQueryData, a raw WebSocket protocol, MSW ws.link or streamed responses in tests. Not for refetchInterval polling (tanstack-query-api), adding an origin to the CSP (frontend-deploy) or renderRoute basics (frontend-testing)."
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Realtime: streams and push
