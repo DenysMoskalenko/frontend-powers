@@ -370,7 +370,7 @@ file. The one file loop is the guard below, which no gate covers.
 
 ## No nested `$t()` with options
 
-On i18next 27.2.2 with `escapeValue: false` (from 27.2.3 still with `{{- who}}`), a message such as `Hi $t(name, {"who": "{{who}}"})` lets
+On i18next 27.2.2 with `escapeValue: false`, a message such as `Hi $t(name, {"who": "{{who}}"})` (from 27.2.3 `{{- who}}`) lets
 the value of `who` rewrite the nested call's options: `t("greet", { who: 'x", "lng": "ru' })`
 renders the Russian `name`. React still escapes the result, so the harm is text from another
 language or namespace, chosen by whoever controls the value. Messages here never nest: the value

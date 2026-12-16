@@ -1,8 +1,8 @@
 # CI, release and registry consumers
 
 The workspace CI, the additions a publishing workspace needs, the release procedure, the setup of
-an app in another repository, and the container build. Commands and messages are pnpm 12.22's;
-the release ran end to end against a local registry, and a separate app installed, type-checked,
+an app in another repository, and the container build. Commands and messages are pnpm 12.29's;
+the release ran end to end against a local registry at pnpm 12.22, and a separate app installed, type-checked,
 tested and built the published packages.
 
 ## Contents
@@ -230,8 +230,8 @@ stays as is):
 ## Publishing additions
 
 `pnpm-workspace.yaml` gains the lockstep group and the registry for the scope (the URL is the key;
-pnpm 12 does not expand `${VAR}` in it and fails the command on one). Use pnpm 12.22 or later, as
-the pinned version is: before 12.22, adding or changing a scoped registry let `pnpm install` reuse the
+pnpm 12 does not expand `${VAR}` in it and fails the command on one). Use pnpm 12.22 or later:
+before it, adding or changing a scoped registry let `pnpm install` reuse the
 lockfile's verification and skip `minimumReleaseAge` and `trustPolicy` for the new registry.
 
 ```yaml
@@ -383,7 +383,7 @@ prerelease in an app's lockfile.
 
 ## What the change commands do
 
-| Command | Behaviour at 12.22 |
+| Command | Behaviour at 12.29 |
 |---|---|
 | `pnpm change --bump minor --summary "Add a Button size" @org/ui` | writes `.changeset/<three-word-name>.md`: front matter `"@org/ui": minor`, then the summary |
 | `pnpm change status` | `Release plan:` `@org/api: 0.1.0 → 0.2.0 (minor, via fixed)`, `@org/ui: 0.1.0 → 0.2.0 (minor, via fixed+intent)` |

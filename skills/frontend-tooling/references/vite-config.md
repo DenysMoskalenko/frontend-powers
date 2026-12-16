@@ -230,7 +230,7 @@ and CI's plain test step. The coverage run leaves the compiler out and passes it
 `rolldown.configResolvedHook` returns `!config.test?.coverage?.enabled`, and Vitest has merged
 `--coverage` and `--coverage.enabled=true` into that config before the hook runs, so the switch
 needs no script variable. Compiled components carry memo-cache branches that only an unchanged
-re-render takes: on the scaffold they raise the v8 branch count from 183 to 333, so the gate
+re-render takes: on the scaffold they raise the v8 branch count from 213 to 416, so the gate
 would measure the compiler instead of the app. The `react-compiler-state` plugin provides
 `inject("reactCompiler")` from Vitest's own resolved config, and
 `src/app/react-compiler.dom.test.ts` fails if the switch and the transform disagree. Running

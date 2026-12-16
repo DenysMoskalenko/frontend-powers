@@ -259,7 +259,8 @@ interactive terminal`.
   Fix with `pnpm audit --fix` (an override in `pnpm-workspace.yaml`) or `pnpm audit --fix update`
   (re-resolves inside existing ranges). An advisory that does not apply is ignored with
   `pnpm audit --ignore GHSA-...`, which writes it under `audit.ignore` in
-  `pnpm-workspace.yaml`; add a comment there saying why. Before pnpm 12.22 the audit dropped
+  `pnpm-workspace.yaml` (or under an `auditConfig.ignoreGhsas` the file already has; move that list to
+  `audit.ignore`); add a comment there saying why. Before pnpm 12.22 the audit dropped
   advisories with a string id and reported none.
 - `pnpm audit signatures` runs first in both CI `check` jobs: it needs the installed tree and
   prints `<n> packages have verified registry signatures`, also when installs go through a

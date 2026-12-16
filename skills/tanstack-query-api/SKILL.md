@@ -160,7 +160,7 @@ each object schema's `new Function` probe is a Trusted Types violation.
 | `await navigate(...)` inside a mutation's `onSuccess` | Navigate after the mutation settled: a blocked navigation never resolves and leaves it pending |
 | Pass `{ q: null }` or `{ q: undefined }` as a query param | Omit the key: `null` is sent as the string `"null"` |
 | `parseFloat` a decimal field, or `new Date()` it into the cache | Keep the string, convert at render: a float loses digits, a `Date` is not what the cache holds |
-| Set `useQuery: true` or `mutationInvalidates` in orval | Defaults plus explicit invalidation in `onSuccess`: `mutationInvalidates` changes every mutation getter to `(queryClient, options)`, and before orval 8.53 did not return the promise |
+| Set `useQuery: true` or `mutationInvalidates` in orval | Defaults plus explicit invalidation in `onSuccess`: `mutationInvalidates` changes the getter of each mutation it lists to `(queryClient, options)`, and before orval 8.53 did not return the promise |
 | `` `/users/${id}` `` in a hand-written path | `` `/users/${encodeURIComponent(id)}` ``: a raw `../admin` or `?x=y` reaches another endpoint with the token |
 | Retry a `TimeoutError` like a network failure | Leave it unretried: the server already had the whole `timeoutMs`; lower `timeoutMs` instead |
 | Hide a polled screen's refresh toast in the QueryCache handler | `meta: { silent: true }` on the polled query, whose screen says its data is old |

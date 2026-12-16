@@ -140,7 +140,7 @@ audit (see Build).
   (`!config.test?.coverage?.enabled`), which sees `--coverage` and `coverage.enabled` alike, and
   `src/app/react-compiler.dom.test.ts` checks it through a value the config provides. Coverage
   runs uncompiled because compiled components add memo-cache branches that only an unchanged
-  re-render takes: forced on, the scaffold's branches go from 183 to 333, so the gate would
+  re-render takes: forced on, the scaffold's branches go from 213 to 416, so the gate would
   measure the compiler instead of the app. Under `pnpm test` the cost is within noise (median
   3.18 s against 3.27 s). Measured earlier: build 997 ms with it against 677 ms without, entry
   +0.4 KB gzip. Code therefore carries no new `useMemo`, `useCallback` or `memo`.
@@ -535,7 +535,7 @@ its event happens; sizes are gzip.
 
 | Pick | Alternative | Why not now | Revisit when |
 |---|---|---|---|
-| TypeScript 7.0, Biome `types` domain | TypeScript 7.1 with typescript-eslint | 7.0 ships no compiler API; typescript-eslint 8.73 peers only on 7.1 prerelease builds | TypeScript 7.1 and a typescript-eslint release supporting it are both stable |
+| TypeScript 7.0, Biome `types` domain | TypeScript 7.1 with typescript-eslint | 7.0 ships no compiler API; typescript-eslint 8.76 peers only on 7.1 prerelease builds | TypeScript 7.1 and a typescript-eslint release supporting it are both stable |
 | React Compiler through Babel (`@rolldown/plugin-babel`) | the native Oxc compiler, `react({ compiler: true })` | `@vitejs/plugin-react` calls it experimental; on the scaffold it built in about 250 ms against 0.8 to 1.25 s, same chunks, entry +96 B | `@vitejs/plugin-react` drops "experimental" from it |
 | Biome 2 with the GritQL boundary plugin | Oxlint (type-aware) with oxfmt | oxfmt is 0.83, pre-1.0; Biome is the baseline the sibling stacks share | oxfmt 1.0 ships and Oxlint can express the boundary rules |
 | jsdom for route tests | Vitest browser mode | moving rewrites `renderRoute` and the MSW setup (`vitest/browser` events, sealed-module mocking); the Node project already takes the tests that need no DOM (median run about 3.3 s, 102 tests, 23 November) | layout-dependent tests become common, such as the first app that must test a virtua list's rows |

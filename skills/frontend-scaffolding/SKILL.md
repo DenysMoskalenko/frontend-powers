@@ -73,7 +73,7 @@ Otherwise ask, once, for both. Delete the files of the others:
 | --- | --- | --- |
 | GitHub | `.github/` | |
 | GitLab | `.gitlab-ci.yml` | |
-| Cloudflare | `wrangler.jsonc` | after step 4: `pnpm remove wrangler`, drop `"ignoreDependencies": ["wrangler"]` from `knip.json`, the Cloudflare line in `README.md` and the `wrangler` line in `AGENTS.md` |
+| Cloudflare | `wrangler.jsonc` | after step 4: `pnpm remove wrangler`, drop `"ignoreDependencies": ["wrangler"]` from `knip.json` and `workerd: false` from `allowBuilds` in `pnpm-workspace.yaml`, the Cloudflare line in `README.md` and the `wrangler` line in `AGENTS.md` |
 | Container | `Dockerfile`, `.dockerignore`, `deploy/Caddyfile` | the Container line in `README.md` |
 
 `deploy/` keeps `headers.ts` and its test for every target.

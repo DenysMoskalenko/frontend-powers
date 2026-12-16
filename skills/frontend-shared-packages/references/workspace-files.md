@@ -113,7 +113,7 @@ permissions:
     skills: false
 ```
 
-| Key | Behaviour at pnpm 12.22 |
+| Key | Behaviour at pnpm 12.29 |
 |---|---|
 | `packages` | the project globs; the root is always a project too |
 | `catalog` | `"catalog:"` in any `dependencies`, `devDependencies` or `peerDependencies` resolves here; `pnpm pack` and `pnpm publish` write the catalog's exact version into the manifest; a publishing workspace adds a `peers` catalog of ranges (`references/ci-and-release.md`) |
