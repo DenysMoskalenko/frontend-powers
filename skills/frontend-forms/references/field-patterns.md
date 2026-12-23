@@ -25,7 +25,8 @@ own server error on change, as the scaffold's `TextField` does, and `useBoundFie
 ```tsx,verify
 // file: src/shared/hooks/use-app-form.tsx
 import { createFormHook, createFormHookContexts, useStore } from "@tanstack/react-form";
-import { type ComponentProps, useRef, useState } from "react";
+import { useRouter } from "@tanstack/react-router";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { ApiError, type FieldError } from "@/api/api-error";
 import { submitErrors } from "@/shared/lib/submit-errors";
 import { Button } from "@/shared/ui/button";
@@ -51,6 +52,8 @@ function Form({
   className?: string | undefined;
 }) {
   const form = useFormContext();
+  // No router in a test that renders a form alone.
+  const router = useRouter({ warn: false });
   const ref = useRef<HTMLFormElement>(null);
   // After the errors render, so the screen reader reads the field and its error.
   const focusFirstError = () => {
@@ -88,6 +91,9 @@ function Form({
       className={cx("flex flex-col gap-4", className)}
       onSubmit={(event) => {
         event.preventDefault();
+        // form-core runs a second submit while the first is in flight, and after `reset()` the saved form
+        // stays on screen until the next page has loaded.
+        if (form.state.isSubmitting || router?.state.status === "pending") return;
         // Server errors describe the last attempt; a new one asks the server again.
         for (const name of Object.keys(form.fieldInfo)) setServerErrors(name, undefined);
         void form.handleSubmit().then(() => {
@@ -206,12 +212,18 @@ function BoundCheckboxField(
   return <CheckboxField {...props} {...field} checked={value} onCheckedChange={change} />;
 }
 
-/** One file; the input stays uncontrolled, a browser forbids setting its value. */
+/** One file; the input stays uncontrolled, a browser only lets code clear it. */
 function BoundFileField(props: BoundProps<ComponentProps<typeof TextField>>) {
-  const { name, error, change, onBlur } = useBoundField<File | null>();
+  const { name, value, error, change, onBlur } = useBoundField<File | null>();
+  const input = useRef<HTMLInputElement>(null);
+  // After a reset the browser's input would still name the old file.
+  useEffect(() => {
+    if (value === null && input.current) input.current.value = "";
+  }, [value]);
   return (
     <TextField
       {...props}
+      ref={input}
       name={name}
       error={error}
       onBlur={onBlur}
@@ -477,9 +489,12 @@ export function CreateEventForm({ onCreated }: { onCreated: () => Promise<void> 
     validators: { onDynamic: CreateEventBody },
     onSubmit: async ({ value, formApi }) => {
       // The date input's `YYYY-MM-DD` goes as it is: `new Date()` would shift it a day west of UTC.
-      await create.mutateAsync(value);
-      formApi.reset();
-      await onCreated();
+      await create.mutateAsync(value, {
+        onSuccess: () => {
+          formApi.reset();
+          void onCreated();
+        },
+      });
     },
   });
   useBlocker({
@@ -632,9 +647,12 @@ export function AvatarForm({ userId, onSaved }: { userId: string; onSaved: () =>
     validators: { onDynamic: AvatarInput },
     onSubmit: async ({ value, formApi }) => {
       if (!value.avatar) return;
-      await upload.mutateAsync(value.avatar);
-      formApi.reset();
-      await onSaved();
+      await upload.mutateAsync(value.avatar, {
+        onSuccess: () => {
+          formApi.reset();
+          void onSaved();
+        },
+      });
     },
   });
 
@@ -742,9 +760,12 @@ export function TagListForm({ userId, onSaved }: { userId: string; onSaved: () =
     validationLogic: revalidateLogic(),
     validators: { onDynamic: TagsBody },
     onSubmit: async ({ value, formApi }) => {
-      await save.mutateAsync(TagsBody.parse(value));
-      formApi.reset();
-      await onSaved();
+      await save.mutateAsync(TagsBody.parse(value), {
+        onSuccess: () => {
+          formApi.reset();
+          void onSaved();
+        },
+      });
     },
   });
 

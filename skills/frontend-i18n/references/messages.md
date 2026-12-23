@@ -442,9 +442,16 @@ export function CreateUserForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: CreateUserBody },
     onSubmit: async ({ value, formApi }) => {
-      const user = await createUser.mutateAsync({ data: value });
-      formApi.reset();
-      await onCreated(user);
+      await createUser.mutateAsync(
+        { data: value },
+        {
+          // Not run once the form is gone: a late answer must not navigate a user who left.
+          onSuccess: (user) => {
+            formApi.reset();
+            void onCreated(user);
+          },
+        },
+      );
     },
   });
   useBlocker({
@@ -499,6 +506,7 @@ adds a number, select, checkbox and file field):
 ```tsx,verify
 // file: src/shared/hooks/use-app-form.tsx
 import { createFormHook, createFormHookContexts, useStore } from "@tanstack/react-form";
+import { useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ComponentProps, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -525,6 +533,8 @@ function Form({
   className?: string | undefined;
 }) {
   const form = useFormContext();
+  // No router in a test that renders a form alone.
+  const router = useRouter({ warn: false });
   const ref = useRef<HTMLFormElement>(null);
   // After the errors render, so the screen reader reads the field and its error.
   const focusFirstError = () => {
@@ -562,6 +572,9 @@ function Form({
       className={cx("flex flex-col gap-4", className)}
       onSubmit={(event) => {
         event.preventDefault();
+        // form-core runs a second submit while the first is in flight, and after `reset()` the saved form
+        // stays on screen until the next page has loaded.
+        if (form.state.isSubmitting || router?.state.status === "pending") return;
         // Server errors describe the last attempt; a new one asks the server again.
         for (const name of Object.keys(form.fieldInfo)) setServerErrors(name, undefined);
         void form.handleSubmit().then(() => {

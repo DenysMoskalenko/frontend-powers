@@ -164,10 +164,13 @@ true }` because the form shows its own errors (`frontend-forms`).
 - After an update of one entity, `getListUsersQueryKey()` covers both the lists and that entity's
   detail key. Use `getGetUserQueryKey(id)` alone when the lists cannot have changed. A delete is the
   exception: the deleted entity's detail must not be refetched (next section).
+- A delete from a row of the open list refetches without the loader, so the last row of the last page
+  leaves an empty "Page 2 of 1". In the mutation's own `onSuccess`, `await` the invalidation, then
+  `void router.invalidate()`: the loader's redirect opens the last page.
 - `setQueryData` on the detail shows the server's answer at once, but does not save a request: the
   list invalidation refetches that detail too while it is on screen.
 - `mutateAsync` returns the data and rejects with the `ApiError`: use it where the caller continues
-  (a form's submit handler, navigation to the new entity) and catches. `mutate` returns nothing and
+  (a form's submit handler) and catches. `mutate` returns nothing and
   never rejects; the error lands in `mutation.error` and, where the QueryClient has the
   MutationCache notice (`createQueryClient` does), the toast; without one, render `mutation.error`.
 
@@ -246,7 +249,7 @@ export function DeleteUserButton({ userId }: { userId: string }) {
   return (
     <Button
       onClick={remove}
-      disabled={deleteUser.isPending}
+      disabled={deleteUser.isPending || deleteUser.isSuccess}
       className="self-start"
       data-testid="users-detail-delete"
     >
@@ -384,7 +387,7 @@ test("a blocked navigation after the delete leaves no mutation pending", async (
   await user.click(deleteButton);
 
   await waitFor(() => expect(router.options.context.queryClient.isMutating()).toBe(0));
-  expect(deleteButton).toBeEnabled();
+  expect(deleteButton).toBeDisabled();
   expect(router.state.location.pathname).toBe(`/users/${ada.id}`);
   expect(api.detailReadsAfterDelete()).toBe(0);
 });

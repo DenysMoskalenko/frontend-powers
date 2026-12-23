@@ -35,12 +35,13 @@ Writing goes the other way: `navigate({ search: { q: "42", n: 5, a: "1.50" } })`
 
 ## A free-text search box
 
-The box is uncontrolled: it holds the draft, and the URL changes only on submit. A box whose `value` is the URL's `q` shows whatever the schema returned, so a schema that trims eats the space the user just typed; trim on submit instead. `key={q}` remounts the input when the URL changes under it (Back, a link). Submitting replaces the history entry and resets the page.
+The box is uncontrolled: it holds the draft, and the URL changes only on submit. A box whose `value` is the URL's `q` shows whatever the schema returned, so a schema that trims eats the space the user just typed; trim on submit instead. An effect writes the URL's `q` into the box when a link or Back changes it; a `key` would remount the box on its own search and drop focus. Submitting replaces the history entry and resets the page.
 
 The scaffold's `ListUsersParams` has no `q`; these blocks assume the backend added one and orval regenerated it as `q?: string`. The optional key goes into the API params only when it is set, because a bare `q: search.q` fails `exactOptionalPropertyTypes`.
 
 ```tsx,verify
 // file: src/features/users/user-search.tsx
+import { useEffect, useRef } from "react";
 import { Button } from "@/shared/ui/button";
 import { TextField } from "@/shared/ui/text-field";
 
@@ -51,18 +52,26 @@ export function UserSearch({
   q: string | undefined;
   onSearch: (q: string | undefined) => void;
 }) {
+  const input = useRef<HTMLInputElement>(null);
+  const searched = useRef(q);
+  // The URL changed under the box (Back, a link). Its own search leaves it alone: the user may be typing on.
+  useEffect(() => {
+    if (input.current && q !== searched.current) input.current.value = q ?? "";
+    searched.current = q;
+  }, [q]);
+
   return (
     <form
-      key={q}
       aria-label="Search users"
       className="flex items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         const value = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+        searched.current = value || undefined;
         onSearch(value || undefined);
       }}
     >
-      <TextField label="Name" name="q" type="search" defaultValue={q ?? ""} />
+      <TextField ref={input} label="Name" name="q" type="search" defaultValue={q ?? ""} />
       <Button type="submit">Search</Button>
     </form>
   );
@@ -98,7 +107,7 @@ export const Route = createFileRoute("/users/")({
   // exactOptionalPropertyTypes.
   loader: async ({ context, deps }) => {
     const users = await loadQuery(context.queryClient, getListUsersQueryOptions(deps));
-    // A page past the end (an edited URL, the last user on it deleted) opens the last page.
+    // A page past the end (an edited URL, a return after the last user on it was deleted) opens the last page.
     if (users.items.length === 0 && deps.offset > 0) {
       const last = pageCount(users);
       throw redirect({
@@ -159,7 +168,7 @@ Changed from the scaffold: the `q` key, the `loaderDeps` spread, `UserSearch`, a
 
 ```tsx,verify,test
 // file: src/routes/users/search.test.tsx
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { getListUsersMockHandler } from "@/api/generated/api.msw";
 import { buildUser } from "@/test/factories/user";
@@ -184,9 +193,12 @@ test("a search keeps the typed text, replaces the entry and opens the first page
 
   expect(await screen.findByText("Page 1 of 3")).toBeInTheDocument();
   expect(router.state.location.search).toEqual({ q: "ada lovelace" });
-  expect(screen.getByRole("searchbox", { name: "Name" })).toHaveValue("ada lovelace");
+  expect(screen.getByRole("searchbox", { name: "Name" })).toHaveValue(" ada lovelace");
   expect(requested).toEqual(["?limit=20&offset=20", "?limit=20&offset=0&q=ada+lovelace"]);
   expect(router.history.length).toBe(1);
+
+  await user.click(screen.getByRole("link", { name: "Users" }));
+  await waitFor(() => expect(screen.getByRole("searchbox", { name: "Name" })).toHaveValue(""));
 });
 ```
 

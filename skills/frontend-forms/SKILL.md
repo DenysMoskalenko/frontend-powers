@@ -15,8 +15,8 @@ Form UX (labels, error copy, unsaved-changes wording) belongs to `web-design-gui
 
 ## Important
 
-- Build every form with `useAppForm` from `@/shared/hooks/use-app-form`: `validationLogic: revalidateLogic()`, `validators: { onDynamic: CreateXBody }` from `src/api/generated/api.zod.ts`, `defaultValues` typed `z.input<typeof CreateXBody>` (untyped, an optional key fails with TS2322). Never copy `submitErrors`, `firstError` or `focusFirstError` into a form: `form.Form` maps every failure and focuses the first invalid field. Where the project already has hand-written forms and no `@tanstack/react-form`, keep its form code and take only Validation timing and Server errors from here: a field's server error goes when that field changes, and a new submit clears them all.
-- `onSubmit` awaits `mutation.mutateAsync(...)` and does not catch: the rejection is the failed submit that `form.Form` shows. The mutation has `meta: { silent: true }`; call `formApi.reset()` before navigating.
+- Build every form with `useAppForm` from `@/shared/hooks/use-app-form`: `validationLogic: revalidateLogic()`, `validators: { onDynamic: CreateXBody }` from `src/api/generated/api.zod.ts`, `defaultValues` typed `z.input<typeof CreateXBody>` (untyped, an optional key fails with TS2322). Never copy `submitErrors`, `firstError` or `focusFirstError` into a form: `form.Form` does that. Where the project already has hand-written forms and no `@tanstack/react-form`, keep its form code and take only Validation timing and Server errors from here: a field's server error goes when that field changes, and a new submit clears them all.
+- `onSubmit` awaits `mutation.mutateAsync(...)` and does not catch: the rejection is the failed submit that `form.Form` shows. The mutation has `meta: { silent: true }`; reset, then navigate, in the `onSuccess` passed to `mutateAsync`: it is skipped once the form is gone, so a user who left is not pulled back.
 - A bound part reads its value with `useFieldContext<Value>()`, an assertion: `field.TextField` on a number field compiles. Keep one bound part per value type, named for it, and add a missing kind to the hook (`references/field-patterns.md`).
 - An edit form renders with `key={entity.id}`: `defaultValues` are copied only while no field is touched.
 - A form schema with an extra field or a transform is not the request body: send `Schema.parse(value)`, because `onSubmit` receives the raw input.
@@ -36,9 +36,15 @@ const form = useAppForm({
   validationLogic: revalidateLogic(),
   validators: { onDynamic: CreateUserBody },
   onSubmit: async ({ value, formApi }) => {
-    const user = await createUser.mutateAsync({ data: value });
-    formApi.reset();
-    await onCreated(user);
+    await createUser.mutateAsync(
+      { data: value },
+      {
+        onSuccess: (user) => {
+          formApi.reset();
+          void onCreated(user);
+        },
+      },
+    );
   },
 });
 
@@ -55,7 +61,7 @@ return (
 );
 ```
 
-- `form.Form` (`<form noValidate>`) clears the last attempt's server errors, submits, maps a failure with `submitErrors` from `src/shared/lib/submit-errors.ts`, reports what is not `ApiError`, `TypeError` or `DOMException`, and focuses the first invalid field. `failed` is the form's own sentence for a failed submit.
+- `form.Form` (`<form noValidate>`) ignores a submit while another runs or the next page loads, clears the last attempt's server errors, submits, maps a failure with `submitErrors` from `src/shared/lib/submit-errors.ts`, reports what is not `ApiError`, `TypeError` or `DOMException`, and focuses the first invalid field.
 - A field rendered without a bound part calls `field.setErrorMap({ onServer: undefined })` on change, or a stale server error stays. A field-level validator returns `{ message }`, which the bound parts show.
 - An optional text field defaults to `""` and is left out of the body when empty, or the API stores `""`: `data: { ...rest, ...(note && { note }) }` (`references/form-examples.md`).
 
@@ -79,7 +85,7 @@ Errors appear on the first submit and then follow every change: an error stays u
 - `revalidateLogic({ mode: "blur" })` when a format the user cannot judge alone (a code, an IBAN) should be flagged on leaving the field; `modeAfterSubmission: "blur"` when the schema is too heavy for every keystroke.
 - A field's `validators.onChangeAsync` with `onChangeAsyncDebounceMs` only when the product asks for a live server check; the submit's 409 stays the check that counts.
 - Never the schema in `onChange`: the first keystroke marks every field invalid, untouched ones included.
-- Never build UI on `isSubmitSuccessful` or `isSubmitted`: an `onSubmit` that catches its own failure counts as successful there. Act on success inside `onSubmit`, after `mutateAsync` resolves.
+- Never build UI on `isSubmitSuccessful` or `isSubmitted`: an `onSubmit` that catches its own failure counts as successful there. Act on success in the `onSuccess` passed to `mutateAsync`.
 
 ## Server errors
 

@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { delay, HttpResponse, http } from "msw";
 import { afterEach, expect, test, vi } from "vitest";
 import type { UserResponse } from "@/api/generated/api";
@@ -253,5 +253,65 @@ test("a submit while offline fails at once and is never sent later", async () =>
   expect(screen.getByRole("button", { name: "Create user" })).toBeEnabled();
   onlineManager.setOnline(true);
   await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(posts).toBe(1);
+});
+
+test("a user who leaves during the save stays where they went", async () => {
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  server.use(
+    getListUsersMockHandler({ items: [], total: 0, limit: 20, offset: 0 }),
+    getCreateUserMockHandler(async () => {
+      await answered;
+      return buildUser();
+    }),
+    getGetUserMockHandler(buildUser()),
+  );
+  const { user, router } = renderRoute("/users/new");
+  await user.type(await screen.findByRole("textbox", { name: "Name" }), "Ada");
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "ada@example.com");
+  await user.click(screen.getByRole("button", { name: "Create user" }));
+
+  await user.click(screen.getByRole("link", { name: "Users" }));
+  await screen.findByRole("heading", { name: "Users" });
+  answer();
+  await waitFor(() => expect(router.options.context.queryClient.isMutating()).toBe(0));
+  // Longer than the navigation a late answer would start.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  expect(router.state.location.pathname).toBe("/users");
+});
+
+test("submitting again during the save, or while the new user's page loads, does nothing", async () => {
+  const { promise: opened, resolve: open } = Promise.withResolvers<void>();
+  let posts = 0;
+  server.use(
+    getCreateUserMockHandler(() => {
+      posts += 1;
+      return buildUser();
+    }),
+    getGetUserMockHandler(async () => {
+      await opened;
+      return buildUser({ name: "Ada Lovelace" });
+    }),
+  );
+  const { user } = renderRoute("/users/new");
+  const name = await screen.findByRole("textbox", { name: "Name" });
+  await user.type(name, "Ada");
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "ada@example.com");
+  const submit = screen.getByRole("button", { name: "Create user" });
+
+  // Both clicks land before React renders the disabled button.
+  act(() => {
+    submit.click();
+    submit.click();
+  });
+  // The saved form is empty again and still on screen: a third click must not mark its fields.
+  await waitFor(() => expect(name).toHaveValue(""));
+  await user.click(submit);
+  expect(name).not.toHaveAttribute("aria-invalid");
+  open();
+
+  expect(await screen.findByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
   expect(posts).toBe(1);
 });

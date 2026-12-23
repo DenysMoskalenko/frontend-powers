@@ -35,9 +35,16 @@ export function CreateUserForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: CreateUserBody },
     onSubmit: async ({ value, formApi }) => {
-      const user = await createUser.mutateAsync({ data: value });
-      formApi.reset();
-      await onCreated(user);
+      await createUser.mutateAsync(
+        { data: value },
+        {
+          // Not run once the form is gone: a late answer must not navigate a user who left.
+          onSuccess: (user) => {
+            formApi.reset();
+            void onCreated(user);
+          },
+        },
+      );
     },
   });
   useBlocker({
