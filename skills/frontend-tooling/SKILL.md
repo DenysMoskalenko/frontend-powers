@@ -65,7 +65,7 @@ writes files Biome would lint.
 | What the agent sees | Do |
 |---|---|
 | `ERR_PNPM_NO_MATURE_MATCHING_VERSION` ... `within the minimumReleaseAge cutoff` | `pnpm add <pkg>` with no version takes the newest mature one. Say the version is inside the cooldown and what excluding it means. After the user confirms (or for a needed security fix), list each package the error names (vitest's own `@vitest/*` ship with it) as an exact `"pkg@version"` in `minimumReleaseAgeExclude`, with a comment naming the date to remove them. |
-| `ERR_PNPM_IGNORED_BUILDS` ... `Ignored build scripts: esbuild@0.28.2` | Read the script; add `pkg: false` (`true` only if the package needs it) under `allowBuilds` by hand, with a reason comment. Not `pnpm approve-builds`: with a `permissions` block it writes `permissions.<pkg>.build`, splitting build decisions across two lists. |
+| `ERR_PNPM_IGNORED_BUILDS` ... `Ignored build scripts: esbuild@0.28.2` | Read the script; add `pkg: false` (`true` only if the package needs it) under `allowBuilds` by hand, with a reason comment. |
 
 Every other install error (agent-skill approval, trust downgrade, unrecognized setting, dedupe,
 audit signatures, audit): its output and fix are in `references/package-and-pnpm.md`.
@@ -120,7 +120,6 @@ Fixing one finding in code is `frontend-code-style`'s; Dockerfile, wrangler and 
 | `//host/:_authToken=${NPM_TOKEN}` in the project's `.npmrc` | the same line in the user-level `~/.npmrc`: pnpm 12 ignores the project's |
 | `packageManagerStrict` | removed: `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS` |
 | `auditConfig.ignoreGhsas` | `audit.ignore`; pnpm 12.28 warns that pnpm 13 will not read `auditConfig` |
-| `Agent skills awaiting approval: <pkg>.` (before pnpm 12.23) | `Packages awaiting approval:` with `<pkg>  skills` under it; decline the same way |
 | `"baseUrl": "."`, `"moduleResolution": "node"` | `paths` alone, `module: "preserve"`; TS5102 and TS5108 in TypeScript 7 |
 | `tsconfig.app.json` + `tsconfig.node.json` + `references`, `tsc -b` | one `tsconfig.json`, `tsc` |
 | `build.rollupOptions`, `output.manualChunks`, `advancedChunks` | `build.rolldownOptions.output.codeSplitting` (the scaffold's one group is zod's) |

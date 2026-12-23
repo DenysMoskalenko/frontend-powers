@@ -185,6 +185,8 @@ export default defineConfig({
         },
       },
     ],
+    // Only ends a hang. Above asyncUtilTimeout, so a failed findBy* prints its query and the DOM.
+    testTimeout: 30_000,
     env: { TZ: "UTC" },
     restoreMocks: true,
     unstubGlobals: true,
@@ -317,9 +319,9 @@ list. What the floor guards and what it does not:
   and no polyfill.
 - `lib: ["es2024", "dom"]` in `tsconfig.json` stops JavaScript built-ins from ES2025 on
   (`Promise.try`, iterator helpers, `Temporal`) with a type error.
-- Nothing stops a DOM API or a CSS feature newer than the floor (`URL.parse`, `for await` over a
-  `ReadableStream`): the `dom` lib tracks current Chromium and CSS is never type-checked. The
-  rule for people is `frontend-code-style`'s.
+- Except for `URL.parse`, which lint bans, nothing stops a DOM API or a CSS feature newer than the
+  floor (`for await` over a `ReadableStream`): the `dom` lib tracks current Chromium and CSS is never
+  type-checked. The rule for people is `frontend-code-style`'s.
 
 ## The test block
 

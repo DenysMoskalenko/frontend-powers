@@ -148,7 +148,7 @@ Green: every Vitest file and Playwright test passes and the build prints
 | `PUBLIC_API_ORIGIN is not set` from `pnpm build` | the origin was not exported for the build |
 | `Executable doesn't exist` from Playwright | step 4's browser install was skipped |
 | `Not in a Git repository` from `pnpm hooks` | step 3 was skipped; never automate it with a `prepare` script (the container build has no `.git`) |
-| `ERR_CONNECTION_REFUSED` or `ECONNREFUSED` from Playwright | outside CI it reuses any server on 4010 or 4173, another project's too; stop it |
+| `is already used` or `EADDRINUSE` from Playwright | a server left on 4010 or 4173, maybe another project's; stop it if it is yours, otherwise ask. Never `reuseExistingServer: true`: it tests that server, not this code |
 | an advisory from `pnpm audit` | published after the lockfile: `frontend-tooling` |
 
 ## 8. First commit

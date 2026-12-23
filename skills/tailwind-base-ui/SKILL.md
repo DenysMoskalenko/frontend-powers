@@ -44,7 +44,7 @@ Dark mode follows the OS with no script (`color-scheme: light dark` on `:root`).
 - A table fits its box without a sideways scroll at desktop width: columns as wide as their usual value, long text wrapped. `overflow-x-auto` around it, as in the scaffold's `UserTable`, is the fallback for narrower screens.
 - A desktop-only app says so in its architecture document, with its minimum width.
 
-No lint rule checks this; sideways scroll is caught only by the end-to-end phone project (`frontend-testing`).
+Lint checks only the `h-screen` family; sideways scroll is caught only by the end-to-end phone project (`frontend-testing`).
 
 ## Wrappers in `src/shared/ui`
 

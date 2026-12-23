@@ -83,11 +83,9 @@ allowBuilds:
   # Both postinstalls only re-check the platform binary that an optional dependency already installed.
   esbuild: false
   workerd: false
-permissions:
-  "@tanstack/react-router":
-    skills: false
-  "@tanstack/router-plugin":
-    skills: false
+# No agent skills from packages: the project's agent instructions stay the ones it chose.
+skills:
+  dirs: []
 ```
 
 | Key | Why it is set |
@@ -97,7 +95,7 @@ permissions:
 | `trustPolicy: no-downgrade` | Refuses a version published with weaker provenance than an earlier one (a possible account takeover). |
 | `trustPolicyIgnoreAfter: 43200` | Minutes (30 days). Older releases are not checked, because many transitive packages were published before provenance existed. |
 | `allowBuilds` | One line per package with a lifecycle script: `true` runs it, `false` skips it. Each entry carries a comment with the reason. An undecided package fails the install. |
-| `permissions` | pnpm 12 records what a dependency may do. `skills: false` declines the agent skills a package ships. Its `build` capability does what `allowBuilds` does and takes precedence over it. |
+| `skills.dirs: []` | pnpm 12 links the agent skills a direct dependency ships into the project's agent directories after approval. The empty list turns that off, and no install asks. |
 
 pnpm 12 reads the project's install behaviour from this file; `npm_config_*` variables no longer
 configure it (`PNPM_CONFIG_STORE_DIR` is the CI store variable). `.npmrc` still carries how to
@@ -195,9 +193,8 @@ Error: ERR_PNPM_IGNORED_BUILDS
 Read what the script does (`node_modules/<pkg>/package.json` `scripts`), then add one line under
 `allowBuilds` with a comment: `false` when it only re-checks or downloads a binary that an
 optional dependency already installed, `true` when the package does not work without it. Write
-the entry by hand: because the file has a `permissions` block, `pnpm approve-builds` writes
-`permissions.<pkg>.build` instead, which splits build decisions across two lists. Never pass
-`--ignore-scripts` or set `dangerouslyAllowAllBuilds`.
+the entry by hand: `pnpm approve-builds` leaves out the reason. Never pass `--ignore-scripts` or
+set `dangerouslyAllowAllBuilds`.
 
 A release with weaker provenance than its predecessors:
 
@@ -222,29 +219,8 @@ Fix the spelling or replace the key with its pnpm 12 name.
 
 ## Agent skills that dependencies ship
 
-pnpm 12 links the agent skills a direct dependency ships (`skills/<name>/SKILL.md`) into the
-project's agent directories after approval, and an install prints:
-
-```text
-Packages awaiting approval:
-  @tanstack/react-router  skills
-  @tanstack/router-plugin  skills
-
-Run "pnpm approve" to review the packages awaiting approval.
-```
-
-The install still succeeds. Decline them unless the user asks for them, so the project's agent
-instructions stay the ones it chose:
-
-```bash
-pnpm approve '!@tanstack/react-router' '!@tanstack/router-plugin'
-```
-
-That writes `permissions.<pkg>.skills: false` (quoting scoped names the way the file already does,
-double quotes in the scaffold's; either quoting is valid YAML). `pnpm approve <pkg>` approves instead; `pnpm permissions` lists what is
-granted, denied and waiting. Always name the packages: without a terminal (an agent's shell, CI)
-a bare `pnpm approve` fails with `"pnpm approve" without package arguments or --all requires an
-interactive terminal`.
+An install that lists `<pkg>  skills` under `Packages awaiting approval:` has no `skills: { dirs: [] }`
+in `pnpm-workspace.yaml`: add it unless the user wants those skills.
 
 ## Lockfile, dedupe and audit
 

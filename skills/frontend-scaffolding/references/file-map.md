@@ -19,7 +19,7 @@ replaces it; the full list is under [The users example](#the-users-example).
 | --- | --- | --- |
 | `package.json` | scripts, `devEngines` (pnpm 12.29.0, Node 26.15.0), exact versions: the tested baseline that step 9 moves within each major | `frontend-tooling` |
 | `pnpm-lock.yaml` | the tested dependency set; committed | `frontend-tooling` |
-| `pnpm-workspace.yaml` | release cooldown, `saveExact`, trust policy, `allowBuilds`, skill permissions | `frontend-tooling` |
+| `pnpm-workspace.yaml` | release cooldown, `saveExact`, trust policy, `allowBuilds`, `skills.dirs` | `frontend-tooling` |
 | `tsconfig.json` | the one TypeScript config, `@/*` paths | `frontend-tooling` |
 | `biome.json` | formatter, linter, Tailwind rules, the boundary plugin, no Node globals in browser code | `frontend-tooling` |
 | `biome-plugins/boundaries.grit` | the layer and import rules as a Biome GritQL plugin | `frontend-tooling` |

@@ -186,7 +186,7 @@ Published form: `"files": ["src", "!src/**/*.test.tsx", "!src/test"]`.
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: { environment: "jsdom", setupFiles: ["src/test/setup-dom.ts"] },
+  test: { environment: "jsdom", testTimeout: 30_000, setupFiles: ["src/test/setup-dom.ts"] },
 });
 
 // packages/ui/src/test/setup-dom.ts: the app's DOM setup without the router's scrollTo stub
@@ -434,7 +434,7 @@ export default defineConfig({
     // The production build under the production CSP.
     command: "pnpm build && pnpm preview",
     url: APP_ORIGIN,
-    reuseExistingServer: !isCI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

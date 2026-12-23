@@ -8,8 +8,6 @@ allowBuilds:
   # Both postinstalls only re-check the platform binary that an optional dependency already installed.
   esbuild: false
   workerd: false
-permissions:
-  "@tanstack/react-router":
-    skills: false
-  "@tanstack/router-plugin":
-    skills: false
+# No agent skills from packages: the project's agent instructions stay the ones it chose.
+skills:
+  dirs: []

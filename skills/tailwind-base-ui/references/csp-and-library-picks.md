@@ -254,10 +254,6 @@ export function UsersGrid({ users }: { users: UserResponse[] }) {
 }
 ```
 
-The install lists `@tanstack/react-table  skills` under `Packages awaiting approval:`: decline with
-`pnpm approve '!@tanstack/react-table'`, which writes `skills: false` under `permissions` in
-`pnpm-workspace.yaml`, as the scaffold does for the router.
-
 A cell or row component that receives a stable `row`, `cell` or `column` and reads table state
 through a method (`row.getIsSelected()`) renders stale under the React Compiler. The maintainers'
 fix: read it inside that component through `Subscribe`, or pass the value in as a prop.

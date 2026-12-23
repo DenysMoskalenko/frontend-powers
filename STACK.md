@@ -79,7 +79,7 @@ audit (see Build).
   `trustPolicy: no-downgrade` with `trustPolicyIgnoreAfter: 43200`, and `allowBuilds` listing every
   package with a lifecycle script and a reason. pnpm 12 ignores the older `onlyBuiltDependencies`
   and fails on unknown workspace keys. Since 12.21 pnpm also asks to approve agent skills that
-  packages ship; the scaffold declines them under `permissions`.
+  packages ship; the scaffold turns them off with `skills.dirs: []`.
 - `pnpm add pkg@<range>` writes a caret range even with `saveExact`; only a bare `pnpm add pkg`
   writes an exact pin. Check `package.json` after adding with a range.
 - **Scripts** are the task entrypoint. `pnpm check` is `biome check && tsc && knip && vitest run`.
@@ -306,6 +306,7 @@ audit (see Build).
   the wrapper contract nothing needs merging. Class sorting is not enforced.
 - **Biome Tailwind rules** (nursery, Biome 2.6): `noTailwindLegacyUtilities`,
   `noTailwindRawColors`, `noTailwindRestyledComponents`, `noTailwindArbitraryValue`,
+  `noTailwindConflictingClasses`, `noTailwindRestrictedClasses` (the `h-screen` family),
   `useTailwindStaticClassStrings`, `useTailwindShorthandClasses`,
   `useTailwindVariablesShorthand`; the restyle and arbitrary-value rules are off inside
   `src/shared/ui`. `noTailwindRawColors` sets `allowBlackAndWhite: false`. Biome lints classes

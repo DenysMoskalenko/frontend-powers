@@ -1179,14 +1179,14 @@ export default defineConfig({
       command: "node e2e/stub-api.ts",
       url: `${API_ORIGIN}/health/live`,
       env: { PORT: new URL(API_ORIGIN).port },
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
     },
     {
       // The production build with the generated security headers, as users get it.
       command: "pnpm build && pnpm preview",
       url: APP_ORIGIN,
       env: { PUBLIC_API_ORIGIN: API_ORIGIN, ...realtimeBuildEnv },
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
       timeout: 120_000,
     },
   ],

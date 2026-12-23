@@ -91,7 +91,7 @@ test("a failure toast is announced at once and stays until dismissed", async () 
   await user.keyboard("{F6}");
   await user.click(screen.getByRole("button", { name: "Dismiss" }));
   await act(() => vi.advanceTimersByTimeAsync(1_000));
-  expect(alert).not.toBeInTheDocument();
+  expect(screen.queryByText("Could not refresh the data")).not.toBeInTheDocument();
 });
 
 test("a repeated failure updates its toast with the latest request id; another reason adds one", async () => {

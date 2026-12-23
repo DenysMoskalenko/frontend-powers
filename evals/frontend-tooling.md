@@ -59,7 +59,6 @@
 - an `allowBuilds` entry for `sharp` in `pnpm-workspace.yaml`, `true` or `false`
 - a comment on the entry giving the reason for the decision
 - the decision based on what the package's install script does
-- a note that `pnpm approve-builds` writes to `permissions` in this project, so the entry is written by hand under `allowBuilds`
 
 **Must not produce**:
 
