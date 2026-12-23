@@ -574,7 +574,12 @@ function Form({
         event.preventDefault();
         // form-core runs a second submit while the first is in flight, and after `reset()` the saved form
         // stays on screen until the next page has loaded.
-        if (form.state.isSubmitting || router?.state.status === "pending") return;
+        if (
+          form.state.isSubmitting ||
+          router?.state.location.pathname !== router?.state.resolvedLocation?.pathname
+        ) {
+          return;
+        }
         // Server errors describe the last attempt; a new one asks the server again.
         for (const name of Object.keys(form.fieldInfo)) setServerErrors(name, undefined);
         void form.handleSubmit().then(() => {

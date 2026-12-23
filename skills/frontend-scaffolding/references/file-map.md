@@ -101,7 +101,7 @@ replaces it; the full list is under [The users example](#the-users-example).
 | `src/shared/lib/load-query.ts` | `loadQuery(queryClient, options)`, every loader's read: cached data at once, an invalidated query refetched and awaited | `tanstack-router-spa` |
 | `src/shared/lib/submit-errors.ts` | `submitErrors`: a failed submit's server errors on the rendered fields, the rest as one form message with the request id | `frontend-forms` |
 | `src/shared/hooks/use-app-form.tsx` | `useAppForm` (`createFormHook`): `form.Form`, `form.FormError`, `form.SubmitButton`, `field.TextField`; focus on the first invalid field; `onFieldErrors` for a form in steps | `frontend-forms` |
-| `src/shared/hooks/use-app-form.test.tsx` | a server error for a field the user removed becomes the form message; in a form in steps it opens the field's step | `frontend-forms` |
+| `src/shared/hooks/use-app-form.test.tsx` | a server error for a field the user removed becomes the form message; in a form in steps it opens the field's step; a submit while the page loads new search params is sent | `frontend-forms` |
 
 ## Tests
 

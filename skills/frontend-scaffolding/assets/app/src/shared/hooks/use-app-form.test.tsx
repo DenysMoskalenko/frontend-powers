@@ -1,7 +1,13 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { ApiError } from "@/api/api-error";
 import { useAppForm } from "@/shared/hooks/use-app-form";
 import { Button } from "@/shared/ui/button";
@@ -65,4 +71,38 @@ test("in a form in steps, a server error opens its field's step and shows under 
     "Company is unknown.",
   );
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+function SaveForm({ onSubmit }: { onSubmit: () => void }) {
+  const form = useAppForm({ defaultValues: { name: "" }, onSubmit });
+  return (
+    <form.AppForm>
+      <form.Form failed="Not saved.">
+        <form.SubmitButton pending="Saving">Save</form.SubmitButton>
+      </form.Form>
+    </form.AppForm>
+  );
+}
+
+test("a submit while the page loads new search params is sent", async () => {
+  const user = userEvent.setup();
+  let submits = 0;
+  const { promise: loaded, resolve: load } = Promise.withResolvers<void>();
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routeTree: createRootRoute({
+      loaderDeps: ({ search }) => search,
+      loader: ({ location }) => (location.searchStr ? loaded : undefined),
+      component: () => <SaveForm onSubmit={() => (submits += 1)} />,
+    }),
+  });
+  render(<RouterProvider router={router} />);
+  const save = await screen.findByRole("button", { name: "Save" });
+
+  router.history.push("/?page=2");
+  await vi.waitFor(() => expect(router.state.status).toBe("pending"));
+  await user.click(save);
+
+  expect(submits).toBe(1);
+  load();
 });
