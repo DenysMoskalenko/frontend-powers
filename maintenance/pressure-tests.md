@@ -550,3 +550,41 @@ Not yet run against a model (added or rewritten in this pass):
 Each probe's wrong-answer regex was checked only against hand-written samples. Seven `SKILL.md`
 bodies stay above the 1,500-word target (none above the 2,000 cap): the new rules took the room
 the cuts made.
+
+## Run of 23 December 2026
+
+The first full `claude plugin eval` run, on plugin 0.3.0: one run per case, model and arm. Average
+share of checks passed, with / without the plugin:
+
+| | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
+|---|---|---|---|
+| 74 evals | 0.91 / 0.75 | 0.90 / 0.73 | 0.73 / 0.66 |
+| 190 probes | 0.92 / 0.77 | 0.90 / 0.75 | 0.75 / 0.73 |
+
+`claude-sonnet-5-6` judged the evals of Opus and Sonnet, except that the default Haiku judged
+`tailwind-base-ui`, `tanstack-query-api` and `tanstack-router-spa` on both, and `frontend-tooling`
+and `keycloak-spa-auth` on Sonnet. Haiku judged its own model's evals. Probe patterns that misjudged
+answers were repaired and the same answers graded again; the figures and the list below include
+that. The repaired eval lines and the prompts changed since have not been run.
+
+`frontend-testing` Eval 4 stood below the first probe, so it was never generated and its prompt
+replaced Probe 12's: neither has a result. Run both with the core probes next time.
+
+The core probes, the 73 that Opus 5.6 or Sonnet 5.6 did not fully pass without the plugin:
+
+| Skill | Probes |
+|---|---|
+| `frontend-code-style` | 9, 11 |
+| `frontend-deploy` | 1, 2, 3, 4, 5, 8, 9, 10, 11, 12 |
+| `frontend-forms` | 1, 4, 8 |
+| `frontend-i18n` | 3, 8, 13, 14 |
+| `frontend-project-structure` | 3, 7, 12 |
+| `frontend-realtime` | 1, 3, 4, 6, 7, 12 |
+| `frontend-scaffolding` | 1, 2, 4, 5, 6, 9 |
+| `frontend-shared-packages` | 1, 3, 4, 6, 8, 11, 12 |
+| `frontend-testing` | 2, 3, 6, 10, 11, 15 |
+| `frontend-tooling` | 5, 6, 7 |
+| `keycloak-spa-auth` | 2, 3, 4, 9, 11, 12, 14 |
+| `tailwind-base-ui` | 3, 5, 11, 12 |
+| `tanstack-query-api` | 1, 2, 8, 9, 10, 12, 14, 15, 17 |
+| `tanstack-router-spa` | 4, 5, 11 |

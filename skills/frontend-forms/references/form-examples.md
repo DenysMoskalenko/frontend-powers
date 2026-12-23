@@ -28,7 +28,7 @@ edits.
 // file: src/features/users/edit-user-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { useBlocker } from "@tanstack/react-router";
+import { useBlocker, useRouter } from "@tanstack/react-router";
 import type * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { type CreateUser, getListUsersQueryKey, type UserResponse } from "@/api/generated/api";
@@ -50,6 +50,7 @@ export function EditUserForm({
   user: UserResponse;
   onSaved: () => Promise<void>;
 }) {
+  const router = useRouter();
   const saveUser = useMutation({
     mutationFn: (data: Partial<CreateUser>) => updateUser(user.id, data),
     meta: { silent: true },
@@ -72,7 +73,8 @@ export function EditUserForm({
         {
           onSuccess: () => {
             formApi.reset();
-            void onSaved();
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onSaved();
           },
         },
       );
@@ -297,6 +299,7 @@ not part of the pattern: a form gets only the extra fields its own request asks 
 // file: src/features/users/repeat-email-user-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import {
   getCreateUserMutationOptions,
@@ -324,6 +327,7 @@ export function RepeatEmailUserForm({
 }: {
   onCreated: (user: UserResponse) => Promise<void>;
 }) {
+  const router = useRouter();
   const createUser = useMutation(
     getCreateUserMutationOptions({
       mutation: {
@@ -344,7 +348,8 @@ export function RepeatEmailUserForm({
         {
           onSuccess: (user) => {
             formApi.reset();
-            void onCreated(user);
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onCreated(user);
           },
         },
       );
@@ -461,7 +466,7 @@ export function RenameUserForm({ user }: { user: UserResponse }) {
       }}
     >
       <TextField label="Name" name="name" defaultValue={user.name} error={error} />
-      <Button type="submit" variant="primary" disabled={rename.isPending}>
+      <Button type="submit" variant="primary" disabled={rename.isPending} focusableWhenDisabled>
         Rename
       </Button>
     </form>
@@ -481,6 +486,7 @@ field the form has never mounted (a step the user has not opened yet) is still a
 // file: src/features/users/invite-user-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import type * as z from "zod";
 import {
@@ -505,6 +511,7 @@ export function InviteUserForm({
   onCreated: (user: UserResponse) => Promise<void>;
 }) {
   const [step, setStep] = useState(0);
+  const router = useRouter();
   const createUser = useMutation(
     getCreateUserMutationOptions({
       mutation: {
@@ -524,7 +531,8 @@ export function InviteUserForm({
         {
           onSuccess: (user) => {
             formApi.reset();
-            void onCreated(user);
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onCreated(user);
           },
         },
       );

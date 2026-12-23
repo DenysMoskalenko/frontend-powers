@@ -64,7 +64,7 @@ packages/api/        openapi.json, orval output, apiFetch, ApiError
 | Moves to the root | Stays per app |
 |---|---|
 | `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `devEngines`, `tsconfig.base.json` (every flag) | `package.json` with `catalog:` versions, `tsconfig.json` (`types`, `paths`, `include`) |
-| `biome.json`, `biome-plugins/`, `knip.json`, `.pre-commit-config.yaml`, both CI files | a nested `biome.json` naming its Tailwind stylesheet; `vite.config.ts`, `src/`, `e2e/`, `deploy/`, `Dockerfile` |
+| `biome.json`, `biome-plugins/`, `knip.json`, `.pre-commit-config.yaml`, the CI files the repository keeps | a nested `biome.json` naming its Tailwind stylesheet; `vite.config.ts`, `src/`, `e2e/`, `deploy/`, `Dockerfile` |
 
 Biome, knip and prek run once at the root; `tsc` and Vitest run per project through `pnpm -r`.
 `@org` stands for the team's own npm scope: use the real one everywhere, `registries` and

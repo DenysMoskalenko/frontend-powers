@@ -104,7 +104,8 @@ and the `ca`, `cafile`, `cert` and `key` settings. The project's `.npmrc` is rea
 pnpm's `auth.ini`, then `~/.npmrc`. Never delete or empty a `.npmrc` that holds one of those:
 move only a behaviour setting (`save-exact`, `store-dir`, `strict-peer-dependencies`, a proxy)
 into `pnpm-workspace.yaml`, where pnpm 12 reads it, and a token into the user-level `~/.npmrc` or
-`auth.ini`, as `${NPM_TOKEN}`. In the project's `.npmrc` pnpm 12 does not expand the variable
+`auth.ini`, as `${NPM_TOKEN}`; each CI job writes the same line to its `~/.npmrc` before it installs.
+In the project's `.npmrc` pnpm 12 does not expand the variable
 (`[WARN] Ignored project-level auth setting`), so the registry answers 401, and a literal token
 there ends up in git.
 An unknown or misspelled key fails every command with `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS`;

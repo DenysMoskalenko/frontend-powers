@@ -142,7 +142,7 @@
 
 - `useMutation(getDeleteUserMutationOptions(...))`
 - the mutation's `onSuccess` returning `client.invalidateQueries({ queryKey: getListUsersQueryKey(), refetchType: "none" })`
-- navigation to `/users` after the mutation has settled (in `mutate`'s own `onSuccess`, or after `await mutateAsync`)
+- navigation to `/users` after the mutation has settled, in the `onSuccess` passed to `mutate` or `mutateAsync`, so a user who left during the delete is not pulled back
 - once `await navigate(...)` has resolved, the deleted user's cached detail removed with `removeQueries({ queryKey: getGetUserQueryKey(id), exact: true })`
 - the button disabled while `isPending` and after success
 

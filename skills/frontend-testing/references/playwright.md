@@ -256,7 +256,7 @@ The status is 500 because the query client retries a 502, 503 or 504 (`tanstack-
 
 - Locate by role and accessible name (`page.getByRole("textbox", { name: "Email" })`); `exact: true` when another accessible name on the page contains this one. `getByTestId` only for an element with no stable accessible name (see [Test ids](#test-ids)).
 - Assert with web-first assertions, which retry: `await expect(locator).toBeVisible()`, `toHaveText`, `toHaveURL`, `toHaveCount(0)`. Never `page.waitForTimeout`, and never `expect(await locator.isVisible()).toBe(true)`, which checks once.
-- Data: the stub keeps its users for the life of the server, across tests, retries and (locally) runs. Create what a test needs with a unique value built from `testInfo.testId` and `testInfo.retry`, through the UI or through the `request` fixture against `API_ORIGIN`, and assert on that item only. Never assume an empty list or a fixed count.
+- Data: the stub keeps its users for the life of the server, across tests and retries. Create what a test needs with a unique value built from `testInfo.testId` and `testInfo.retry`, through the UI or through the `request` fixture against `API_ORIGIN`, and assert on that item only. Never assume an empty list or a fixed count.
 - `page.route` only for a state the backend cannot produce on demand (a 500, a race, a hang), with a comment saying so. The fulfilled response carries `access-control-allow-origin`, because the API is cross-origin from the app.
 - A failure that a route's error screen shows (a loader's 500) is reported by the production build's `rootErrorHandlers`, and the browser raises a `pageerror` with the error's message. One spec per error screen proves it renders and recovers in the real build, as `errors.spec.ts` does, with that message in `expectedErrors`; which message each `ApiError` shows stays a route test. A not-found page and a failed background refresh (a toast) pass the guard without the option.
 - `page.clock.install()` before `page.goto`, then `page.clock.fastForward("01:00")` to move the app past a stale time; never wait real time.
@@ -276,7 +276,7 @@ for (const choice of ["light", "dark"] as const) {
 }
 ```
 - When an E2E test needs a new endpoint, add it to `e2e/stub-api.ts` with the backend's paths, status codes and error body, so the same suite runs unchanged against the real backend. A second resource gets its own dispatcher, `routeOrders(request, response, url, id, rest)`, called from `createServer` as `if (resource === "orders") return routeOrders(...)`; more `if` lines push the `createServer` callback past Biome's cognitive-complexity limit of 15.
-- Running: `pnpm test:e2e`; `pnpm exec playwright test --grep @smoke`; `pnpm exec playwright test --last-failed`. The build needs no environment beyond what the config passes.
+- Running: `pnpm test:e2e`; `pnpm exec playwright test --grep @smoke`; `pnpm exec playwright test --last-failed`. The build needs no environment beyond what the config passes. `is already used` means a server still runs on the stub's or the preview's port (4010, 4173): stop it if it is yours, otherwise ask. Keep `reuseExistingServer: false` on those two, whatever Playwright's message suggests: with `true` the run tests that server, not this code.
 - In CI a test that passes only on a retry fails the run (`failOnFlakyTests: isCI`); the retry is kept for its trace. Fix the shared state the trace shows, never raise `retries`. Reporters, browsers and the CI job are `frontend-tooling`'s.
 
 ## Test ids
@@ -338,8 +338,8 @@ import { realtimeBuildEnv } from "./e2e/realtime.ts";
   reference gives it, and both origins: on GitHub one `services` map and one `env` map
   (`E2E_AUTH_ORIGIN`, `E2E_REALTIME_ORIGIN`); on GitLab one `services` list and one `variables` map
   that also keeps Keycloak's `FF_NETWORK_PER_BUILD: "true"`.
-- The preview origin appears once more, in Centrifugo's `CENTRIFUGO_CLIENT_ALLOWED_ORIGINS` in both
-  CI files: another preview port changes it with `APP_ORIGIN` and `preview.port`.
+- The preview origin appears once more, in Centrifugo's `CENTRIFUGO_CLIENT_ALLOWED_ORIGINS` in each
+  CI file: another preview port changes it with `APP_ORIGIN` and `preview.port`.
 
 Run this way with `keycloak-spa-auth`, `frontend-realtime`, `frontend-i18n` and Faro, added in
 both orders: the template's specs and both add-ons' specs passed in `chromium` and `phone`.

@@ -387,7 +387,7 @@ export function createAppRouter({ history }: { history?: RouterHistory } = {}) {
   // Not on the first render, or a search-only change that keeps the focused control (Try again and the
   // last page's Next lose theirs); `preventScroll` leaves scroll restoration alone.
   router.subscribe("onRendered", ({ fromLocation, pathChanged }) => {
-    const moved = pathChanged || document.activeElement?.matches("body, [aria-disabled='true']");
+    const moved = pathChanged || document.activeElement?.matches("body, a[aria-disabled='true']");
     const heading = fromLocation && moved && document.querySelector<HTMLElement>("main h1");
     if (!heading) return;
     heading.tabIndex = -1;

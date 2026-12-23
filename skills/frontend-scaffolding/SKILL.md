@@ -131,6 +131,8 @@ pnpm exec node e2e/stub-api.ts                       # port 4010
 PUBLIC_API_ORIGIN=http://127.0.0.1:4010 pnpm dev     # http://localhost:5173
 ```
 
+Stop the stub before step 7: `pnpm test:e2e` starts its own on 4010 and fails while the port is taken.
+
 ## 7. Run the gate
 
 ```bash

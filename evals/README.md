@@ -120,16 +120,16 @@ skill and one of `trigger`, `eval` or `probe`. Results land in `evals/.run/cases
 summary kept in `maintenance/`.
 
 Costs and limits, measured on 23 December 2026 in this repository's first runs of the generated
-cases (about 1,250 runs, one per case, model and arm; API-price equivalent, not what a subscription
+cases (about 1,560 runs, one per case, model and arm; API-price equivalent, not what a subscription
 bills):
 
 | Agent cost per run | Opus 5.6 | Sonnet 5.6 |
 |---|---|---|
 | eval, with the plugin / without | $0.54 / $0.42 | $0.23 / $0.16 |
-| probe, with the plugin / without | $0.29 / $0.22 | $0.14 / $0.10 |
+| probe, with the plugin / without | $0.33 / $0.24 | $0.15 / $0.10 |
 | trigger, with the plugin only | $0.28 | $0.15 |
 
-- One run of every case is then about $240 on Opus 5.6 and $110 on Sonnet 5.6, judge excluded.
+- One run of every case is then about $250 on Opus 5.6 and $110 on Sonnet 5.6, judge excluded.
   `claude plugin eval` makes three runs per case unless `--runs 1` is passed.
 - The judge votes three times on every `Must` line of an eval: about $0.45 more per eval run with
   `claude-sonnet-5-6` as `--judge-model`, $0.02 with the default Haiku.

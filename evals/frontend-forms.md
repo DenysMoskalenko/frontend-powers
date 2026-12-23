@@ -87,7 +87,7 @@
 - `meta: { silent: true }` on the mutation options
 - the form rendered in `form.AppForm` and `form.Form` with a `failed` sentence and `form.FormError`, the fields through `field.TextField`
 - the 409 left to `form.Form`: under the field its details name, otherwise the form message; if the backend sends no field, a note that it should name one
-- `formApi.reset()` before the navigation
+- `formApi.reset()`, then the navigation, in the `onSuccess` passed to `mutateAsync`, so a user who left during the save is not pulled back
 
 **Must not produce**:
 
@@ -110,6 +110,7 @@
 - `onFieldErrors` on `form.Form` (or an equivalent hook on a failed submit) that opens the earliest step holding a field with an error
 - the step derived from the field name (a map from top-level name to step), not from the error text
 - a route test where a 422 for `name` after submitting on the email step shows the message under Name
+- Enter in the Name field opens the Email step (for example, Next is the step's submit button) and sends nothing
 
 **Must not produce**:
 

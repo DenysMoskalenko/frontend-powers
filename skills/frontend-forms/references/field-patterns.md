@@ -95,7 +95,8 @@ function Form({
         // stays on screen until the next page has loaded.
         if (
           form.state.isSubmitting ||
-          router?.state.location.pathname !== router?.state.resolvedLocation?.pathname
+          (router?.state.status === "pending" &&
+            router.state.location.pathname !== router.state.resolvedLocation?.pathname)
         ) {
           return;
         }
@@ -455,7 +456,7 @@ to `src/shared/lib/format-date.ts`; the scaffold does not ship it.
 // file: src/features/events/create-event-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { useBlocker } from "@tanstack/react-router";
+import { useBlocker, useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { useAppForm } from "@/shared/hooks/use-app-form";
@@ -490,6 +491,7 @@ const emptyEvent: z.input<typeof CreateEventBody> = {
 };
 
 export function CreateEventForm({ onCreated }: { onCreated: () => Promise<void> }) {
+  const router = useRouter();
   const create = useMutation({ mutationFn: createEvent, meta: { silent: true } });
   const form = useAppForm({
     defaultValues: emptyEvent,
@@ -500,7 +502,8 @@ export function CreateEventForm({ onCreated }: { onCreated: () => Promise<void> 
       await create.mutateAsync(value, {
         onSuccess: () => {
           formApi.reset();
-          void onCreated();
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname === resolvedLocation.pathname) void onCreated();
         },
       });
     },
@@ -621,6 +624,7 @@ progress and cancelling are `tanstack-query-api`'s (`references/files.md`).
 // file: src/features/users/avatar-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { useAppForm } from "@/shared/hooks/use-app-form";
@@ -645,6 +649,7 @@ const uploadAvatar = (userId: string, avatar: File) => {
 };
 
 export function AvatarForm({ userId, onSaved }: { userId: string; onSaved: () => Promise<void> }) {
+  const router = useRouter();
   const upload = useMutation({
     mutationFn: (avatar: File) => uploadAvatar(userId, avatar),
     meta: { silent: true },
@@ -658,7 +663,8 @@ export function AvatarForm({ userId, onSaved }: { userId: string; onSaved: () =>
       await upload.mutateAsync(value.avatar, {
         onSuccess: () => {
           formApi.reset();
-          void onSaved();
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname === resolvedLocation.pathname) void onSaved();
         },
       });
     },
@@ -696,6 +702,7 @@ function UserAvatarPage() {
       <title>Avatar</title>
       <h1 className="font-semibold text-2xl">Avatar</h1>
       <AvatarForm
+        key={userId}
         userId={userId}
         onSaved={() => navigate({ to: "/users/$userId", params: { userId } })}
       />
@@ -742,6 +749,7 @@ so a server error for the second tag arrives as `tags[1]` and lands under that i
 // file: src/features/users/tag-list-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { useAppForm } from "@/shared/hooks/use-app-form";
@@ -759,6 +767,7 @@ const saveTags = (userId: string, data: z.infer<typeof TagsBody>) =>
 const noTags: z.input<typeof TagsBody> = { tags: [] };
 
 export function TagListForm({ userId, onSaved }: { userId: string; onSaved: () => Promise<void> }) {
+  const router = useRouter();
   const save = useMutation({
     mutationFn: (data: z.infer<typeof TagsBody>) => saveTags(userId, data),
     meta: { silent: true },
@@ -771,7 +780,8 @@ export function TagListForm({ userId, onSaved }: { userId: string; onSaved: () =
       await save.mutateAsync(TagsBody.parse(value), {
         onSuccess: () => {
           formApi.reset();
-          void onSaved();
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname === resolvedLocation.pathname) void onSaved();
         },
       });
     },
@@ -823,6 +833,7 @@ function UserTagsPage() {
       <title>Tags</title>
       <h1 className="font-semibold text-2xl">Tags</h1>
       <TagListForm
+        key={userId}
         userId={userId}
         onSaved={() => navigate({ to: "/users/$userId", params: { userId } })}
       />

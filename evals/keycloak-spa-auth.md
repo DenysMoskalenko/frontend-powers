@@ -316,6 +316,6 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:directAccessGrantsEnabled:\s*true|\bgrant_type["\x27]?\s*[:=,]\s*["\x27]?password\b)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:directAccessGrantsEnabled:\s*true|(?<!\badmin-cli\b[\s\S]{0,80})\bgrant_type["\x27]?\s*[:=,]\s*["\x27]?password\b(?![\s\S]{0,80}\badmin-cli\b))`
 
 **Right answer**: `storageState`

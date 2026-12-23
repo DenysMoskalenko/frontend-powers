@@ -67,7 +67,8 @@ function Form({
         // stays on screen until the next page has loaded.
         if (
           form.state.isSubmitting ||
-          router?.state.location.pathname !== router?.state.resolvedLocation?.pathname
+          (router?.state.status === "pending" &&
+            router.state.location.pathname !== router.state.resolvedLocation?.pathname)
         ) {
           return;
         }

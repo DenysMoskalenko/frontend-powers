@@ -256,11 +256,16 @@ test("a submit while offline fails at once and is never sent later", async () =>
   expect(posts).toBe(1);
 });
 
-test("a user who leaves during the save stays where they went", async () => {
+test.each(["loaded", "loading"])("leaving during the save stays on the %s page", async (page) => {
   vi.spyOn(window, "confirm").mockReturnValue(true);
   const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  const { promise: listed, resolve: list } = Promise.withResolvers<void>();
+  if (page === "loaded") list();
   server.use(
-    getListUsersMockHandler({ items: [], total: 0, limit: 20, offset: 0 }),
+    getListUsersMockHandler(async () => {
+      await listed;
+      return { items: [], total: 0, limit: 20, offset: 0 };
+    }),
     getCreateUserMockHandler(async () => {
       await answered;
       return buildUser();
@@ -273,12 +278,14 @@ test("a user who leaves during the save stays where they went", async () => {
   await user.click(screen.getByRole("button", { name: "Create user" }));
 
   await user.click(screen.getByRole("link", { name: "Users" }));
-  await screen.findByRole("heading", { name: "Users" });
+  if (page === "loaded") await screen.findByRole("heading", { name: "Users" });
   answer();
   await waitFor(() => expect(router.options.context.queryClient.isMutating()).toBe(0));
   // Longer than the navigation a late answer would start.
   await new Promise((resolve) => setTimeout(resolve, 100));
+  list();
 
+  expect(await screen.findByRole("heading", { name: "Users" })).toBeInTheDocument();
   expect(router.state.location.pathname).toBe("/users");
 });
 

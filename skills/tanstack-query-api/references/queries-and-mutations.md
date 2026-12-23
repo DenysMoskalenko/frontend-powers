@@ -190,6 +190,8 @@ navigation can be blocked (a leave guard), so nothing may wait on it. The recipe
 3. The list's loader reads through `loadQuery` (`tanstack-router-spa`), so it awaits the fresh
    list before the page paints.
 4. After the navigation the component removes the detail entry with `removeQueries` and `exact: true`.
+5. A late answer must not pull back a user who left: the page renders the button with
+   `key={user.id}`, and step 2 is skipped while another page still loads.
 
 The scaffold's document has no `DELETE /users/{id}`, so the first block stands in for the getter orval
 generates; with the endpoint documented, import `getDeleteUserMutationOptions` from
@@ -216,13 +218,14 @@ export function getDeleteUserMutationOptions(options?: { mutation?: DeleteUserOp
 ```tsx,verify
 // file: src/features/users/delete-user-button.tsx
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { getGetUserQueryKey, getListUsersQueryKey } from "@/api/generated/api";
 import { Button } from "@/shared/ui/button";
 import { getDeleteUserMutationOptions } from "./delete-user";
 
 export function DeleteUserButton({ userId }: { userId: string }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const deleteUser = useMutation(
     getDeleteUserMutationOptions({
@@ -240,6 +243,9 @@ export function DeleteUserButton({ userId }: { userId: string }) {
       {
         // Runs once the mutation has settled, so a blocked navigation leaves nothing pending.
         onSuccess: async () => {
+          // The user has already left for a page that still loads: do not pull them back.
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname !== resolvedLocation.pathname) return;
           await navigate({ to: "/users" });
           queryClient.removeQueries({ queryKey: getGetUserQueryKey(userId), exact: true });
         },
@@ -250,6 +256,7 @@ export function DeleteUserButton({ userId }: { userId: string }) {
     <Button
       onClick={remove}
       disabled={deleteUser.isPending || deleteUser.isSuccess}
+      focusableWhenDisabled
       className="self-start"
       data-testid="users-detail-delete"
     >
@@ -296,7 +303,7 @@ function UserPage() {
       <title>{user.name}</title>
       <h1 className="font-semibold text-2xl">{user.name}</h1>
       <UserDetails user={user} />
-      <DeleteUserButton userId={user.id} />
+      <DeleteUserButton key={user.id} userId={user.id} />
     </div>
   );
 }
@@ -312,13 +319,13 @@ function UserNotFound() {
 }
 ```
 
-The route test pins all three: the list's first paint lacks the user, the deleted user is never
-requested again (so no 404 and no "Could not refresh the data" toast), and a blocked navigation
-leaves no mutation pending.
+The route tests pin all of it: the list's first paint lacks the user, the deleted user is never
+requested again (so no 404 and no "Could not refresh the data" toast), a blocked navigation leaves
+no mutation pending, and a user who leaves during the delete stays where they went.
 
 ```tsx,verify,test
 // file: src/routes/users/delete-user.test.tsx
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { delay, HttpResponse, http } from "msw";
 import { expect, test } from "vitest";
 import { getGetUserQueryKey, type UserResponse } from "@/api/generated/api";
@@ -387,9 +394,45 @@ test("a blocked navigation after the delete leaves no mutation pending", async (
   await user.click(deleteButton);
 
   await waitFor(() => expect(router.options.context.queryClient.isMutating()).toBe(0));
-  expect(deleteButton).toBeDisabled();
+  expect(deleteButton).toHaveAttribute("aria-disabled", "true");
   expect(router.state.location.pathname).toBe(`/users/${ada.id}`);
   expect(api.detailReadsAfterDelete()).toBe(0);
+});
+
+test.each(["loaded", "loading"])("leaving during the delete stays on the %s page", async (page) => {
+  const ada = buildUser({ name: "Ada Lovelace" });
+  const grace = buildUser({ name: "Grace Hopper" });
+  usersApi([ada, grace]);
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+  const { promise: shown, resolve: show } = Promise.withResolvers<void>();
+  if (page === "loaded") show();
+  server.use(
+    http.get(`${TEST_API_ORIGIN}/users/${grace.id}`, async () => {
+      await shown;
+      return HttpResponse.json(grace);
+    }),
+    http.delete(`${TEST_API_ORIGIN}/users/:id`, async () => {
+      await answered;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  const { user, router } = renderRoute(`/users/${ada.id}`);
+  await user.click(await screen.findByRole("button", { name: "Delete user" }));
+
+  act(() => void router.navigate({ to: "/users/$userId", params: { userId: grace.id } }));
+  if (page === "loaded") await screen.findByRole("heading", { name: "Grace Hopper" });
+  answer();
+  await waitFor(() => expect(router.options.context.queryClient.isMutating()).toBe(0));
+  // Longer than the navigation a late answer would start.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  show();
+
+  expect(await screen.findByRole("heading", { name: "Grace Hopper" })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe(`/users/${grace.id}`);
+  expect(screen.getByRole("button", { name: "Delete user" })).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
 });
 ```
 

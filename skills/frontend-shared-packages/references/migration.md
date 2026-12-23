@@ -122,7 +122,7 @@ and watch the spec fail, so the check is known to bite.
 
 ## 9. CI, container, docs
 
-Replace both CI files with the workspace versions, apply the Dockerfile change and rename
+Replace each CI file the repository keeps with its workspace version, apply the Dockerfile change and rename
 `apps/web/.dockerignore` to `apps/web/Dockerfile.dockerignore` with its entries prefixed. Rewrite the root `AGENTS.md` commands for
 the workspace (`pnpm check` at the root, `pnpm --filter web dev`, `pnpm --filter @org/api
 api:generate`) and its layout section for `apps/` and `packages/`; the app's layer rules stay as
@@ -147,7 +147,7 @@ new app does not serve, and rewrite its stub API and smoke spec, as `frontend-sc
 when it replaces its example domain; the skeleton files stay.
 
 The copy keeps its own `src/app/zod-config.ts` and the `zod` group in `vite.config.ts`. Add the
-app to the e2e matrix in both CI files.
+app to the e2e matrix in each CI file the repository keeps.
 
 Check: `pnpm install`, `pnpm check`, `pnpm build`, `pnpm --filter <name> test:e2e` (also while the
 other apps' specs run), and `docker build -f apps/<name>/Dockerfile .`.

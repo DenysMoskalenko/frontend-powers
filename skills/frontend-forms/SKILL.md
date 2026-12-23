@@ -16,9 +16,9 @@ Form UX (labels, error copy, unsaved-changes wording) belongs to `web-design-gui
 ## Important
 
 - Build every form with `useAppForm` from `@/shared/hooks/use-app-form`: `validationLogic: revalidateLogic()`, `validators: { onDynamic: CreateXBody }` from `src/api/generated/api.zod.ts`, `defaultValues` typed `z.input<typeof CreateXBody>` (untyped, an optional key fails with TS2322). Never copy `submitErrors`, `firstError` or `focusFirstError` into a form: `form.Form` does that. Where the project already has hand-written forms and no `@tanstack/react-form`, keep its form code and take only Validation timing and Server errors from here: a field's server error goes when that field changes, and a new submit clears them all.
-- `onSubmit` awaits `mutation.mutateAsync(...)` and does not catch: the rejection is the failed submit that `form.Form` shows. The mutation has `meta: { silent: true }`; reset, then navigate, in the `onSuccess` passed to `mutateAsync`: it is skipped once the form is gone, so a user who left is not pulled back.
+- `onSubmit` awaits `mutation.mutateAsync(...)` and does not catch: the rejection is the failed submit that `form.Form` shows. The mutation has `meta: { silent: true }`; reset, then navigate, in the `onSuccess` passed to `mutateAsync`: it is skipped once the form is gone, and the check on `router.state` (`router` from `useRouter()`) skips the navigation while another page still loads, so a user who left is not pulled back.
 - A bound part reads its value with `useFieldContext<Value>()`, an assertion: `field.TextField` on a number field compiles. Keep one bound part per value type, named for it, and add a missing kind to the hook (`references/field-patterns.md`).
-- An edit form renders with `key={entity.id}`: `defaultValues` are copied only while no field is touched.
+- A form for one entity renders with `key={entity.id}`: `defaultValues` are copied only while no field is touched, and a late answer must not move a user who has gone on to another entity's page.
 - A form schema with an extra field or a transform is not the request body: send `Schema.parse(value)`, because `onSubmit` receives the raw input.
 
 ## References
@@ -41,7 +41,8 @@ const form = useAppForm({
       {
         onSuccess: (user) => {
           formApi.reset();
-          void onCreated(user);
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname === resolvedLocation.pathname) void onCreated(user);
         },
       },
     );

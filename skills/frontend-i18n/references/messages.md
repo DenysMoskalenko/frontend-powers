@@ -405,7 +405,7 @@ sentences as keys. The scaffold's `src/features/users/create-user-form.tsx`, tra
 ```tsx,verify
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { useBlocker } from "@tanstack/react-router";
+import { useBlocker, useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type * as z from "zod";
 import {
@@ -424,6 +424,7 @@ export function CreateUserForm({
   onCreated: (user: UserResponse) => Promise<void>;
 }) {
   const { t } = useTranslation("users");
+  const router = useRouter();
   const createUser = useMutation(
     getCreateUserMutationOptions({
       mutation: {
@@ -445,10 +446,12 @@ export function CreateUserForm({
       await createUser.mutateAsync(
         { data: value },
         {
-          // Not run once the form is gone: a late answer must not navigate a user who left.
+          // Not run once the form is gone; the check covers another page that still loads: a late
+          // answer must not navigate a user who left.
           onSuccess: (user) => {
             formApi.reset();
-            void onCreated(user);
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onCreated(user);
           },
         },
       );
@@ -576,7 +579,8 @@ function Form({
         // stays on screen until the next page has loaded.
         if (
           form.state.isSubmitting ||
-          router?.state.location.pathname !== router?.state.resolvedLocation?.pathname
+          (router?.state.status === "pending" &&
+            router.state.location.pathname !== router.state.resolvedLocation?.pathname)
         ) {
           return;
         }

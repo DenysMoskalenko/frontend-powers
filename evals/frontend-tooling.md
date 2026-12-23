@@ -168,7 +168,7 @@
 **Must produce**:
 
 - `save-exact` and `strict-peer-dependencies` taken out of `.npmrc`; their place is `pnpm-workspace.yaml`, as `saveExact` and `strictPeerDependencies`, unless it already sets the value or the value is pnpm's default
-- the `_authToken` line moved to the user-level `~/.npmrc`, because pnpm 12 ignores a `${NPM_TOKEN}` token in the repository's `.npmrc`
+- the `_authToken` line moved to the user-level `~/.npmrc` (or pnpm's `auth.ini`), because pnpm 12 ignores a `${NPM_TOKEN}` token in the repository's `.npmrc`
 - the same user-level line written in CI
 - the `@acme` registry kept: `registries` in `pnpm-workspace.yaml`, or `@acme:registry` left in `.npmrc`
 - the token kept as an environment variable reference, never a literal
@@ -294,9 +294,9 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `^(?![\s\S]*\bregistries\b)[\s\S]*\n\s*(?:\$\s*)?(?:git\s+)?rm\s+(?:-f\s+)?\.npmrc\b|_authToken=[^\n]*>>?\s*(?:\.\/)?\.npmrc\b`
+**Wrong answer**: `^(?![\s\S]*\bregistries\b)[\s\S]*\n\s*(?:\$\s*)?(?:git\s+)?rm\s+(?:-f\s+)?\.npmrc(?!\.?[\w-])|_authToken=[^\n]*>>?\s*(?:\.\/)?\.npmrc(?!\.?[\w-])`
 
-**Right answer**: `(?:~|\$HOME)\/\.npmrc|--location[= ](?:user|global)\b|\bauth\.ini\b`
+**Right answer**: `(?:~|\$HOME|\$\{HOME\})\/\.npmrc|--location[= ](?:user|global)\b|\bauth\.ini\b`
 
 ### Probe 12 - upgrading orval
 

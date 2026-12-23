@@ -43,7 +43,7 @@
 - an `index.ts` in a package that re-exports its modules
 - a `dist/` build, `"main"` or `"types"` field, or a build script for a package
 - an `@/` import inside `packages/`
-- `configureApi` called inside `packages/api`, or an app whose own `main.tsx` no longer calls it
+- `configureApi` called inside `packages/api` outside its tests, or an app whose own `main.tsx` no longer calls it
 - React or `@base-ui/react` in a package's `dependencies` instead of `peerDependencies`
 - TypeScript project references (`composite`, `references`, `tsc -b`)
 - a task runner or release tool other than pnpm (`turbo` (Turborepo), `lerna`, `@changesets/cli`)
