@@ -212,7 +212,8 @@ When `<dest>` is a subdirectory of a repository:
 
 The example is everything named `users` (list in `references/file-map.md`); `/users` in
 `src/api/*.test.ts`, `deploy/headers.test.ts` and `biome-plugins/boundaries.test.ts` is test data:
-keep it, except the last test of `src/api/fetcher.test.ts`, which calls the generated `getUser`.
+keep it, but point the last test of `src/api/fetcher.test.ts`, which calls the generated `getUser`,
+at an operation of the new API.
 
 Write the new pages in the example's shapes, then delete the example:
 
