@@ -109,8 +109,9 @@ tests: packages reference.
 One `versioning.fixed` group, `pnpm change` in every change to `packages/`, `pnpm version -r`
 merged as a normal change, then a `v<version>` tag whose CI job publishes. Peers are written
 `"catalog:peers"`, a named catalog of ranges: `"catalog:"` publishes the exact version and forces
-the consumer's React, Base UI and zod to the patch. Consumers map the scope in `registries` and
-exclude `"@org/*"` from the cooldown (`references/ci-and-release.md`).
+the consumer's React, Base UI and zod to the patch. Consumers map the scope in `registries`,
+exclude `"@org/*"` from the cooldown and pin every package at one exact version (`pnpm add -E`),
+because a caret lets them drift apart (`references/ci-and-release.md`).
 
 ## Prior-version corrections
 

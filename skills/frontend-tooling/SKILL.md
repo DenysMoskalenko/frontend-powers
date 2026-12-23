@@ -117,6 +117,7 @@ Fixing one finding in code is `frontend-code-style`'s; Dockerfile, wrangler and 
 | `"packageManager": "pnpm@x"` with `corepack enable` | `devEngines.packageManager` with `onFail: "download"`; no corepack in Node 25+ |
 | `.nvmrc`, `actions/setup-node`, `pnpm/action-setup` | `devEngines.runtime`; `pnpm/setup` installs pnpm, Node and dependencies in one step |
 | `.npmrc` `save-exact=true`, `npm_config_store_dir` | `saveExact` in `pnpm-workspace.yaml`; `PNPM_CONFIG_STORE_DIR` |
+| `//host/:_authToken=${NPM_TOKEN}` in the project's `.npmrc` | the same line in the user-level `~/.npmrc`: pnpm 12 ignores the project's |
 | `packageManagerStrict` | removed: `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS` |
 | `auditConfig.ignoreGhsas` | `audit.ignore`; pnpm 12.28 warns that pnpm 13 will not read `auditConfig` |
 | `Agent skills awaiting approval: <pkg>.` (before pnpm 12.23) | `Packages awaiting approval:` with `<pkg>  skills` under it; decline the same way |

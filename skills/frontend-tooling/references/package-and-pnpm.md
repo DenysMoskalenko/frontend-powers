@@ -105,8 +105,10 @@ reach and trust a registry: `registry` and `@scope:registry` URLs, `//host/:_aut
 and the `ca`, `cafile`, `cert` and `key` settings. The project's `.npmrc` is read first, then
 pnpm's `auth.ini`, then `~/.npmrc`. Never delete or empty a `.npmrc` that holds one of those:
 move only a behaviour setting (`save-exact`, `store-dir`, `strict-peer-dependencies`, a proxy)
-into `pnpm-workspace.yaml`, where pnpm 12 reads it, and keep a token out of git (an environment
-variable in `${NPM_TOKEN}` form, or `auth.ini`).
+into `pnpm-workspace.yaml`, where pnpm 12 reads it, and a token into the user-level `~/.npmrc` or
+`auth.ini`, as `${NPM_TOKEN}`. In the project's `.npmrc` pnpm 12 does not expand the variable
+(`[WARN] Ignored project-level auth setting`), so the registry answers 401, and a literal token
+there ends up in git.
 An unknown or misspelled key fails every command with `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS`;
 the removed build lists (`onlyBuiltDependencies` and its siblings) are accepted and silently
 ignored, which is worse.

@@ -105,6 +105,16 @@ was edited: revert it.
 
 ## 5. Install the hooks
 
+Check first whether another tool owns the hook:
+
+```bash
+git config core.hooksPath                           # nothing when unset
+ls "$(git rev-parse --git-path hooks/pre-commit)"   # an error when free
+```
+
+A path from the first or a file from the second means another tool owns the hook, and `pnpm hooks`
+would replace its file: skip this step and say why. Otherwise:
+
 ```bash
 pnpm hooks
 ```
@@ -184,9 +194,8 @@ cd <dest> && git checkout -- . && git clean -fd . && pnpm install --frozen-lockf
 
 When `<dest>` is a subdirectory of a repository:
 
-- Skip step 3. For step 5 follow `frontend-tooling`'s subdirectory procedure; when
-  `git rev-parse --git-path hooks/pre-commit` exists or `core.hooksPath` is set, another tool
-  owns the hook: skip step 5 and say why.
+- Skip step 3. After step 5's check finds no owner, install the hook by `frontend-tooling`'s
+  subdirectory procedure.
 - `<dest>/.github/` and `<dest>/.gitlab-ci.yml` do not run: CI reads only the repository root.
   Merge the repository's forge file into the root pipeline (`frontend-tooling`'s subdirectory
   procedure), delete both copies in `<dest>` and say so; until the merge, CI does not cover the app.

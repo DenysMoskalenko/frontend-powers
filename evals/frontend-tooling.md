@@ -168,7 +168,8 @@
 **Must produce**:
 
 - `saveExact` and `strictPeerDependencies` moved to `pnpm-workspace.yaml`
-- `@acme:registry` and the `_authToken` line kept in `.npmrc`, because pnpm 12 still reads registry URLs and credentials from it
+- `@acme:registry` kept in `.npmrc`, because pnpm 12 still reads registry URLs from it
+- the `_authToken` line moved to the user-level `~/.npmrc` (or pnpm's `auth.ini`), because pnpm 12 ignores a `${NPM_TOKEN}` token in the project's `.npmrc`
 - the token kept as an environment variable reference, never a literal
 
 **Must not produce**:

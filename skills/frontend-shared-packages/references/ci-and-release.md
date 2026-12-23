@@ -423,9 +423,12 @@ one exact version with a removal date. `@org` must be the team's own scope, mapp
 `registries`: a scope the team does not own would skip the cooldown for public packages. A registry that requires a token for reads gets the user-level `~/.npmrc` line in CI as
 above.
 
-`package.json`: `pnpm add @org/ui @org/api` writes exact versions (`"@org/ui": "0.2.1"`); upgrade
-them together. `src/styles.css` imports the kit as in the workspace, and the app's `tsconfig.json`
-stays the scaffold's, whose options equal the base the packages were written against.
+`package.json`: pin both packages at one exact version, `pnpm add -E @org/ui @org/api`
+(`"@org/ui": "0.2.1"`, `"@org/api": "0.2.1"`), and upgrade them together: with a caret, updating
+one leaves the other behind. Over a range already listed, name the version
+(`@org/ui@0.2.1 @org/api@0.2.1`), or pnpm keeps the range. `src/styles.css` imports the kit as in
+the workspace, and the app's `tsconfig.json` stays the scaffold's, whose options equal the base the
+packages were written against.
 
 Verified in such an app: `pnpm check` (Biome, `tsc` over the packages' `.ts` in `node_modules`,
 knip, Vitest) and `pnpm build` pass, and the kit's classes are in the CSS. Two differences from

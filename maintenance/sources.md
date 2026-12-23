@@ -48,7 +48,7 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 | Tailwind CSS compatibility | https://tailwindcss.com/docs/compatibility | Firefox 128 as the floor's minimum for Tailwind 4 |
 | Base UI supported browsers | https://raw.githubusercontent.com/mui/base-ui/master/.browserslistrc | Base UI's own minimum is below the floor |
 | TanStack Query installation | https://tanstack.com/query/latest/docs/framework/react/installation | Query's documented browser minimum is below the floor |
-| pnpm `.npmrc` | https://pnpm.io/npmrc | `.npmrc` keeps registry URLs, tokens and certificates; behaviour settings move to `pnpm-workspace.yaml` |
+| pnpm `.npmrc` | https://pnpm.io/npmrc | `.npmrc` keeps registry URLs and certificates, and a `${VAR}` token only in the user-level file; behaviour settings move to `pnpm-workspace.yaml` |
 | GitHub Actions triggers | https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows | `audit-full` on `schedule` and `workflow_dispatch`: default branch only; a public repository's schedule stops after 60 days without activity |
 | GitLab pipeline schedules | https://docs.gitlab.com/ci/pipelines/schedules/ | `audit-full` in a schedule pipeline, created under Build > Pipeline schedules |
 
