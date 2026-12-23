@@ -124,7 +124,7 @@ ignored, which is worse.
 | Upgrade Vitest | `pnpm update vitest @vitest/coverage-v8 --latest` | The two move together, at the same version. |
 | Upgrade Biome | `pnpm update @biomejs/biome --latest`, then `pnpm exec biome migrate --write` | Rewrites renamed keys; nursery rules can change in a minor. |
 | Upgrade orval | `pnpm update orval --latest`, then `pnpm api:generate` | A newer orval can rewrite the generated client; commit it in the same change, or CI fails on the drift. |
-| Upgrade Playwright | `pnpm update @playwright/test --latest` | Change both CI files' Playwright image, digest and tag comment, to the same version in the same commit. |
+| Upgrade Playwright | `pnpm update @playwright/test --latest` | Change the Playwright image, digest and tag comment in each CI file to the same version in the same commit. |
 
 `saveExact` applies only to a bare name: `pnpm add pkg@3` or `pkg@^3` writes `^3.0.6`, `pkg@~3.0`
 writes `~3.0.6`, and a bare `pnpm add pkg` on a package already listed keeps its existing range.

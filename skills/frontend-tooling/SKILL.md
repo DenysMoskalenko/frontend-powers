@@ -71,7 +71,7 @@ Every other install error (agent-skill approval, trust downgrade, unrecognized s
 audit signatures, audit): its output and fix are in `references/package-and-pnpm.md`.
 
 Upgrade with `pnpm update <pkg> --latest`; then `pnpm exec biome migrate --write` for Biome,
-`pnpm api:generate` for orval, the image digest and its tag comment in both CI files for
+`pnpm api:generate` for orval, the image digest and its tag comment in each CI file for
 Playwright. Add a dependency in the same change as its first import, or knip fails; asked to add
 one with no caller named, install it and say that knip reports it until the first import lands.
 Never delete the lockfile.

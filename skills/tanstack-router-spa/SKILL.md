@@ -79,7 +79,7 @@ loader: ({ context, deps }) => loadQuery(context.queryClient, getListUsersQueryO
 ## Navigation
 
 - In-app links are `<Link to="/users/$userId" params={{ userId }}>`, type-checked; a plain `<a href>` reloads the app.
-- A link from a detail page back to its list restores the list's search, carried in the row link's `state` (declare the key in `HistoryState`); a bare `<Link to="/users">` drops the filters.
+- A link from a detail page back to its list restores the list's search, carried in the row link's `state` (declare the key in `HistoryState`); a bare `<Link to="/users">` drops the filters (fine on a not-found page).
 - `activeOptions={{ exact: true }}` on a link to a parent path, or it stays active on every child. `disabled` renders it without `href`.
 - In a callback, `Route.useNavigate()` (after a write, in the order `tanstack-query-api`'s delete recipe gives); a redirect that needs only the URL or the context is `throw redirect({ to: "/users" })` in `beforeLoad` (the scaffold's `/`).
 

@@ -51,7 +51,7 @@ Never silence one with `!`, `as`, `@ts-expect-error` or a looser flag.
 
 - An own error class sets `override name = "XError"`, assigns fields in the constructor body, and passes `super(message, { cause })`. Throw only `Error` instances.
 - `catch (error)` handles what it recognizes (`error instanceof ApiError && error.status === 409`) and rethrows the rest, adding context as `new XError("what failed", { cause: error })`.
-- A promise is awaited, returned, or ends in `.catch(reportError)` or one of the fallback catches under Important (Biome `noFloatingPromises`).
+- A promise is awaited, returned, or ends in `.catch(reportError)` or one of the fallback catches under Important (Biome `noFloatingPromises`); `void` only on one that never rejects (`navigate`, a callback that only navigates, `invalidateQueries`).
 - `reportError` raises a `window` `error` event, the one place a tracker listens; add no other sink. A loader or render error is rethrown (React reports it through `rootErrorHandlers`). A screen that shows its own copy for a failed mutation sets `meta: { silent: true }` (`tanstack-query-api`), or the QueryClient's toast repeats it.
 
 ## React 19

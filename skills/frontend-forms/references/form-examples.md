@@ -118,8 +118,9 @@ What happens to the values when the user query refetches (invalidation, window f
 `isDirty` stays `true` once a field changed, even when the user types the old value back;
 `isDefaultValue` compares the values. That is why the leave guard reads `isDefaultValue`.
 
-Sending only the dirty fields suits a PATCH; a PUT needs a version check from the backend. A nested or
-array field is dirty only under its own path (`address.city`), so check that path.
+Sending only the dirty fields suits a PATCH whose body fields are optional; where they are required,
+and for a PUT, send them all and ask the backend for a version check. A nested or array field is dirty
+only under its own path (`address.city`), so check that path.
 
 ## Edit route and its test
 

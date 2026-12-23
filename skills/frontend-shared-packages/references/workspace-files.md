@@ -215,6 +215,9 @@ One root `biome.json`: the scaffold's with these changes.
 -  "tailwind": { "stylesheet": "./src/styles.css", "mergeFunctions": ["cx"] },
    "plugins": ["./biome-plugins/boundaries.grit"],
 ...
+-      "includes": ["src/**", "!src/test/**", "!**/*.test.ts", "!**/*.test.tsx"],
++      "includes": ["**/src/**", "!**/src/test/**", "!**/*.test.ts", "!**/*.test.tsx"],
+...
 -      "includes": ["src/routes/**"],
 +      "includes": ["**/src/routes/**"],
 ...

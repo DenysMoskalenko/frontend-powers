@@ -114,12 +114,15 @@ audit (see Build).
 - `noPropertyAccessFromIndexSignature` is off: it fights `import.meta.env` and record lookups for
   no caught bug.
 - `lib: es2024` stops only newer JavaScript built-ins; the `dom` lib tracks current Chromium, so
-  nothing stops a DOM API or CSS feature above the browser floor. That is a rule for people
+  nothing but the lint ban on `URL.parse` stops a DOM API or CSS feature above the browser floor. That
+  is a rule for people
   (`frontend-code-style`): look up the exact member in MDN's compatibility data (`URL.parse`, not
   `URL`) and write the older equivalent or feature-detect. Build-time Node code may use anything
   Node 26 has.
-- Biome gates on browser code (`src/**` minus tests): `noNodejsModules` and `noRestrictedGlobals`
-  for `process`, `Buffer`, `global` and `require`. `useExhaustiveSwitchCases` is on; a switch
+- Biome gates on browser code (`src/**` minus tests): `noNodejsModules`,
+  `noRestrictedGlobals` for `process`, `Buffer`, `global` and `require`, `noJsRestrictedProperties`
+  for `URL.parse`, `useLoaderData` and Query's deprecated reads, and `noRestrictedImports` for
+  TanStack Form's `useForm`. `useExhaustiveSwitchCases` is on; a switch
   over a server union keeps a `default` with `value satisfies never;` and a fallback.
 - **Dates and money**: ISO strings on the wire, `Date` for instants, cached module-level
   `Intl.*Format` instances for display. A calendar date (`YYYY-MM-DD`, no time) is formatted by

@@ -113,7 +113,7 @@ ls "$(git rev-parse --git-path hooks/pre-commit)"   # an error when free
 ```
 
 A path from the first or a file from the second means another tool owns the hook, and `pnpm hooks`
-would replace its file: skip this step and say why. Otherwise:
+would move its file to `pre-commit.legacy` and install prek's: skip this step and say why. Otherwise:
 
 ```bash
 pnpm hooks

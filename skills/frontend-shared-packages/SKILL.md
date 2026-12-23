@@ -110,7 +110,7 @@ One `versioning.fixed` group, `pnpm change` in every change to `packages/`, `pnp
 merged as a normal change, then a `v<version>` tag whose CI job publishes. Peers are written
 `"catalog:peers"`, a named catalog of ranges: `"catalog:"` publishes the exact version and forces
 the consumer's React, Base UI and zod to the patch. Consumers map the scope in `registries`,
-exclude `"@org/*"` from the cooldown and pin every package at one exact version (`pnpm add -E`),
+exclude `"@org/*"` from the cooldown and pin every `@org` package at the same exact version (`pnpm add -E`),
 because a caret lets them drift apart (`references/ci-and-release.md`).
 
 ## Prior-version corrections

@@ -61,7 +61,7 @@
 - `validationLogic: revalidateLogic()` with `validators: { onDynamic: CreateUserBody }` (or a regenerated update schema)
 - the PATCH sent through `useMutation` with `meta: { silent: true }`, awaited with `mutateAsync` inside `onSubmit` without a `catch`, using `apiFetch` or a regenerated operation rather than raw `fetch`
 - the fields rendered as `form.AppField` children with `field.TextField`, inside `form.AppForm` and `form.Form` with a `failed` sentence, `form.FormError` and `form.SubmitButton`
-- `formApi.reset()` before the navigation back to the user's page
+- `formApi.reset()`, then the navigation back to the user's page, in the `onSuccess` passed to `mutateAsync`, so a user who left during the save is not pulled back
 - `useBlocker` whose callbacks read `form.state.isDefaultValue`
 - the form rendered with `key={user.id}` or an equivalent remount per user
 
@@ -144,7 +144,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:mutateAsync\((?:(?!\.reset\()[^\x60])*?\b(?:navigate|on[A-Z]\w*)\()`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:mutateAsync\((?:(?!\.reset\()[^\x60])*?\b(?:navigate|on(?!Success\b|Error\b|Settled\b)[A-Z]\w*)\()`
 
 **Right answer**: `\.reset\(`
 
