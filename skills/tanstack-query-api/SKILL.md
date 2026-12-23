@@ -24,7 +24,10 @@ Names such as `apiFetch`, `ApiError`, `createAppRouter`, `renderRoute` and the `
 - `onSuccess` returns `client.invalidateQueries({ queryKey: getListUsersQueryKey() })`, `client`
   from its fourth argument. A delete from the entity's own page passes `refetchType: "none"` there
   and navigates in `mutate`'s own `onSuccess`, after the mutation settled; no mutation callback
-  awaits `navigate`.
+  awaits `navigate`. Query drops `mutate`'s own callbacks once the component unmounts (a refetch
+  removes its row, the user changes tab): what must still happen then, such as a toast,
+  `setQueryData` or moving focus off a removed row, goes in the mutation's own `onSuccess`;
+  `mutate`'s keeps the navigation and what follows it.
 - Errors are `ApiError`, branched on `status`, `code` and `fieldErrors`. Show users `requestId`,
   never `message`. A read with no response headers in `timeoutMs` rejects with a `TimeoutError`;
   a write has no client timeout. No second HTTP error class, no generated error types, no zod on
@@ -65,11 +68,14 @@ second call replaces the first. A hand-written path encodes each dynamic segment
 ## QueryClient defaults
 
 `createQueryClient(notify)` in `src/app/query-client.ts`: `staleTime: 30_000`; queries retry twice,
-only a network `TypeError` and 408, 429, 502, 503, 504, never a `TimeoutError` (the server already
-had the whole timeout). Mutations never retry and use `networkMode: "always"`: offline, a submit
-fails at once instead of pausing and going out on reconnect. A failed first load is the route's
-`RouteError`, a failed background refetch or mutation an assertive toast that stays until
-dismissed, unless the query or mutation sets `meta: { silent: true }` (forms and polled screens do).
+only a network `TypeError` and 408, 429, 502, 503, 504, never a `TimeoutError`. Mutations never
+retry and use `networkMode: "always"`: offline, a submit fails at once instead of pausing and going
+out on reconnect. A failed first load is the route's `RouteError`, a failed background refetch or
+mutation an assertive toast that stays until dismissed, unless the query or mutation sets
+`meta: { silent: true }` (forms and polled screens do).
+Where the project's QueryClient has no such toast, the screen says it: `if (error && !data)` hides a
+failed refetch, so while `isRefetchError` keep the old data, an empty list included, and show beside
+it that it may be out of date, with a retry.
 
 ## Queries
 
@@ -127,8 +133,7 @@ fields follow the table in `references/client-and-errors.md`; display formatting
 
 Validate what the app does not control: search params, form input (schemas from `api.zod.ts`),
 `localStorage` and `sessionStorage` reads, socket and SSE messages, `postMessage`. Never parse an
-own-backend response: the backend owns its contract and publishes it as `openapi.json`, the CI drift
-check keeps the client equal to that committed copy, and a response that breaks it is a backend bug
+own-backend response: the backend owns its contract, and a response that breaks it is a backend bug
 to fix there.
 
 `src/app/zod-config.ts` sets `z.config({ jitless: true })` before any schema is built; without it

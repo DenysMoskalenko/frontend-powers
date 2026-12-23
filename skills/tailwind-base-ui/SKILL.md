@@ -41,7 +41,7 @@ Dark mode follows the OS with no script (`color-scheme: light dark` on `:root`).
 - Tailwind's default breakpoints (`sm` 40rem to `2xl` 96rem); another set is `--breakpoint-*` in `@theme` (`--breakpoint-xs: 30rem`; `--breakpoint-2xl: initial` removes one), never `min-[30rem]:`.
 - Unprefixed classes are the narrowest layout; prefixes widen it: `flex-col md:flex-row`.
 - A `src/shared/ui` component whose layout changes with its width puts `@container` on a full-width outer element and uses `@sm:` to `@xl:` inside it; never on one sized by its content (a button, a badge, a menu), which it collapses.
-- A wide table scrolls inside its own `overflow-x-auto` element, as the scaffold's `UserTable` does.
+- A table fits its box without a sideways scroll at desktop width: columns as wide as their usual value, long text wrapped. `overflow-x-auto` around it, as in the scaffold's `UserTable`, is the fallback for narrower screens.
 - A desktop-only app says so in its architecture document, with its minimum width.
 
 No lint rule checks this; sideways scroll is caught only by the end-to-end phone project (`frontend-testing`).

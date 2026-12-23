@@ -15,7 +15,7 @@ Form UX (labels, error copy, unsaved-changes wording) belongs to `web-design-gui
 
 ## Important
 
-- Build every form with `useAppForm` from `@/shared/hooks/use-app-form`: `validationLogic: revalidateLogic()`, `validators: { onDynamic: CreateXBody }` from `src/api/generated/api.zod.ts`, `defaultValues` typed `z.input<typeof CreateXBody>` (untyped, an optional key fails with TS2322). Never copy `submitErrors`, `firstError` or `focusFirstError` into a form: `form.Form` maps every failure and focuses the first invalid field.
+- Build every form with `useAppForm` from `@/shared/hooks/use-app-form`: `validationLogic: revalidateLogic()`, `validators: { onDynamic: CreateXBody }` from `src/api/generated/api.zod.ts`, `defaultValues` typed `z.input<typeof CreateXBody>` (untyped, an optional key fails with TS2322). Never copy `submitErrors`, `firstError` or `focusFirstError` into a form: `form.Form` maps every failure and focuses the first invalid field. Where the project already has hand-written forms and no `@tanstack/react-form`, keep its form code and take only Validation timing and Server errors from here: a field's server error goes when that field changes, and a new submit clears them all.
 - `onSubmit` awaits `mutation.mutateAsync(...)` and does not catch: the rejection is the failed submit that `form.Form` shows. The mutation has `meta: { silent: true }`; call `formApi.reset()` before navigating.
 - A bound part reads its value with `useFieldContext<Value>()`, an assertion: `field.TextField` on a number field compiles. Keep one bound part per value type, named for it, and add a missing kind to the hook (`references/field-patterns.md`).
 - An edit form renders with `key={entity.id}`: `defaultValues` are copied only while no field is touched.
@@ -87,7 +87,6 @@ Errors appear on the first submit and then follow every change: an error stays u
 
 - A field shows `message`. This is the one place the backend's own sentence reaches the user, as the fallback when the app has no text for the `code`; in an app with more than one language, translating by `code` is `frontend-i18n`'s.
 - A conflict (409) whose details name a field the form renders lands on that field; otherwise, and for a backend that sends a fixed 409 body, it is the form message "It conflicts with data saved earlier." Never hard-code a 409 to one field.
-- A submit while the browser is offline fails at once with "Try again." and is never sent later: mutations run with `networkMode: "always"` (`tanstack-query-api`).
 - A form in steps or with collapsed sections passes `onFieldErrors` to `form.Form` and opens the step that holds the first field with an error, derived from the field name (`references/form-examples.md`).
 
 ## After success and the leave guard
