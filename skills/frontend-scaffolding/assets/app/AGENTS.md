@@ -3,6 +3,9 @@
 A client-rendered React SPA (Vite, TanStack Router + Query, Base UI, Tailwind) talking to one
 OpenAPI backend.
 
+Before you write or review code here, load the `frontend-powers` skills that own the files you
+touch, when they are installed.
+
 ## Commands
 
 - `pnpm check` - the gate after every change: Biome, `tsc`, knip, Vitest.

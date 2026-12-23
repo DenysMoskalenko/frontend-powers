@@ -141,6 +141,17 @@ claude plugin marketplace update frontend-powers
 claude plugin update frontend-powers@frontend-powers
 ```
 
+## Tell The Project To Use It
+
+An agent loads these skills by itself when a prompt asks for something to be built, but not for
+"review the last commit". One line in the project's `CLAUDE.md` or `AGENTS.md` closes that gap; the
+template's `AGENTS.md` has it:
+
+```markdown
+Before you write or review code here, load the `frontend-powers` skills that own the files you
+touch, when they are installed.
+```
+
 ## Install As A Codex Plugin
 
 The marketplace file is [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), the
