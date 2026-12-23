@@ -2,7 +2,7 @@
 name: frontend-code-style
 description: "Use when writing, refactoring or reviewing any .ts or .tsx file in a React SPA, alongside the domain skill: TypeScript 7 errors TS2375, TS2379, TS1294, TS1484, TS4114 or TS18048, replacing enum or forwardRef, React 19 APIs (ref as a prop, use), the React Compiler and useMemo, Error subclasses, reportError, console or lint findings, default exports, dates and money. Not for tsconfig or Biome settings (frontend-tooling), file placement (frontend-project-structure) or render-performance rules (vercel-react-best-practices)."
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Frontend Code Style

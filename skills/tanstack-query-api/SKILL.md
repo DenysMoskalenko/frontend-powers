@@ -2,7 +2,7 @@
 name: tanstack-query-api
 description: "Use when calling the backend: openapi.json, orval.config.ts, pnpm api:generate, generated getXQueryOptions, getXSuspenseQueryOptions, getXQueryKey or getXMutationOptions, apiFetch, configureApi, ApiError, TimeoutError, createQueryClient, useSuspenseQuery, useMutation, invalidateQueries, optimistic updates, infinite lists, refetchInterval polling, file download or upload progress, ensureQueryData deprecated, TS2379, decimal and date wire formats. Not for route files and loaders (tanstack-router-spa), form fields (frontend-forms), MSW handlers (frontend-testing), tokens and 401 (keycloak-spa-auth)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Server state and the API client

@@ -2,7 +2,7 @@
 name: frontend-deploy
 description: "Use when deploying the SPA or changing its CSP and security headers: an environment variable or PUBLIC_* origin, import.meta.env, 'is not set' or 'is not a bare origin', deploy/headers.ts, Cache-Control, 'TrustedHTML' assignment or 'violates the following Content Security Policy directive', analytics or third-party scripts, wrangler.jsonc, Caddy Dockerfile, source maps, vite:preloadError, error tracking with Faro, innerHTML, postMessage, user-supplied URLs. Not for vite.config.ts or CI jobs (frontend-tooling), style-injecting libraries (tailwind-base-ui), auth tokens (keycloak-spa-auth), or CSP semantics (modern-web-guidance)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Configuring, serving and securing the built app

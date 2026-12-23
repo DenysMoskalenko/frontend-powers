@@ -2,7 +2,7 @@
 name: tanstack-router-spa
 description: "Use when adding a page or URL, or changing a TanStack Router file route in src/routes: createFileRoute, validateSearch, filters, sort or paging kept in the URL, loaderDeps, a loader, notFound, redirect in beforeLoad, a pathless layout guard, Link or navigate, useBlocker, errorComponent, pendingComponent, createAppRouter, routeTree.gen.ts; also will not be code-split warnings and search params that arrive as numbers. Not for query options or mutations (tanstack-query-api), forms (frontend-forms), session or guard policy (keycloak-spa-auth), route tests (frontend-testing)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # TanStack Router in a client-rendered SPA

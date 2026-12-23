@@ -2,7 +2,7 @@
 name: frontend-forms
 description: "Use when building or fixing a create or edit form: TanStack Form useAppForm, createFormHook bound fields, revalidateLogic, a zod schema from api.zod.ts as validator, mutateAsync in onSubmit, a 422's or 409's fieldErrors, a form in steps, a dirty-form leave guard, number, select, date, file or array fields, a one-field FormData form. Not for mutation options or invalidation (tanstack-query-api), field wrapper styling (tailwind-base-ui), form tests (frontend-testing), or autocomplete tokens (modern-web-guidance)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Forms with TanStack Form, zod and Base UI Field

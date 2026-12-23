@@ -2,7 +2,7 @@
 name: frontend-shared-packages
 description: "Use when a second app, admin panel or deployable must share the UI kit or API client: a pnpm workspace with apps/* and packages/*, pnpm-workspace.yaml catalog: and catalogMode, workspace:*, source-only packages with exports to .ts, tsconfig.base.json, peerDependencies, pnpm change, versioning.fixed, pnpm version -r, publishing @scope packages to a registry, ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING, ERR_PNPM_CATALOG_VERSION_MISMATCH, @source in a kit. Not for single-app configuration (frontend-tooling), folders inside one app (frontend-project-structure), or a new app (frontend-scaffolding)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Shared packages

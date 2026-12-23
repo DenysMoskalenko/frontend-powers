@@ -2,7 +2,7 @@
 name: frontend-project-structure
 description: "Use when creating a file or folder under src, moving code, adopting this standard in an existing app, deciding where a component, hook, helper, Context or zustand store goes, or fixing a boundaries.grit diagnostic such as A feature never imports another feature, or Import from another folder with the @/ alias, not ../ — feature and shared layers, barrels, kebab-case names, createAppRouter Wrap providers. Not for route options (tanstack-router-spa), biome.json (frontend-tooling) or workspace packages (frontend-shared-packages)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Project structure

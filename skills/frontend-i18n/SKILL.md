@@ -2,7 +2,7 @@
 name: frontend-i18n
 description: "Use when adding translations or a second language to a Vite React SPA, or fixing i18next code: useTranslation, t() keys, Trans components, plural keys _one _few _other, i18next-cli extract --ci, status or lint failing, resources.d.ts and CustomTypeOptions, 'pass these arguments as t() options', fallbackLng, changeLanguage, html lang, translated dates and server error text. Not for date and money formatting rules (frontend-code-style), form wiring (frontend-forms), the test harness (frontend-testing) or wording and tone (web-design-guidelines)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Translations with i18next

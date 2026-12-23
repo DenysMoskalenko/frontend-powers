@@ -2,7 +2,7 @@
 name: frontend-testing
 description: "Use when writing or fixing Vitest route integration tests or Playwright specs in a Vite SPA: renderRoute, MSW 3 server.use with orval getXMockHandler, onUnhandledFrame, Requests without an MSW handler, document is not defined in a .test.ts, user-event, findByRole, buildUser factories, vi.useFakeTimers hangs, vi.stubEnv TZ, jsdom lacking matchMedia, data-testid, flaky shuffled runs, the e2e/fixtures.ts guard, expectedErrors, axe scans. Not for test-quality principles (writing-good-tests), vite.config.ts test keys or CI jobs (frontend-tooling), test sessions (keycloak-spa-auth)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Testing a Vite SPA

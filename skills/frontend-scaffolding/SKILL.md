@@ -2,7 +2,7 @@
 name: frontend-scaffolding
 description: "Use when creating a brand-new frontend from nothing: start, bootstrap or scaffold a new SPA, React app, admin panel, dashboard UI or web client for an OpenAPI backend in a directory without package.json. Copies a template with list, detail and form pages, Vitest, Biome, hooks, GitHub and GitLab CI, a container image and Cloudflare config, green from the first commit. Not for features in an existing app (frontend-project-structure), a second app (frontend-shared-packages) or tooling (frontend-tooling)."
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # Frontend Scaffolding (Greenfield Only)
