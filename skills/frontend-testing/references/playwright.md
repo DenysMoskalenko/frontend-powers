@@ -106,7 +106,9 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { API_ORIGIN, expect, expectNoSidewaysScroll, test } from "./fixtures.ts";
 
-const uniqueEmail = (testId: string, retry: number) => `e2e-${testId}-${retry}@example.com`;
+// Without hyphens: an unbroken value, the kind that makes a narrow page scroll sideways.
+const uniqueEmail = (testId: string, retry: number) =>
+  `${testId.replaceAll("-", "")}.${retry}@example.com`;
 
 async function expectNoAxeViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page })

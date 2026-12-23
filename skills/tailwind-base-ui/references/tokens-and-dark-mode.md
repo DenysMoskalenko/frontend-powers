@@ -36,7 +36,7 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
-  --grid-template-columns-label: auto 1fr;
+  --grid-template-columns-label: auto minmax(0, 1fr);
 }
 
 @theme inline {
@@ -55,6 +55,7 @@
   /* iOS 26 Safari: Base UI backdrops switch to position: absolute and need a positioned body. */
   body {
     position: relative;
+    overflow-wrap: break-word;
   }
 
   html {
@@ -69,6 +70,12 @@
 
   a:hover {
     text-decoration-line: underline;
+  }
+
+  /* A disabled router Link: an <a> without href that otherwise looks clickable. */
+  a[aria-disabled="true"] {
+    color: var(--color-muted);
+    text-decoration: none;
   }
 
   :focus-visible {
@@ -179,8 +186,8 @@ A non-colour design value is a literal in `@theme`, and its namespace names the 
 
 Only variables a used utility reads are emitted. To retire Tailwind's defaults in a namespace the
 design owns, reset it like colours: `--radius-*: initial;`. The scaffold's
-`--grid-template-columns-label: auto 1fr` (`grid-cols-label`) is how a value that would otherwise be
-an arbitrary `grid-cols-[auto_1fr]` outside `src/shared/ui` becomes a name.
+`--grid-template-columns-label: auto minmax(0, 1fr)` (`grid-cols-label`) is how a value that would
+otherwise be an arbitrary `grid-cols-[…]` outside `src/shared/ui` becomes a name.
 
 ## A surface dark in both schemes
 

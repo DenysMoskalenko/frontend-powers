@@ -37,4 +37,12 @@ test("a stale chunk reloads during a navigation only, and not twice within a min
   vi.advanceTimersByTime(2_000);
   staleChunk();
   expect(reload).toHaveBeenCalledTimes(2);
+
+  // Offline, the app stays: neither this handler nor the router, which matches on the message, reloads.
+  vi.advanceTimersByTime(61_000);
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  const payload = new TypeError("Failed to fetch dynamically imported module: /assets/new.js");
+  window.dispatchEvent(Object.assign(new Event("vite:preloadError"), { payload }));
+  expect(reload).toHaveBeenCalledTimes(2);
+  expect(payload.message).toMatch(/^Offline: /);
 });

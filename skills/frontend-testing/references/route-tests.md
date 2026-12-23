@@ -323,7 +323,7 @@ test("the details show the email and the creation time", () => {
 
 ## A unit test and a config test
 
-App-wide router behaviour (the lossless search parser, focus moving to the page's `h1` after a path change but not after a search-only change or on the first render) and the failure toasts (one per reason, updated in place) are tested through `renderRoute` in `src/app/router.test.tsx`, the navigation progress bar, on a first load and after one, in `src/routes/__root.test.tsx`, and the test harness itself in `src/test/setup.dom.test.ts`.
+App-wide router behaviour (the lossless search parser, focus moving to the page's `h1` after a path change but not after a search-only change that keeps the focused control, or on the first render) and the failure toasts (one per reason, updated in place) are tested through `renderRoute` in `src/app/router.test.tsx`, the navigation progress bar, on a first load and after one, in `src/routes/__root.test.tsx`, and the test harness itself in `src/test/setup.dom.test.ts`.
 
 A unit test is for a pure function or policy with branches worth enumerating, next to it, with `test.each`, as a plain `.test.ts` in the `node` project: `src/features/users/pagination.test.ts` for paging math, `src/app/query-client.test.ts` for the retry policy (each status and failure count against the `retry` that `createQueryClient` configures, no QueryClient run). It imports the function and nothing else; if it needs `renderRoute` or MSW, it is a route test. When it needs one browser API (`window`, storage), it is a `.dom.test.ts`, as `src/app/error-reporting.dom.test.ts` is.
 

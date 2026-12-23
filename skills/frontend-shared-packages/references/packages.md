@@ -257,7 +257,7 @@ Each app's `src/styles.css`:
 @import "@org/ui/styles.css";
 
 @theme {
-  --grid-template-columns-label: auto 1fr;
+  --grid-template-columns-label: auto minmax(0, 1fr);
 }
 
 /* Popups portal to <body>; the app root is its own stacking context so they always sit above it. */

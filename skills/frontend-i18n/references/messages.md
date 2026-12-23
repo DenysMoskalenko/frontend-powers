@@ -604,6 +604,8 @@ function SubmitButton({ pending, ...props }: ComponentProps<typeof Button> & { p
       type="submit"
       variant="primary"
       disabled={submitting}
+      // Keyboard focus stays on the button, so a failed submit can be sent again.
+      focusableWhenDisabled
       {...props}
       {...(submitting && { children: pending })}
     />

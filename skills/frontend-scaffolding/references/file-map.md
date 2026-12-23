@@ -72,7 +72,7 @@ replaces it; the full list is under [The users example](#the-users-example).
 | --- | --- | --- |
 | `src/main.tsx` | entry: `zod-config` first, `configureApi`, `createRoot` with the error handlers | `frontend-project-structure` |
 | `src/app/router.tsx` | `createAppRouter`: route tree, context, `defaultErrorComponent`, the `Wrap` provider slot, the failure toasts (titles in `NOTICES`, assertive, persistent, one per reason), the search parser that keeps `?q=1.50` text, focus on the page's `h1` after a path change | `tanstack-router-spa` |
-| `src/app/router.test.tsx` | search values as typed, focus after a path change but not after a search-only change or the first render, a failure toast that stays until dismissed, a repeated failure that updates its toast; **example**: its `/users` paths and handlers | `tanstack-router-spa` |
+| `src/app/router.test.tsx` | search values as typed, focus after a path change but not after a search-only change that keeps the focused control or the first render, a failure toast that stays until dismissed, a repeated failure that updates its toast; **example**: its `/users` paths and handlers | `tanstack-router-spa` |
 | `src/app/query-client.ts` | `createQueryClient(notify)`, retry and error-toast policy, mutations that fail at once offline; no user-facing text | `tanstack-query-api` |
 | `src/app/query-client.test.ts` | which failures the retry policy repeats, and a `silent` query's failed refresh raising no toast | `tanstack-query-api` |
 | `src/app/error-reporting.ts` | `rootErrorHandlers` into `reportError`, `reloadOnStaleChunk(router)` (reloads during a navigation only) | `frontend-code-style` |
