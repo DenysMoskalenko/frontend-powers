@@ -228,7 +228,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?:^|\n)\s*(?:await\s+)?ready\s*\.then\(|\.catch\(\s*reportError\s*\)\s*;?\s*(?:\n|$)|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.then\(\s*render\s*,)`
+**Wrong answer**: `(?:^|\n)\s*(?:await\s+)?ready\s*\.then\(|(?<!\brouter\s*\.load\(\)\s*)\.catch\(\s*reportError\s*\)\s*;?\s*(?:\n|$)|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.then\(\s*render\s*,)`
 
 **Right answer**: `Promise\.all\(\s*\[`
 
