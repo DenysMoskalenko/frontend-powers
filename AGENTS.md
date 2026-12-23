@@ -293,7 +293,9 @@ repository after any change to the template. Never leave `node_modules/`, `dist/
 CI (`.github/workflows/check.yml`, on every push to `main` and every pull request) has two
 jobs. `check`: `validate_skills.py --strict` (with `--base origin/<base branch>` on a pull
 request), the script tests, prek, `claude plugin validate --strict .` and
-`check_snippets.py`. `scaffold`: the template gate above.
+`check_snippets.py`. `scaffold`: the template gate above. `.github/workflows/canary.yml` moves a
+copy of the template to the newest releases inside each major every Monday, then runs
+`pnpm check`, the build, `check_snippets.py` and `pnpm audit`; a red run starts a version audit.
 
 `make lint` runs `prek run --all-files --config .pre-commit-config.yaml` for whitespace,
 JSON and YAML hygiene. The `--config` flag is required: without it prek also discovers the

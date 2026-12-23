@@ -6,7 +6,9 @@ documentation for this project, not a shipped skill.*
 A release audit inside this repository: compare every pinned version with what is current, read
 every crossed changelog, and let only the changes that alter what a skill teaches reach the skill, at
 the line that teaches it. Never rewrite a section to modernize its wording; a bump that changes nothing
-a skill teaches changes only the version-pin line.
+a skill teaches changes only the version-pin line. Between audits the weekly `canary` workflow
+runs the template and the snippets on the newest releases inside each major; a red run starts an
+audit. It does not run the end-to-end tests or move pnpm, Node, `@playwright/test` or an image.
 
 ## Important
 
@@ -31,7 +33,7 @@ Everything pinned, and where it lives:
 | config files | scaffold `tsconfig.json`, `biome.json`, `vite.config.ts`, `knip.json`, `.pre-commit-config.yaml`; repeated verbatim in `frontend-tooling` references |
 | container and server images | scaffold `Dockerfile` (tags pinned by digest) and `deploy/Caddyfile`; the container-images line under STACK.md `## Exact pins`; `frontend-deploy` references |
 | CI images | scaffold `.github/workflows/ci.yml` and `.gitlab-ci.yml`: the Playwright image (tag equal to `@playwright/test`) and the GitLab `node` image, each pinned by digest with the tag in a comment; the same STACK.md line; `frontend-tooling` and `frontend-shared-packages` references |
-| GitHub Actions | `.github/workflows/check.yml`, scaffold CI files, `frontend-tooling` references (full SHA plus `# vX.Y.Z` comment) |
+| GitHub Actions | `.github/workflows/check.yml` and `canary.yml`, scaffold CI files, `frontend-tooling` references (full SHA plus `# vX.Y.Z` comment) |
 | prek and its hooks | `@j178/prek` in the scaffold `package.json`, the `pnpm dlx @j178/prek@...` line in `.github/workflows/check.yml` |
 | Claude Code for CI | the `pnpm dlx @anthropic-ai/claude-code@...` line in `.github/workflows/check.yml` |
 | browser floor | the `build.target` list in STACK.md (Build) and the scaffold `vite.config.ts`; its copy in `frontend-tooling` references and the floor prose in skills, listed by `make validate` as `stale browser floor` errors |

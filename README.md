@@ -224,7 +224,9 @@ which fails a skill change without a version bump), the script tests, the prek h
 out of the repository and runs the template's own gate there: `pnpm dedupe --check`, `pnpm check`,
 `pnpm test:coverage`, the generated-client comparison after `pnpm api:generate`, `pnpm build` with
 `PUBLIC_API_ORIGIN=https://api.example.com`, the Playwright end-to-end tests and the container image
-build. `make evals` makes real model calls on your account, so it runs before a release or when a
+build. [`.github/workflows/canary.yml`](.github/workflows/canary.yml) runs weekly: it moves a copy of
+the template to the newest releases inside each major, then checks the template, the snippets and
+the advisories. `make evals` makes real model calls on your account, so it runs before a release or when a
 new model ships, never in CI.
 
 ## Versioning And Release
