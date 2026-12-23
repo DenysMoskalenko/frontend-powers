@@ -222,8 +222,9 @@ export function CopyButton({ text }: { text: string }) {
 
 - `reportError` is a platform global with no import. It dispatches a `window` `error` event; a
   tracker added later (`frontend-deploy` owns telemetry) listens there. A promise rejection nobody
-  handles raises `unhandledrejection` instead, not `error`: Biome's `noFloatingPromises` keeps
-  them from being written, and an error tracker listens for that event itself.
+  handles raises `unhandledrejection` instead, not `error`: Biome's `noFloatingPromises` catches
+  most of them (2.6 misses browser calls such as `navigator.clipboard.writeText()`), and an error
+  tracker listens for that event itself.
 - A thrown error in a loader or render reaches `RouteError` (the router's
   `defaultErrorComponent`) or a route's own `errorComponent`, and React reports it through
   `rootErrorHandlers`, passed to `createRoot` in `main.tsx`. Rethrow; do not report first.

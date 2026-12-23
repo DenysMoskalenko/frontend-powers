@@ -8,7 +8,7 @@ Contents
 - [A feed on screen: `followEvents`](#a-feed-on-screen-followevents)
 - [Tests](#tests)
 - [End-to-end](#end-to-end)
-- [Facts checked at the pinned versions](#facts-checked-at-the-pinned-versions)
+- [Facts and the versions they were checked on](#facts-and-the-versions-they-were-checked-on)
 
 ## The seam in `src/api/fetcher.ts`
 

@@ -158,7 +158,8 @@ true }` because the form shows its own errors (`frontend-forms`).
 
 - Invalidate only what the mutation changed. Only active queries refetch at once; an inactive list
   is marked invalidated, and its loader's `loadQuery` (`tanstack-router-spa`) awaits the refetch on
-  the next visit, so the list's first paint already has the change. The scaffold's
+  the next visit, so the list's first paint already has the change (unless a list request older
+  than the write was still running: its answer clears the mark). The scaffold's
   `src/routes/users/new.test.tsx` pins that for a create.
 - After an update of one entity, `getListUsersQueryKey()` covers both the lists and that entity's
   detail key. Use `getGetUserQueryKey(id)` alone when the lists cannot have changed. A delete is the

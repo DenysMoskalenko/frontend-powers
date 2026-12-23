@@ -54,11 +54,11 @@ that a model gets wrong. In an existing project merge only the entries a change 
 | not set: `incremental` | No gain at this size; it adds an artifact. |
 
 TypeScript 7 is the native compiler. It drops the classic compiler API: `import ts from
-"typescript"` exports only `version` and `versionMajorMinor`, and the new API is unstable, under
-`typescript/unstable/sync` and `typescript/unstable/async`. A tool that imports the classic API
-from the project's `typescript` fails; Biome, knip 6, Vite, the router plugin and orval do not use
-it. Before orval 8.49, `@orval/zod` declared its own TypeScript 6, which pnpm linked into orval's
-directory only. Never add TypeScript 6 to `package.json` for it.
+"typescript"` exports only `version` and `versionMajorMinor`, and the new API is under
+`typescript/sync` and `typescript/async` from 7.1 (`typescript/unstable/*` in 7.0). A tool that
+imports the classic API from the project's `typescript` fails; Biome, knip 6, Vite, the router
+plugin and orval do not use it. Before orval 8.49, `@orval/zod` declared its own TypeScript 6,
+which pnpm linked into orval's directory only. Never add TypeScript 6 to `package.json` for it.
 The VS Code language service comes from the `TypeScriptTeam.native-preview` extension.
 
 ## TypeScript 7 errors on old options
@@ -184,8 +184,8 @@ Delete the option; none of them has a TypeScript 7 replacement other than the on
 | `formatter` | Two spaces, 100 columns; the other defaults (double quotes, semicolons, trailing commas) stay. `.editorconfig` is not read by Biome. |
 | `tailwind` | `stylesheet` lets the Tailwind rules know the project's tokens and turns on Tailwind directive parsing in CSS (no `css.parser.tailwindDirectives` key needed); `mergeFunctions` makes them lint the arguments of `cx()`; a class string anywhere else than `className` or `cx()` (a variants object) is not linted, which is why `button.tsx` wraps each one in `cx()`. |
 | `plugins` | The GritQL boundary plugin. Its diagnostics print as `plugin`. |
-| `linter.domains` | `recommended` turns on each domain's stable recommended rules: React hooks and JSX (`react`), import cycles and undeclared dependencies through the module graph (`project`), type-aware rules (`types`), test-file rules (`test`). Never `"all"` for `react`: it adds `noJsxPropsBind`, which forbids the inline handlers the React Compiler makes free. |
-| `nursery` rules | A domain never enables a nursery rule, and a nursery rule defaults to `info`, so each is listed at `error`. `noFloatingPromises` and `noMisusedPromises` need the `types` domain. `useReactCompiler` reports code the compiler skips. The seven Tailwind rules enforce the styling contract (`tailwind-base-ui` owns what they mean). |
+| `linter.domains` | `recommended` turns on each domain's stable recommended rules: React hooks and JSX (`react`), type-aware rules (`types`), test-file rules (`test`). Never `"all"` for `react`: it adds `noJsxPropsBind`, which forbids the inline handlers the React Compiler makes free. `project` alone reports neither import cycles nor undeclared dependencies: keep `noImportCycles` and `noUndeclaredDependencies` listed. |
+| `nursery` rules | A domain never enables a nursery rule, and a nursery rule defaults to `info` or `warn`, so each is listed at `error`. `noFloatingPromises` and `noMisusedPromises` need the `types` domain. `useReactCompiler` reports code the compiler skips. The seven Tailwind rules enforce the styling contract (`tailwind-base-ui` owns what they mean). |
 | `noTailwindRawColors` with `allowBlackAndWhite: false` | `--color-*: initial` in `styles.css` removes black and white too, so `bg-black/50` would pass the default rule and generate no CSS. Reported as `This Tailwind CSS class uses a raw palette color.`; use a token. |
 | `useExhaustiveSwitchCases` | A `switch` over a union must name every member: `The switch statement is not exhaustive.` with `These cases are missing:`. Its unsafe fix inserts `throw new Error("TODO: Not implemented yet")`; write the real case instead. |
 | `noExcessiveCognitiveComplexity` | Default severity is `info`; raised to `error` at the default threshold of 15. |

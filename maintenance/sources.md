@@ -118,7 +118,8 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 | Cloudflare HTML handling | https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/ | the default `html_handling` of the `assets` block |
 | Cloudflare billing and limitations | https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/ | static assets with no Worker script as the default deploy target |
 | Cloudflare with GitLab CI/CD | https://developers.cloudflare.com/workers/ci-cd/external-cicd/gitlab-cicd/ | one `wrangler deploy --env <env>` per build from CI |
-| Cloudflare version affinity | https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/version-affinity/ | no gradual deployments, so one version serves all assets |
+| Cloudflare version affinity | https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/version-affinity/ | no gradual deployments: a split rollout serves two versions at once |
+| Cloudflare version skew | https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/ | a deploy reaches every location within a few seconds, so new HTML can meet the previous asset set |
 | nginx security advisories | https://nginx.org/en/security_advisories.html | nginx rejected for the container |
 | Grafana Alloy `faro.receiver` | https://grafana.com/docs/alloy/latest/reference/components/faro/faro.receiver/ | optional Faro telemetry, receiver CORS and source-map settings |
 | Grafana Alloy Faro exporters source | https://github.com/grafana/alloy/blob/main/internal/component/faro/receiver/exporters.go | source maps resolved by `meta.app.release`, hence `__RELEASE__` |
@@ -166,7 +167,7 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 |---|---|---|
 | Claude Code skills | https://code.claude.com/docs/en/skills.md | frontmatter, compaction limits; the skill listing at 1 % of the context window, whole descriptions of the least-invoked skills dropped on overflow |
 | Claude Code environment variables | https://code.claude.com/docs/en/env-vars | `SLASH_COMMAND_TOOL_CHAR_BUDGET`: the 8,000-character fallback for the whole session's listing |
-| Codex: build skills | https://learn.chatgpt.com/docs/build-skills | Codex's listing budget (2 % of the context window, 8,000 characters when unknown) |
+| Codex: build skills | https://learn.chatgpt.com/docs/build-skills | Codex's listing budget (2 % of the context window, 8,000 characters when unknown); names and locations only by default since CLI 0.176 |
 | Claude Code plugins reference | https://code.claude.com/docs/en/plugins-reference.md | `.claude-plugin/plugin.json` and how the `skills` key combines |
 | Claude Code marketplace reference | https://code.claude.com/docs/en/plugins/marketplace-reference.md | `.claude-plugin/marketplace.json` |
 | Claude Code plugin loading | https://code.claude.com/docs/en/plugins/loading.md | auto-update off for third-party marketplaces; a local-path plugin loads in place |
@@ -186,5 +187,5 @@ tarballs, `--help` output and sandbox runs; those are recorded in the release in
 | OpenAI plugin submission | https://developers.openai.com/plugins/deploy/submission.md | the `skills` key in the Codex manifest |
 | Codex skills | https://developers.openai.com/codex/skills.md | `agents/openai.yaml` per skill |
 | Codex CLI reference | https://developers.openai.com/codex/cli/reference.md | Codex install commands |
-| Cursor plugins | https://cursor.com/docs/plugins.md, https://cursor.com/docs/reference/plugins.md | `.cursor-plugin/plugin.json`, `/add-plugin`, local plugin folder |
-| Cursor skills | https://cursor.com/docs/skills.md | skill frontmatter fields Cursor reads |
+| Grok Build (formerly Cursor) plugins | https://docs.grok.com/build/agents-window/plugins.md, https://docs.grok.com/build/agents-window/reference/plugins.md | `.cursor-plugin/plugin.json`, local plugin folder; `/add-plugin` is no longer described |
+| Grok Build skills | https://docs.grok.com/build/agents-window/skills.md | skill frontmatter fields Grok Build reads |

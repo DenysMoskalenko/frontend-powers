@@ -17,7 +17,7 @@ CSP directive semantics, Trusted Types policy mechanics and HTML sanitization be
 
 - Everything in `import.meta.env` ships in the bundle. Only public addresses the browser calls go there, named `PUBLIC_*` and listed in `PUBLIC_ENV`; the app is built once per environment. Each is a bare origin, pasted into `connect-src`; the one exception is an optional `*_URL` (the Faro collector, whose path carries its key), and the build checks its origin the same way (telemetry reference). Any other value (a release id) never goes through `PUBLIC_*`: it is a build-time `define`, and feature flags come from an endpoint (`frontend-project-structure`).
 - Response headers come only from `deploy/headers.ts`, and the build refuses a `PUBLIC_*` origin that is not bare, a wildcard included. A CSP violation is fixed in the code that caused it, never with `'unsafe-inline'`, `'unsafe-eval'`, a wildcard or a Trusted Types policy; a source the code cannot avoid is an exception only the user approves, written in its narrowest form (headers reference).
-- Never turn a string into HTML, script or style (table below): Trusted Types blocks it in the production build and in Chromium only, so only `pnpm test:e2e`, whose guard fails on the violation, proves the fix.
+- Never turn a string into HTML, script or style (table below): Trusted Types blocks it in the production build only (Chromium, Firefox from 148, Safari from 26), so only `pnpm test:e2e`, whose guard fails on the violation, proves the fix.
 
 ## References
 
@@ -104,4 +104,4 @@ Grafana Faro is an add-on, loaded only when the build sets `PUBLIC_FARO_URL` (te
 | set `build.sourcemap: true`, or deploy a `.map` file | `"hidden"`, uploaded from CI under the release id, never deployed (`.assetsignore`, `find dist -name '*.map' -delete`) |
 | `event.preventDefault()` in a `vite:preloadError` handler, as Vite's docs show, or reload on every such event | leave it uncancelled and reload only while `router.state.status === "pending"`: cancelled, the router reports a TypeError; reloading on a hover's preload loses the page |
 | add `@sentry/react` or another tracker SDK | the Grafana Faro add-on: the organisation's telemetry backend is Faro |
-| set `workers_dev` or `preview_urls` to `true`, or enable gradual deployments | keep them off unless Cloudflare Access guards the URLs: they are public |
+| set `workers_dev` or `preview_urls` to `true`, or enable gradual deployments | keep all three off: the URLs are public (unless Cloudflare Access guards them), and a gradual deployment serves two versions at once |

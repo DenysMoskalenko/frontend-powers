@@ -107,6 +107,6 @@ A UI kit shared by several apps, its CSS and `@source` included, is `frontend-sh
 | `const tones = { ok: "bg-…" }` without `cx()` | `cx("bg-…")` per value: lint does not read a bare string |
 | `<Button render={<Link to="/x" />}>` | `<ButtonLink render={<Link to="/x" />}>`: Base UI forbids it |
 | `toastManager.add({ title })` for a failure | `priority: "high", timeout: 0` and the reason as `id`: a polite 5 s toast is missed |
-| `useVirtualizer` from `@tanstack/react-virtual` | virtua `VList`: the React Compiler silently skips a component calling that hook |
+| `useVirtualizer` from `@tanstack/react-virtual` | virtua `VList`: the React Compiler cannot compile a component calling that hook, and `useReactCompiler` fails `pnpm check` |
 | an inline `<script>` or `next-themes` against a theme flash | `public/theme.js` from the add-on: the CSP blocks inline script |
 | `dataset.theme = localStorage.getItem("theme")` | accept only `"light"` and `"dark"`: storage is untrusted input |

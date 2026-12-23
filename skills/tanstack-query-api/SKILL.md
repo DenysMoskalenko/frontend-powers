@@ -108,7 +108,7 @@ createUser.mutate({ data: { name, email } });
 
 - The returned invalidation keeps `isPending` true until the active queries are refetched. An
   inactive list is only marked, and its loader's `loadQuery` awaits the fresh list on the next
-  visit, so the list never paints the old rows.
+  visit, so the list paints the change, not the old rows.
 - `mutateAsync` rejects with the `ApiError`, for a caller that continues and catches; `mutate` never
   rejects: the error lands in `mutation.error` and the MutationCache toast.
 

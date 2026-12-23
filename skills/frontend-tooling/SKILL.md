@@ -79,7 +79,7 @@ Never delete the lockfile.
 ## Runtime and package manager
 
 `devEngines` pins pnpm 12.29.0 and Node 26.15.0 with `onFail: "download"`: any pnpm 12 switches
-to the pin and installs that Node into `node_modules`. Images bootstrap with
+to the pin and links that Node as `node_modules/.bin/node`. Images bootstrap with
 `npm install --global pnpm@$PNPM_VERSION`. A bump edits `devEngines`, `.gitlab-ci.yml` and the
 Dockerfile in one commit. `pnpm outdated` lists both pins, as `pnpm (dev)` and `node (dev)`; the
 package reference has the bump.
@@ -130,7 +130,7 @@ Fixing one finding in code is `frontend-code-style`'s; Dockerfile, wrangler and 
 | `react({ babel: { plugins: ["babel-plugin-react-compiler"] } })` | `babel({ presets: [reactCompilerPreset()] })` from `@rolldown/plugin-babel` (TS2353 otherwise) |
 | Biome 1 `files.ignore`, `files.include`, top-level `organizeImports` | `files.includes` with `!` globs; `assist.actions.source.organizeImports`, on by default |
 | Biome `useSortedClasses`, `css.parser.tailwindDirectives` | `useTailwindSortedClasses` (not enabled here); implied by `tailwind.stylesheet` |
-| ESLint with typescript-eslint, Prettier | Biome; typescript-eslint needs TypeScript 6 installed beside 7 until 7.1 ships a new API, and Biome's `types` domain covers what this config enables |
+| ESLint with typescript-eslint, Prettier | Biome; typescript-eslint still needs TypeScript 6 installed beside 7, and Biome's `types` domain covers what this config enables |
 | `eslint-plugin-react-hooks`, `eslint-plugin-react-compiler` | Biome `react` domain and `nursery/useReactCompiler` |
 | husky with lint-staged, lefthook, a `prepare` script | prek with `.pre-commit-config.yaml`, `pnpm hooks` once per clone |
 | size-limit, dependency-cruiser | `entryBudget` in `vite.config.ts`; `biome-plugins/boundaries.grit` |

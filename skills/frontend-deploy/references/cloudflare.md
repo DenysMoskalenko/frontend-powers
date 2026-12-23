@@ -113,8 +113,8 @@ cases reach it:
   old chunk's URL is never requested again.
 - A new `index.html` reaches a browser while an edge still serves the previous asset set. The
   browser would cache HTML under a current chunk's URL for a year, and a reload cannot clear it.
-  Deploys are atomic (no gradual deployments) to keep this window closed; it has not been
-  observed.
+  A deploy takes up to a few seconds to reach every Cloudflare location, so every deploy opens this
+  window briefly; a gradual deployment would hold it open. It has not been observed.
 
 `src/app/error-reporting.ts` reloads only while the router has a navigation pending, and bounds the
 reload by time, not by session, so a tab left open across several deploys recovers from each:
@@ -147,10 +147,11 @@ export function reloadOnStaleChunk(router: { state: Pick<AnyRouter["state"], "st
 `src/main.tsx` creates the router before calling `reloadOnStaleChunk(router)`.
 `e2e/stale-chunk.spec.ts` proves the first two on the built app.
 
-If the second case is ever observed, a guard Worker (`run_worker_first: ["/assets/*"]` turning HTML
-responses into 404s with `no-store`) closes it, at the price of billing every asset request as a
-Worker request. The container does not have the limit: Caddy answers a missing chunk with 404 and
-`no-cache`.
+A guard Worker makes the second case recover on a reload: `main` plus `assets.binding: "ASSETS"`,
+without `run_worker_first`, answering 404 `no-store` under `/assets/` and
+`env.ASSETS.fetch(request)` elsewhere. It runs only when no file matches, so existing files stay
+free; adding it is the user's decision. The container does not have the limit: Caddy answers a
+missing chunk with 404 and `no-cache`.
 
 ## Checking locally
 

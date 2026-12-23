@@ -5,7 +5,7 @@
 This repository is a shared, opinionated playbook for building frontend applications: a
 client-rendered Vite SPA in TypeScript and React that talks to OpenAPI backends. The only
 shipped artifact is the `skills/` tree; everything else exists to keep those skills accurate,
-portable, and installable in Claude Code, Codex, and Cursor.
+portable, and installable in Claude Code, Codex, and Grok Build (formerly Cursor).
 
 `STACK.md` is the single source of truth for library choices and the major of each; the exact
 tested versions live only in the scaffold's `package.json` and `pnpm-lock.yaml`. It is not a
@@ -87,9 +87,10 @@ the package and API names a reader arrives with (`validateSearch`, `useSuspenseQ
 `orval.config.ts`). Describe a skill by stack nouns and engineering artifacts, never by
 "React components", "data fetching", "component architecture", "review UI" or a bare "tests":
 those phrases belong to third-party descriptions. End with the negatives, each naming the
-skill that wins. The description is the entire triggering mechanism: it is loaded for every
-session while the body is not, so trigger words go first. Claude Code and Codex cap the whole
-session's skill listing (Claude Code 1 % of the context window, Codex 2 %, both 8,000
+skill that wins. In Claude Code the description is the entire triggering mechanism, so trigger
+words go first; Codex CLI lists only names and paths since 0.176 (`omit_skill_descriptions`), so
+there the name must carry the task. Claude Code and Codex cap the whole session's skill listing
+(Claude Code 1 % of the context window, Codex 2 %, both 8,000
 characters when the window is unknown), shared with every other installed skill. On overflow
 Claude Code drops whole descriptions of the least-invoked skills, and Codex shortens
 descriptions and then omits skills. The add-ons and `frontend-scaffolding` are invoked least,

@@ -105,8 +105,8 @@ audit (see Build).
 ### Language
 
 - **TypeScript 7** is the native compiler. It removes `baseUrl` and `moduleResolution: node`,
-  defaults `types` to `[]` and `noUncheckedSideEffectImports` to `true`, and ships no compiler API
-  (7.1 will ship a new one). typescript-eslint would need TypeScript 6 installed beside it; Biome's
+  defaults `types` to `[]` and `noUncheckedSideEffectImports` to `true`, and ships no classic compiler
+  API (7.1 ships a new one). typescript-eslint would need TypeScript 6 installed beside it; Biome's
   `types` domain covers the rules the scaffold enables (see `## Watch`).
 - One `tsconfig.json` with `module: "preserve"`, `target` and `lib` `es2024`, `paths` for `@/*`,
   and no project references. `erasableSyntaxOnly` forbids enums, namespaces and parameter
@@ -535,7 +535,7 @@ its event happens; sizes are gzip.
 
 | Pick | Alternative | Why not now | Revisit when |
 |---|---|---|---|
-| TypeScript 7.0, Biome `types` domain | TypeScript 7.1 with typescript-eslint | 7.0 ships no compiler API; typescript-eslint 8.76 peers only on 7.1 prerelease builds | TypeScript 7.1 and a typescript-eslint release supporting it are both stable |
+| TypeScript 7.0, Biome `types` domain | TypeScript 7.1 with typescript-eslint | 7.1.2 is stable with a new API; typescript-eslint 8.77 still requires `typescript` below 6.1 and takes 7.1 only as an experimental backend | TypeScript 7.1 and a typescript-eslint release supporting it are both stable |
 | React Compiler through Babel (`@rolldown/plugin-babel`) | the native Oxc compiler, `react({ compiler: true })` | `@vitejs/plugin-react` calls it experimental; on the scaffold it built in about 250 ms against 0.8 to 1.25 s, same chunks, entry +96 B | `@vitejs/plugin-react` drops "experimental" from it |
 | Biome 2 with the GritQL boundary plugin | Oxlint (type-aware) with oxfmt | oxfmt is 0.83, pre-1.0; Biome is the baseline the sibling stacks share | oxfmt 1.0 ships and Oxlint can express the boundary rules |
 | jsdom for route tests | Vitest browser mode | moving rewrites `renderRoute` and the MSW setup (`vitest/browser` events, sealed-module mocking); the Node project already takes the tests that need no DOM (median run about 3.3 s, 102 tests, 23 November) | layout-dependent tests become common, such as the first app that must test a virtua list's rows |
@@ -574,7 +574,7 @@ row or the third-party precedence table.
 | `@mui/material` | Base UI wrappers in `src/shared/ui` | styles through Emotion by default, a `<style>` at runtime (read in 9.6); a second component system |
 | `antd` | Base UI wrappers | `@ant-design/cssinjs` writes a `<style>` per component at runtime (read in 6.7) |
 | `@mantine/core` | Base UI wrappers | renders `<style>` elements through `dangerouslySetInnerHTML`, which `style-src 'self'` blocks (read in 9.8); a second component system |
-| shadcn/ui | the wrappers and `cx()` | no runtime style of its own, but its components are built on `cn()` (`clsx` + `tailwind-merge`) with their own token names: a second wrapper contract |
+| shadcn/ui | the wrappers and `cx()` | no runtime style of its own, but its components are built on `cn()`, which merges classes, with their own token names: a second wrapper contract |
 | Sass, Less, CSS Modules | Tailwind classes; plain CSS in `src/styles.css` | static CSS that passes the CSP, but a second styling language the role tokens and the Biome Tailwind rules do not reach |
 | runtime configuration (`/config.json`, placeholder substitution, an inline config script) | build-time `PUBLIC_*` origins | see "Deploy and security" |
 | `next-themes` | `light-dark()` tokens and `public/theme.js` | needs an inline script |

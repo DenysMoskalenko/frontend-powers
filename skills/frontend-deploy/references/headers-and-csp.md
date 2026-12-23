@@ -215,7 +215,8 @@ adds an assertion in `deploy/headers.test.ts` in the same commit, and is followe
   flow. Under `same-origin` the app's handle reads `closed` and no message arrives in either
   direction. Never drop the header.
 - **HTML from an API or a user** (a rich-text field): render it as text by default, or ask the
-  backend for structured content. The policy leaves no dependency-free way to read markup:
+  backend for structured content. No dependency-free way to read markup works in every supported
+  browser (`setHTML()` and `Document.parseHTML()` pass the policy, but Safari has neither):
   `DOMParser.parseFromString`, a `<template>`'s `innerHTML` and `createContextualFragment` are
   Trusted Types sinks too, and throw in Chromium, Firefox and WebKit. When the markup must show,
   stop and put the choice to the user; never install either on your own initiative or to silence a

@@ -156,19 +156,22 @@ codex plugin marketplace add DenysMoskalenko/frontend-powers
 codex plugin add frontend-powers@frontend-powers
 ```
 
-Start a new Codex thread after installation so the skills are loaded.
+Start a new Codex thread after installation so the skills are loaded. Codex CLI 0.176 and later
+lists skills by name only: to let it choose by description, set `omit_skill_descriptions = false`
+under `[features]` in `~/.codex/config.toml`, or name the skill with `$`.
 
-## Install As A Cursor Plugin
+## Install As A Grok Build (Formerly Cursor) Plugin
 
-The manifest is [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json). In a Cursor Agent
-chat, run:
+The manifest is [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json). In a Grok
+Build Agent chat, run this command, which the current docs no longer mention (they install plugins
+from **Customize** in the sidebar):
 
 ```text
 /add-plugin frontend-powers@https://github.com/DenysMoskalenko/frontend-powers
 ```
 
 For local testing, copy a clean clone of this repository to `~/.cursor/plugins/local/frontend-powers`
-(Cursor skips a symlink that points outside that folder), then restart Cursor or run
+(Grok Build skips a symlink that points outside that folder), then restart Grok Build or run
 `Developer: Reload Window`.
 
 ## Other Agents

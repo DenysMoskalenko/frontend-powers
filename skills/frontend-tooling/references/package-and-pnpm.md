@@ -59,7 +59,7 @@ change needs into its own files.
   test tool is in `devDependencies`, listed in the scaffold's file; nothing is published, so the
   split only documents what reaches the bundle.
 - `devEngines` pins both pnpm and Node with `onFail: "download"`: a pnpm of any 12.x switches to
-  12.29.0 and installs Node 26.15.0 into `node_modules`, locked with integrity in
+  12.29.0 and links Node 26.15.0 as `node_modules/.bin/node`, locked with integrity in
   `pnpm-lock.yaml` (`pnpm exec node -v` prints `v26.15.0` whatever Node the machine has). There
   is no `packageManager` field, no corepack, no `.nvmrc`.
 - `hooks` exists so a fresh clone runs `pnpm hooks` once; there is no `prepare` script, so an
