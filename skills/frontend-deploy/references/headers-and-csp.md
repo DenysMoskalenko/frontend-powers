@@ -116,8 +116,8 @@ Six places (`PUBLIC_AUTH_ORIGIN` as the example):
    `PUBLIC_API_ORIGIN`: the production build ignores `.env.development`. An origin the end-to-end
    build dials needs a server the end-to-end run starts, or a mock; the add-on's own test reference
    shows it.
-6. A placeholder next to `PUBLIC_API_ORIGIN` in `.github/workflows/ci.yml` (`env:`) and
-   `.gitlab-ci.yml` (`variables:`), the real value in each deploy job, and
+6. A placeholder next to `PUBLIC_API_ORIGIN` in each CI file the app keeps
+   (`env:` on GitHub, `variables:` on GitLab), the real value in each deploy job, and
    `ARG PUBLIC_AUTH_ORIGIN` before `RUN pnpm build` in the `Dockerfile`.
 
 Then `pnpm check`, `pnpm build` (check that `dist/_headers` lists the origin in `connect-src`) and
@@ -255,7 +255,7 @@ be added at all is `tailwind-base-ui`'s rule.
 | a wildcard (`*`, `https:`, `*.example.com`) in any source list | one compromised or attacker-registered host gets full access |
 | `data:` in any source list, or `blob:` in `script-src` | `build.assetsInlineLimit: 0` keeps assets as files, so nothing needs `data:`; a `blob:` script runs code no file on the origin holds |
 | a `default` or pass-through Trusted Types policy | makes every sink accept strings again |
-| a nonce or hash | static hosting has no per-request server to mint a nonce, and there is no inline script to hash |
+| a nonce, or a hash in `script-src` | static hosting has no per-request server to mint a nonce, and there is no inline script to hash |
 | an edited `dist/_headers`, `public/_headers` or Caddy header line | overwritten by the next build, and the two targets drift |
 
 ## Violation reports with `report-to`

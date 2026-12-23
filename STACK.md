@@ -313,11 +313,11 @@ audit (see Build).
   wrapped in `cx()`. Still unlinted: a token that does not exist (`bg-primary` generates nothing)
   and a class string in a plain variable.
 - **Responsive by default**: Tailwind's default breakpoints, mobile-first (unprefixed classes are
-  the narrowest layout). A `src/shared/ui` component responds to its container (`@container`,
-  `@sm:` to `@xl:`), route layout to the viewport; a wide table scrolls inside its own container
-  and the page never scrolls sideways; full heights are `dvh`, never `vh`. An app that is
-  desktop-only says so in its architecture document with a minimum width. Touch targets, hover
-  and safe areas belong to the third-party skills.
+  the narrowest layout). A `src/shared/ui` component whose layout changes with its width responds
+  to its container (`@container`, `@sm:` to `@xl:`), route layout to the viewport; a wide table
+  scrolls inside its own container and the page never scrolls sideways; full heights are `dvh`,
+  never `vh`. An app that is desktop-only says so in its architecture document with a minimum
+  width. Touch targets, hover and safe areas belong to the third-party skills.
 - **No runtime style injection**: the CSP is `style-src 'self'`. `<CSPProvider disableStyleElements>`
   wraps the app. Styles set through the CSSOM (`style={{}}`, positioning, virtualization) pass.
 - Dark mode follows the OS through `color-scheme` and native `light-dark()` with no script; a

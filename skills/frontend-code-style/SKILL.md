@@ -45,14 +45,14 @@ Never silence one with `!`, `as`, `@ts-expect-error` or a looser flag.
 - Server shapes come from `@/api/generated/api`, derived with `Pick`, `Omit` and indexed access. Keep the wire's `null`; use `undefined` for your own optionals.
 - A fixed set is a string-literal union, or an `as const` object plus a same-named type when code needs the values.
 - A `switch` over a union ends `default: return value satisfies never;`. That check is compile-time only: over a union from the server, which can gain a variant before the app ships, `default` writes `value satisfies never;`, then returns a fallback or throws. A table keyed by a union is `{ ... } satisfies Record<Status, string>`.
-- `interface` for object shapes and props, `type` for the rest.
+- `interface` for a named object shape or props type, `type` for the rest; props used once may be typed inline.
 
 ## Errors
 
 - An own error class sets `override name = "XError"`, assigns fields in the constructor body, and passes `super(message, { cause })`. Throw only `Error` instances.
 - `catch (error)` handles what it recognizes (`error instanceof ApiError && error.status === 409`) and rethrows the rest, adding context as `new XError("what failed", { cause: error })`.
 - A promise is awaited, returned, or ends in `.catch(reportError)` or one of the fallback catches under Important (Biome `noFloatingPromises`).
-- `reportError` (a platform global) raises a `window` `error` event, the one place a tracker listens; add no other sink. A loader or render error is rethrown (React reports it through `rootErrorHandlers`). A screen that shows its own copy for a failed mutation sets `meta: { silent: true }` (`tanstack-query-api`), or the QueryClient's toast repeats it.
+- `reportError` raises a `window` `error` event, the one place a tracker listens; add no other sink. A loader or render error is rethrown (React reports it through `rootErrorHandlers`). A screen that shows its own copy for a failed mutation sets `meta: { silent: true }` (`tanstack-query-api`), or the QueryClient's toast repeats it.
 
 ## React 19
 

@@ -32,8 +32,8 @@ No barrels, no default exports (config files excepted), kebab-case file names.
 
 - Server data lives in the Query cache: loaders call `loadQuery(queryClient, getXQueryOptions())`
   from `@/shared/lib/load-query`, components call `useSuspenseQuery(getXSuspenseQueryOptions())`.
-- Forms use `useAppForm` from `@/shared/hooks/use-app-form`; a failed submit's errors go through
-  `submitErrors` from `@/shared/lib/submit-errors`.
+- Forms use `useAppForm` from `@/shared/hooks/use-app-form`; `form.Form` shows a failed submit's
+  errors, so `onSubmit` does not catch and no form calls `submitErrors`.
 - URL state (page, filters) goes in `validateSearch`, never in `useState`; a link or redirect that
   changes one key writes `search={(prev) => ({ ...prev, page })}` to keep the others.
 - Every page renders exactly one `h1` inside `main`: `createAppRouter` moves focus to it after a
@@ -41,7 +41,9 @@ No barrels, no default exports (config files excepted), kebab-case file names.
 - The React Compiler is on: write no new `useMemo`, `useCallback` or `memo`.
 - The CSP is strict (`deploy/headers.ts`): no inline scripts or styles, no `innerHTML`, no eval.
   Every new origin the browser calls goes into `PUBLIC_ENV` in `vite.config.ts`.
-- Build-time values are public: name them `PUBLIC_*` and list them in `PUBLIC_ENV`.
+- Everything in `import.meta.env` ships in the bundle. `PUBLIC_ENV` takes only addresses the browser
+  calls (the build refuses anything else); another build-time value, such as a release id, is a
+  Vite `define`.
 - Colours are role tokens (`bg`, `surface`, `fg`, `muted`, `line`, `control`, `accent`,
   `accent-fg`, `danger`), defined once in `src/styles.css` as `light-dark()` pairs; palette
   utilities such as `bg-red-500` generate nothing. A missing role is a new token, not a raw colour or `[...]` value.

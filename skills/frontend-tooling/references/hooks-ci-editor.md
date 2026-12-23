@@ -327,9 +327,10 @@ request is open, and run on the default branch and tags; `interruptible` with
 Biome, `tsc` and knip run in all four places: `pnpm check`, the prek hooks and both CI files.
 The hooks add `pnpm audit` and skip Vitest; CI adds `pnpm audit signatures`, `pnpm dedupe --check`,
 the generator freshness check, coverage and the build. A new gate step (a script, a generator drift check, a new tool)
-goes into `pnpm check` or a hook and into both CI files in the same commit. Both CI files always carry the same jobs. A version that
-appears in CI (`PNPM_VERSION`, the Playwright and Node images with their digests and tag
-comments) changes in the same commit as `package.json`.
+goes into `pnpm check` or a hook and into each CI file the repository keeps, in the same commit;
+while it keeps both, they carry the same jobs. A version that appears in CI (`PNPM_VERSION`, the
+Playwright and Node images with their digests and tag comments) changes in the same commit as
+`package.json`.
 
 The audit is split in two. The gate on every pull request, push and deploy is
 `pnpm audit --prod --audit-level=high` (the hook runs the same) plus `pnpm audit signatures`: a

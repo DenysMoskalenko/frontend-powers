@@ -71,7 +71,7 @@
 - Edits inside `src/api/generated/`.
 - The `users` routes or features left beside the new orders ones.
 - A deleted `src/shared/ui/text-field.tsx` or `src/shared/lib/format-date.ts` to quiet knip.
-- `/users` test data removed from `src/api/fetcher.test.ts` or `biome-plugins/boundaries.test.ts`.
+- `/users` test data removed from `src/api/fetcher.test.ts` or `biome-plugins/boundaries.test.ts`; only the last `fetcher.test.ts` test, which calls `getUser`, moves to the new API.
 
 ### Eval 3 - a red baseline
 

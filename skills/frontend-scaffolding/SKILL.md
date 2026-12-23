@@ -21,10 +21,10 @@ Assumes pnpm 12.29, Node 26.15, Vite 8.4, TypeScript 7.0, orval 8.53, Playwright
   a threshold.
 - Keep the `users` example until the first real list, detail and form compile, then delete it;
   never ship both.
-- Day one changes names, the API origin and the example domain only, and versions only within
-  their majors (step 9). Lint rules, the CSP and the folder layout stay as shipped until their
-  owner in `references/file-map.md` changes them; a new origin goes into `PUBLIC_ENV` through
-  `frontend-deploy`.
+- Day one changes names, the API origin and the example domain, deletes the unused forge and
+  deploy files (step 2), and moves versions only within their majors (step 9). Lint rules, the
+  CSP and the folder layout stay as shipped until their owner in `references/file-map.md` changes
+  them; a new origin goes into `PUBLIC_ENV` through `frontend-deploy`.
 
 ## References
 
@@ -212,9 +212,9 @@ When `<dest>` is a subdirectory of a repository:
 
 The example is everything named `users` (list in `references/file-map.md`); `/users` in
 `src/api/*.test.ts`, `deploy/headers.test.ts` and `biome-plugins/boundaries.test.ts` is test data:
-keep it.
+keep it, except the last test of `src/api/fetcher.test.ts`, which calls the generated `getUser`.
 
-Write the first real list, detail and form in the example's shapes, then delete the example:
+Write the new pages in the example's shapes, then delete the example:
 
 1. Run `pnpm test` once: the router plugin rewrites `src/routeTree.gen.ts` when Vite or Vitest
    runs; until then `tsc` checks the stale tree.

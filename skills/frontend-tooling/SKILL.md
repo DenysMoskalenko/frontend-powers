@@ -24,8 +24,8 @@ Names such as `apiFetch`, `ApiError`, `createAppRouter`, `renderRoute` and the `
   package, in `pnpm-workspace.yaml`, with a reason comment. A request that names a version is
   not confirmation: ask before any cooldown exclusion, and exclude every package the error names.
 - Write no configuration key from memory: check `## Prior-version names` first.
-- A new gate step goes into `pnpm check` or a prek hook and into both CI files in the same
-  commit; `.github/workflows/ci.yml` and `.gitlab-ci.yml` always carry the same jobs.
+- A new gate step goes into `pnpm check` or a prek hook and into each CI file the repository
+  keeps, in the same commit; while it keeps both forges' files, they carry the same jobs.
 
 ## References
 

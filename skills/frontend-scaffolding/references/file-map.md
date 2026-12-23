@@ -142,3 +142,5 @@ What changes once the first real list, detail and form compile; delete each file
 - `src/app/router.test.tsx` uses the `users` list and its "New user" link, and
   `src/routes/__root.test.tsx` a held `/users` request: point them at the new list and create
   routes, keeping their cases.
+- The last test of `src/api/fetcher.test.ts` calls the generated `getUser`: point it and its two
+  expected URLs at an operation of the new API with a path parameter.

@@ -19,7 +19,7 @@ Visual direction, token values and type choices belong to `frontend-design`; pol
 - Nothing may create a `<style>` element or inline script at runtime (CSP `style-src 'self'`, `script-src 'self'`): CSS-in-JS and CSS-injecting libraries are out; `style={{}}` and other CSSOM writes pass.
 - A wrapper's looks come from a `variant` prop backed by a record of complete class strings; its `className` is layout only (margin, width, placement), joined with `cx()`. No class-merging or variant library.
 - Style Base UI state with its data attributes as variants (`data-open:`, `data-disabled:`, `data-highlighted:`), and enter and exit with CSS transitions on `data-starting-style:` / `data-ending-style:`; never a `className` function.
-- Mobile-first, and the page never scrolls sideways: a `src/shared/ui` component responds to its container (`@container`), so it fits a column, a dialog or a sidebar; a route layout responds to the viewport.
+- Mobile-first, and the page never scrolls sideways: a `src/shared/ui` component whose layout changes with its width responds to its container (`@container`), so it fits a column, a dialog or a sidebar; a route layout responds to the viewport.
 
 ## References
 
@@ -40,9 +40,8 @@ Dark mode follows the OS with no script (`color-scheme: light dark` on `:root`).
 
 - Tailwind's default breakpoints (`sm` 40rem to `2xl` 96rem); another set is `--breakpoint-*` in `@theme` (`--breakpoint-xs: 30rem`; `--breakpoint-2xl: initial` removes one), never `min-[30rem]:`.
 - Unprefixed classes are the narrowest layout; prefixes widen it: `flex-col md:flex-row`.
-- A `src/shared/ui` component puts `@container` on its outer element and uses `@sm:` to `@xl:`; route layout uses the viewport's `md:`.
+- A `src/shared/ui` component whose layout changes with its width puts `@container` on a full-width outer element and uses `@sm:` to `@xl:` inside it; never on one sized by its content (a button, a badge, a menu), which it collapses.
 - A wide table scrolls inside its own `overflow-x-auto` element, as the scaffold's `UserTable` does.
-- Full heights are `min-h-dvh` or `h-dvh`, never `h-screen`.
 - A desktop-only app says so in its architecture document, with its minimum width.
 
 No lint rule checks this; sideways scroll is caught only by the end-to-end phone project (`frontend-testing`).
@@ -58,7 +57,7 @@ The contract the scaffold's `button.tsx`, `text-field.tsx` and `toast.tsx` follo
 - A property the base string sets is never accepted through `className` but exposed as a variant (`DialogPopup`'s `size`): Tailwind orders the rules itself, so the caller's class can silently lose. An existing `className` prop stays when the variant is added.
 - `data-testid` reaches the element a user acts on; the wrappers reference says which part for each wrapper. Naming it is `frontend-testing`'s.
 
-A button that opens a dialog, menu or popover is that component's trigger part on a kit button, `<AlertDialogTrigger render={<Button variant="danger" />}>`, never a `Button` that sets `open` state: Safari does not focus a clicked button, so closing would return focus to the page. State drives `open` only when no button opens it (a navigation blocker). A link that looks like a button is `ButtonLink`; in a menu, `MenuLinkItem`.
+A button that opens a dialog, menu or popover is that component's trigger part on a kit button, `<AlertDialogTrigger render={<Button variant="danger" />}>`, never a `Button` that sets `open` state: Safari does not focus a clicked button, so closing would return focus to the page. State drives `open` only when no button opens it: a navigation blocker, or a menu item, whose `onClick` sets it while the dialog sits beside the menu, not in its popup. A link that looks like a button is `ButtonLink`; in a menu, `MenuLinkItem`.
 
 Popups portal after `#root`, which has `isolation: isolate`, so app code needs no `z-index` above `z-10`; the fixed layers are the kit's (dialog backdrop and popup, toast viewport, navigation bar). `<CSPProvider disableStyleElements>` in the router's `Wrap` stops Base UI's `<style>` tags; a second React root needs its own.
 
@@ -77,7 +76,7 @@ Placement of feature components is `frontend-project-structure`'s; wiring a fiel
 | `useTailwindStaticClassStrings` | a class built in a template literal | complete strings; `cx(a, b)` |
 | `noTailwindArbitraryValue` | `w-[37rem]` outside `src/shared/ui` | a scale, or a wrapper that owns the value |
 
-No lint catches a class whose token does not exist (`bg-primary` generates nothing and reports nothing), a class string in a variable or record outside `cx()`, or an arbitrary value inside `src/shared/ui`.
+No lint catches a class whose token does not exist (`bg-primary` generates nothing and reports nothing) or an arbitrary value inside `src/shared/ui`.
 
 ## Runtime styles and UI dependencies
 

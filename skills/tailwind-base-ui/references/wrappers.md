@@ -353,8 +353,9 @@ test the trigger is `getByRole("combobox", { name: "Status" })` and each choice 
 ## A component that responds to its container
 
 A kit component lays itself out by the width it is given, not the window's, so the same component
-works in a page column, a dialog and a sidebar. `@container` on its outer element; `@md:` and the
-other `@` variants then test that element (`@sm` 24rem, `@md` 28rem, `@lg` 32rem, `@xl` 36rem).
+works in a page column, a dialog and a sidebar. `@container` on its full-width outer element; `@md:`
+and the other `@` variants then test that element (`@sm` 24rem, `@md` 28rem, `@lg` 32rem, `@xl`
+36rem).
 
 ```tsx,verify
 // file: src/shared/ui/detail-list.tsx
