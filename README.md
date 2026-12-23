@@ -226,8 +226,8 @@ out of the repository and runs the template's own gate there: `pnpm dedupe --che
 `PUBLIC_API_ORIGIN=https://api.example.com`, the Playwright end-to-end tests and the container image
 build. [`.github/workflows/canary.yml`](.github/workflows/canary.yml) runs weekly: it moves a copy of
 the template to the newest releases inside each major, then checks the template, the snippets and
-the advisories. `make evals` makes real model calls on your account, so it runs before a release or when a
-new model ships, never in CI.
+the advisories. `make evals` makes real model calls on your account, so it never
+runs in CI; [`evals/README.md`](evals/README.md) says which cases to run when.
 
 ## Versioning And Release
 

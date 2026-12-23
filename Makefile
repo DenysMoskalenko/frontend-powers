@@ -37,7 +37,7 @@ plugin-validate:
 		echo "make plugin-validate: '$(CLAUDE)' not installed; skipping (CI runs it)"; \
 	fi
 
-# Billed model calls on your account: run before a release or when a new model ships, never in CI.
+# Billed model calls on your account, never in CI; evals/README.md says which cases to run when.
 evals:
 	python3 scripts/build_eval_cases.py
 	$(CLAUDE) plugin eval evals/.run --eval-dir cases --scaffold --no-publish $(EVAL_ARGS)

@@ -92,9 +92,13 @@ Rules:
 ## Running the suite
 
 `make evals` turns these files into cases for `claude plugin eval` and runs them. Every run is
-a billed model call on your account, so the suite is not part of `make check` or CI: run it
-before a release, when a new model ships, and after any description change, and only after the
-approval AGENTS.md requires.
+a billed model call on your account, so the suite is not part of `make check` or CI. After the
+approval AGENTS.md requires, run:
+
+- when a new model ships, the core probes: those the arm without the plugin failed in the latest
+  record under `maintenance/`;
+- after a skill's description changes, its trigger cases;
+- before a release that rewrites skills, the full suite.
 
 `scripts/build_eval_cases.py` writes a clean copy of the plugin to the gitignored
 `evals/.run/` (or `--out DIR`), with one case per prompt under `evals/.run/cases/<skill>/`. It
@@ -109,7 +113,8 @@ marker, and refuses the repository and its ancestors:
 - every probe gets a regex grader, run with and without the plugin.
 
 Pass options through `EVAL_ARGS`, for example
-`make evals EVAL_ARGS="--tag frontend-forms --max-cost-usd 20"`. Each case is tagged with its
+`make evals EVAL_ARGS="--tag frontend-forms --max-cost-usd 20"`, or `--case <glob>` for single
+cases. Each case is tagged with its
 skill and one of `trigger`, `eval` or `probe`. Results land in `evals/.run/cases/results/`;
 `python3 scripts/summarize_evals.py <result.json>...` turns `--json` output into the per-case
 summary kept in `maintenance/`.

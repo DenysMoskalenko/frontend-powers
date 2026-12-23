@@ -4,6 +4,47 @@
 Stdlib only, Python 3.11+. Prints `file:line: LEVEL: message`.
 Exit 1 if any ERROR was found; warnings alone exit 0.
 
+Skills:
+- frontmatter parses and uses only the three allowed keys with a quoted `metadata.version`; `name`
+  matches its directory; the description is double-quoted, at most 75 words and free of forbidden
+  characters; the summed description length; line and word budgets; the scope block;
+- no skill README.md or scripts/, no SKILL.md outside skills/*/, no build output inside skills/;
+- reference depth and TOCs, no reference-to-reference links, the `## References` index, and every
+  file it names exists (dotfiles such as .DS_Store are ignored);
+- fence tags in the allowed set, no JSX under a `ts` tag, no indented `ts` or `tsx` fence;
+- no repository plumbing and no out-of-stack terms in skill text or in the template's AGENTS.md
+  and README.md;
+- agents/openai.yaml presence; evals/<skill>.md presence and format; equal versions in every
+  plugin manifest.
+
+Scaffold and add-on packages: the scaffold's package.json parses, pins pnpm and Node exactly in
+`devEngines`, and lists exactly the packages of STACK.md's `## Scaffold packages`, each an exact
+version inside its range; every entry there and in `## Add-on packages` is a major range (`"26"`, or
+`"0.55"` for a 0.x package); no add-on is already in the scaffold.
+
+Exact pins: every copy under skills/ of what stays exact equals its pin. Those are
+- the scaffold's `devEngines` pnpm and Node versions, found as `pnpm@`, `pnpm <x.y.z>`, `node:<v>`,
+  `PNPM_VERSION:`, a `devEngines` copy, a table row `| pnpm | x.y.z |`, a YAML `name:` with its
+  `version:`, or a bare version after the word pnpm or node in the same sentence;
+- the image tags (Playwright against the scaffold's `@playwright/test`; Caddy and the add-ons'
+  Keycloak and Centrifugo services against STACK.md's container-images line), as `<image>:<tag>` or
+  a digest pin with the tag in a comment.
+Package versions are not checked: skill text names majors, and a version noted where a fact was
+measured (`on i18next 27.2.2`) is a record, not a pin. pnpm-lock.yaml and the first cell of a row
+under a `Prior-version` heading are skipped. A finding names the version found and the pin.
+
+Browser floor: STACK.md states it as one `build.target` list, and a STACK.md without it is an error.
+Every `chrome<N>`, `edge<N>`, `firefox<N>`, `safari<N.N>` or `ios<N.N>` token in any file under
+skills/ (the template's vite.config.ts included) must equal it, as must a prose version
+(`Firefox <N> and Safari <N.N>`) in a markdown sentence or table cell that contains the word floor.
+Skipped: a version the clause before it marks as a feature's (`needs`, `from`, `since`, `first`,
+`before`, `until`, `in`, `lacks` and similar: "`URL.parse` needs Safari 18"), and the first cell of a
+row under a `Prior-version` heading.
+
+--strict makes a missing eval file an error; --json emits findings as JSON; --base REF fails when a
+skill changed since REF without a `metadata.version` bump, when skills/ changed without a plugin
+version bump, and when a skill or plugin version moved backwards.
+
 Usage:
     python3 scripts/validate_skills.py [--json] [--strict] [--base REF]
 """
