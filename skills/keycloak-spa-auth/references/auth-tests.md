@@ -1214,5 +1214,5 @@ e2e:
 opens. Another preview port changes nothing here: the realm takes it from the config. Run with
 `pnpm test:e2e`, or `CI=1 pnpm test:e2e` as CI runs it: the specs passed in Chromium, and with
 Firefox and WebKit projects added, against Keycloak 26.8.2 on another site than the app
-(`127.0.0.1` against `localhost`), and in the Playwright 1.65.1 image with Keycloak reached as
+(`127.0.0.1` against `localhost`), and in the Playwright 1.65 image with Keycloak reached as
 `http://keycloak:8080`.

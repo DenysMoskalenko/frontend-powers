@@ -56,11 +56,9 @@ that a model gets wrong. In an existing project merge only the entries a change 
 TypeScript 7 is the native compiler. It drops the classic compiler API: `import ts from
 "typescript"` exports only `version` and `versionMajorMinor`, and the new API is unstable, under
 `typescript/unstable/sync` and `typescript/unstable/async`. A tool that imports the classic API
-from the project's `typescript` fails; Biome, knip 6, Vite and the router plugin do not use it.
-orval does: `@orval/zod` declares its own dependency on TypeScript 6 and calls
-`ts.createSourceFile`. pnpm links that copy into orval's directory only, so the store holds
-TypeScript 6 and 7, nothing is installed by hand, and `tsc` and the editor use the project's
-TypeScript 7. Never add TypeScript 6 to `package.json` for it.
+from the project's `typescript` fails; Biome, knip 6, Vite, the router plugin and orval do not use
+it. Before orval 8.49, `@orval/zod` declared its own TypeScript 6, which pnpm linked into orval's
+directory only. Never add TypeScript 6 to `package.json` for it.
 The VS Code language service comes from the `TypeScriptTeam.native-preview` extension.
 
 ## TypeScript 7 errors on old options

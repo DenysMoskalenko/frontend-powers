@@ -1,7 +1,7 @@
 # package.json, pnpm-workspace.yaml and dependency procedures
 
 Both files as the scaffold ships them (`package.json` without `dependencies` and
-`devDependencies`), then the procedures and the exact pnpm 12.22 messages. In an existing project merge only the entries a
+`devDependencies`), then the procedures and the exact pnpm 12.29 messages. In an existing project merge only the entries a
 change needs into its own files.
 
 ## Contents
@@ -40,12 +40,12 @@ change needs into its own files.
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.22.0",
+      "version": "12.29.0",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": "26.13.1",
+      "version": "26.15.0",
       "onFail": "download"
     }
   }
@@ -59,8 +59,8 @@ change needs into its own files.
   test tool is in `devDependencies`, listed in the scaffold's file; nothing is published, so the
   split only documents what reaches the bundle.
 - `devEngines` pins both pnpm and Node with `onFail: "download"`: a pnpm of any 12.x switches to
-  12.22.0 and installs Node 26.13.1 into `node_modules`, locked with integrity in
-  `pnpm-lock.yaml` (`pnpm exec node -v` prints `v26.13.1` whatever Node the machine has). There
+  12.29.0 and installs Node 26.15.0 into `node_modules`, locked with integrity in
+  `pnpm-lock.yaml` (`pnpm exec node -v` prints `v26.15.0` whatever Node the machine has). There
   is no `packageManager` field, no corepack, no `.nvmrc`.
 - `hooks` exists so a fresh clone runs `pnpm hooks` once; there is no `prepare` script, so an
   install never touches `.git` and works in images without git. It also keeps knip from
@@ -153,7 +153,7 @@ Error: ERR_PNPM_NO_MATURE_MATCHING_VERSION
         @testing-library/jest-dom@8.0.0 was published at 2026-11-19T03:09:34.583Z, within the minimumReleaseAge cutoff (2026-11-16T18:40:48.856Z)
   help: Run the install interactively to approve these picks, add them to
         minimumReleaseAgeExclude in pnpm-workspace.yaml, or wait for the
-        packages to mature.
+        packages to mature (move referenceTime forward if it is set).
 ```
 
 Take the newest mature version (`pnpm add <pkg>` with no version). An exception is justified only
@@ -224,8 +224,11 @@ pnpm 12 links the agent skills a direct dependency ships (`skills/<name>/SKILL.m
 project's agent directories after approval, and an install prints:
 
 ```text
-Agent skills awaiting approval: @tanstack/react-router, @tanstack/router-plugin.
-Run "pnpm approve" to review them.
+Packages awaiting approval:
+  @tanstack/react-router  skills
+  @tanstack/router-plugin  skills
+
+Run "pnpm approve" to review the packages awaiting approval.
 ```
 
 The install still succeeds. Decline them unless the user asks for them, so the project's agent
@@ -235,8 +238,8 @@ instructions stay the ones it chose:
 pnpm approve '!@tanstack/react-router' '!@tanstack/router-plugin'
 ```
 
-That writes `permissions.<pkg>.skills: false` (with single quotes around scoped names; either
-quoting is valid YAML). `pnpm approve <pkg>` approves instead; `pnpm permissions` lists what is
+That writes `permissions.<pkg>.skills: false` (quoting scoped names the way the file already does,
+double quotes in the scaffold's; either quoting is valid YAML). `pnpm approve <pkg>` approves instead; `pnpm permissions` lists what is
 granted, denied and waiting. Always name the packages: without a terminal (an agent's shell, CI)
 a bare `pnpm approve` fails with `"pnpm approve" without package arguments or --all requires an
 interactive terminal`.
@@ -255,8 +258,9 @@ interactive terminal`.
   dependency (the reason is in the CI reference).
   Fix with `pnpm audit --fix` (an override in `pnpm-workspace.yaml`) or `pnpm audit --fix update`
   (re-resolves inside existing ranges). An advisory that does not apply is ignored with
-  `pnpm audit --ignore GHSA-...`, which writes it under `auditConfig.ignoreGhsas` in
-  `pnpm-workspace.yaml`; add a comment there saying why. Before pnpm 12.22 the audit dropped
+  `pnpm audit --ignore GHSA-...`, which writes it under `audit.ignore` in
+  `pnpm-workspace.yaml` (or under an `auditConfig.ignoreGhsas` the file already has; move that list to
+  `audit.ignore`); add a comment there saying why. Before pnpm 12.22 the audit dropped
   advisories with a string id and reported none.
 - `pnpm audit signatures` runs first in both CI `check` jobs: it needs the installed tree and
   prints `<n> packages have verified registry signatures`, also when installs go through a
@@ -266,8 +270,8 @@ interactive terminal`.
 ## Bumping pnpm or Node
 
 `pnpm outdated` lists both pins, as `pnpm (dev)` and `node (dev)`. `pnpm view pnpm time --json`
-and `https://nodejs.org/dist/index.json` give the release dates: take the newest pnpm 12 past the
-cooldown and the newest release of the pinned Node LTS line.
+and `https://nodejs.org/dist/index.json` give the release dates: take the newest pnpm 12 and the
+newest release of the pinned Node LTS line, both past the cooldown (pnpm refuses a Node pin inside it).
 
 Edit `devEngines` in `package.json` and run `pnpm install`, which locks the new runtime. Then
 change the same pnpm version in `.gitlab-ci.yml` (`PNPM_VERSION`) and in the Dockerfile's
@@ -279,5 +283,5 @@ images bootstrap pnpm with exactly one npm command, after which pnpm switches to
 version:
 
 ```bash
-npm install --global pnpm@12.22.0
+npm install --global pnpm@12.29.0
 ```
