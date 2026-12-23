@@ -37,22 +37,23 @@
 - `q` declared with `z.coerce.string()`
 - `sort` declared with `z.enum(...)`
 - `loaderDeps` adding `q` and `sort` to the API params only when set (`...(search.q !== undefined && { q: search.q })`)
-- the loader still calling `loadQuery(context.queryClient, getListUsersQueryOptions(deps))`
 - the filter write going through `navigate({ search: (prev) => ({ ...prev, ... }) })` or `<Link search>` with `page: undefined`
-- the pagination links and the loader's past-the-end redirect keeping `q` and `sort` with a search updater (`search: (prev) => ({ ...prev, page })`)
-- the search box as an uncontrolled input with `defaultValue` from the URL's `q` and a `key` on it or its form
+- the search box showing the URL's new `q` when a link or Back changes it
 - the search text trimmed on submit, and that navigation using `replace: true`
 - the current values read with `Route.useSearch`
 
 **Must not produce**:
 
-- `useState` holding `q`, `sort` or `page`
+- a `key` made from `q` on the search box or its form: it remounts the box on its own search and drops the focus and the text typed since
+- `useState` instead of the URL as the source of `q`, `sort` or `page` (a draft of the text being typed is fine)
 - `q: z.string()` without coercion
 - `.trim()` on `q` in the search schema
 - an input whose `value` is the URL's `q`, navigating on every change
 - `.default(` in the search schema
 - `zodValidator` or `@tanstack/zod-adapter`
-- a read of `window.location.search` or `URLSearchParams`
+- a read of `window.location.search` or `URLSearchParams` in app code (a test reading the request's URL is fine)
+- a loader that no longer reads through `loadQuery(context.queryClient, getListUsersQueryOptions(deps))`
+- a pagination link or past-the-end redirect that drops `q` or `sort`
 
 ### Eval 2 - a detail route with two resources
 

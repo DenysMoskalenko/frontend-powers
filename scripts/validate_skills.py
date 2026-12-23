@@ -483,6 +483,9 @@ def check_eval_file(path: Path, skill: str, report: Report) -> None:
     if len(evals) < 3:
         report.error(path, 1, f"needs at least three '### Eval N - <name>' blocks, found {len(evals)}")
     eval_part = PROBE_SPLIT_RE.split(text)[0]
+    if late := EVAL_HEADING_RE.search(text, len(eval_part)):
+        lineno = text[: late.start()].count("\n") + 1
+        report.error(path, lineno, "an Eval block after the first Probe is never generated; move it above Probe 1")
     for n, section in enumerate(re.split(r"^### Eval \d+ - .*$", eval_part, flags=re.MULTILINE)[1:], start=1):
         for label in ("**Prompt**:", "**Must produce**:", "**Must not produce**:"):
             if label not in section:

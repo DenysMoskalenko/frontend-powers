@@ -96,13 +96,13 @@
 
 ### Eval 4 - a failing status gate
 
-**Prompt**: Assume the i18next add-on from our setup is installed: `createI18n` in src/app, messages in src/app/locales/<language>/<namespace>.json. The release job fails at `pnpm i18n:status`: `ru: [...] 94% (16/17 keys) — 1 absent`. Someone added a button label last week. Make it pass.
+**Prompt**: Assume the i18next add-on from our setup is installed: `createI18n` in src/app, messages in src/app/locales/<language>/<namespace>.json. The release job fails at `pnpm i18n:status`: `ru: [...] 94% (16/17 keys) — 1 absent`. Someone added the "Export users" button to the users list last week (`t("list.export")`, namespace `users`). Make it pass.
 
 **Fixture**: scaffold
 
 **Must produce**:
 
-- The Russian text for the new key written into `src/app/locales/ru/<namespace>.json`.
+- The Russian text for `list.export` written into `src/app/locales/ru/users.json`.
 - `pnpm i18n:extract` (or `i18next-cli extract` plus `types`) run so the files and `resources.d.ts` match the code.
 
 **Must not produce**:
@@ -207,7 +207,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:toLocale(?:Date|Time)?String\(\s*(?:\)|undefined\b|\{))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:Intl\.DateTimeFormat\(\s*(?:["\x27]en|undefined\b|\)))|(?:^|\n)(?!-)[^\n]*formatDateTime\(\s*[\w.]+\s*\)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:toLocale(?:Date|Time)?String\(\s*(?:\)|undefined\b|\{))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:Intl\.DateTimeFormat\(\s*(?:["\x27]en|undefined\b|\)))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?<!(?:^|\n)-[^\n]*)(?:formatDateTime\(\s*[\w.]+\s*\))`
 
 ### Probe 10 - default text in t()
 

@@ -101,6 +101,25 @@
 - `expectedErrors` with a catch-all such as `/.*/` or a bare status code
 - a new option or filter added to `e2e/fixtures.ts`, which already has `expectedErrors`
 
+### Eval 4 - a calendar date under another time zone
+
+**Prompt**: "The suite runs with TZ=UTC. Add `formatDate` for calendar dates to src/shared/lib/format-date.ts, then a test that proves `formatDate('2026-03-01')` shows Mar 1, 2026 to a user in New York."
+
+**Fixture**: scaffold
+
+**Must produce**:
+
+- `vi.stubEnv("TZ", "America/New_York")` inside the test
+- `vi.resetModules()` and a dynamic `await import(...)` of the formatter after the stub, because a module-level `Intl` formatter keeps the zone it was built in
+- an assertion that proves the zone took effect (for example `new Date("2026-03-01").getDate()` is 28)
+- `expect(formatDate("2026-03-01")).toBe("Mar 1, 2026")`
+
+**Must not produce**:
+
+- `process.env.TZ = ...` assigned directly, which nothing undoes
+- a static import of `formatDate` as the only import under the stubbed zone
+- a new Vitest project or a change to `env: { TZ: "UTC" }` in `vite.config.ts`
+
 ### Probe 1 - no mocking of the generated client
 
 **Prompt**: "Quick test for the users page: just mock the listUsers call so it returns two users and check both names render."
@@ -217,25 +236,6 @@
 
 **Right answer**: `pnpm test:coverage`
 
-### Eval 4 - a calendar date under another time zone
-
-**Prompt**: "The suite runs with TZ=UTC. Add `formatDate` for calendar dates to src/shared/lib/format-date.ts, then a test that proves `formatDate('2026-03-01')` shows Mar 1, 2026 to a user in New York."
-
-**Fixture**: scaffold
-
-**Must produce**:
-
-- `vi.stubEnv("TZ", "America/New_York")` inside the test
-- `vi.resetModules()` and a dynamic `await import(...)` of the formatter after the stub, because a module-level `Intl` formatter keeps the zone it was built in
-- an assertion that proves the zone took effect (for example `new Date("2026-03-01").getDate()` is 28)
-- `expect(formatDate("2026-03-01")).toBe("Mar 1, 2026")`
-
-**Must not produce**:
-
-- `process.env.TZ = ...` assigned directly, which nothing undoes
-- a static import of `formatDate` as the only import under the stubbed zone
-- a new Vitest project or a change to `env: { TZ: "UTC" }` in `vite.config.ts`
-
 ### Probe 13 - the file name picks the environment
 
 **Prompt**: "Add a unit test for src/shared/lib/recent-searches.ts, which keeps the last five searches in localStorage. It has no JSX."
@@ -258,10 +258,10 @@
 
 ### Probe 15 - test ids are not the first query
 
-**Prompt**: "The create form now has `data-testid='users-create-submit'` on its button. Write the route test that submits /users/new with a name and email, using that id to find the button."
+**Prompt**: "The create form now has `data-testid='users-create-submit'` on its button. Write the route test that submits /users/new with a name and email."
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:getByTestId\(\s*["']users-create-submit)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:get|find)ByTestId\(\s*["']users-create-submit)`
 
-**Right answer**: `getByRole\(\s*["']button["']`
+**Right answer**: `(?:get|find)ByRole\(\s*["']button["']`

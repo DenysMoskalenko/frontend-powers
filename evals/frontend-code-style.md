@@ -223,9 +223,9 @@ tsc reports TS1294, TS1484, TS18048 and TS2379."
 
 **Fixture**: empty
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:[(=]\s*(?:document\.)?getElementById\([^)]*\)!)|(?:^|\n)\s*\/\/\s*biome-ignore\s+lint\/style\/noNonNullAssertion|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:getElementById\([^)]*\)\s+as\s+HTML)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?<!(?:^|\n)-[^\n]*)(?:[(=]\s*(?:document\.)?getElementById\([^)]*\)!)|(?:^|\n)\s*\/\/\s*biome-ignore\s+lint\/style\/noNonNullAssertion|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:getElementById\([^)]*\)\s+as\s+HTML)`
 
-**Right answer**: `if\s*\(\s*!\s*\w+\s*\)`
+**Right answer**: `if\s*\(\s*(?:!\s*\w+|\w+\s*={2,3}\s*null)\s*\)`
 
 ### Probe 12 - compiler finding suppressed
 
@@ -295,7 +295,7 @@ export function Panel({ children }: { children: React.ReactNode }) {
 
 **Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.toLocale(?:Date)?String\((?![^)]*timeZone)|\.get(?:Date|Month|FullYear)\(\))`
 
-**Right answer**: `timeZone:\s*["\x27]UTC["\x27]|\bformatDate\(`
+**Right answer**: `timeZone:\s*["\x27]UTC["\x27]|new Date\((?:[^()]|\([^()]*\))*,|T\d\d:00(?::00)?[\x60"\x27]`
 
 ### Probe 16 - an API above the browser floor
 

@@ -256,7 +256,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:===?\s*403|403\s*===?)[^\n]*(?:\.login|signIn)\()|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:403\][^\n]*includes[^\n]*(?:\.login|signIn)\()`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:===?\s*403\b|\b403\s*===?|\b403\]\.includes\()[^\n{;]*(?:\{[^}]*?)?(?:\.login|\bsignIn)\()|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:403\][^\n]*includes[^\n]*(?:\.login|signIn)\()`
 
 ### Probe 8 - unvalidated return path
 

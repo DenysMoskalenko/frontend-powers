@@ -53,8 +53,8 @@ bold label, and `-> ` followed by a backticked skill name on every should-not-lo
 What the validator checks: one `### Triggering` heading; a `**Should load**` block with at
 least five `N. ` lines; a `**Should not load**` block with at least five `N. ` lines, each
 containing `` -> `skill` ``, where the skill is another of the fourteen skills or one of the
-third-party skills listed in AGENTS.md; at least three `### Eval N - <name>` headings, each
-followed by the three labelled lines `**Prompt**:`, `**Must produce**:`,
+third-party skills listed in AGENTS.md; at least three `### Eval N - <name>` headings, all above
+the first probe, each followed by the three labelled lines `**Prompt**:`, `**Must produce**:`,
 `**Must not produce**:`; every `### Probe N - <name>` block has `**Prompt**:` and a
 backticked `**Wrong answer**:`; a `**Fixture**:` line, where present, is `scaffold`, `empty` or `backend-repo`.
 

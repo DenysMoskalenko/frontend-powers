@@ -124,7 +124,7 @@
 - `.github/` and `wrangler.jsonc` deleted; `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore` and `deploy/Caddyfile` kept.
 - `pnpm remove wrangler`, the `wrangler` entry removed from `knip.json`'s `ignoreDependencies`, and the Cloudflare lines removed from `README.md` and `AGENTS.md`.
 - `deploy/headers.ts` and `deploy/headers.test.ts` kept.
-- The gate (`pnpm check`, the build, `pnpm test:e2e`) green after the deletions.
+- The gate (`pnpm check`, the build, `pnpm test:e2e`) named as the step after the deletions, with no claim that it passed.
 
 **Must not produce**:
 

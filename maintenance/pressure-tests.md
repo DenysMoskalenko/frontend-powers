@@ -32,6 +32,9 @@ grader that saw both answers.
 | `frontend-shared-packages` | 1 of 4 | 4 of 4 | 3 | 0 |
 | **All** | **14 of 56** | **52 of 56** | **20 of 142** | **1 of 142** |
 
+An eval counts as failed when one line fails. By line, the 42 failed baseline evals met at least 262
+of 380; 18 of them missed one line.
+
 The four evals the with-arm did not pass, and the one probe:
 
 - `frontend-code-style` Eval 1: not gradable in this run; the harness cut the prompt at its code

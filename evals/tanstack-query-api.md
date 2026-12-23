@@ -158,9 +158,9 @@
 
 **Fixture**: empty
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.(?:ensureQueryData|prefetchQuery|fetchQuery)\(\s*[\w{])`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.(?:ensureQueryData|prefetchQuery|fetchQuery)\(\s*[\w{]|staleTime:\s*["\x27]static)`
 
-**Right answer**: `queryClient\.query\(\s*\{\s*\.\.\.getGetOrderQueryOptions\(|loadQuery\(\s*(?:context\.)?queryClient,\s*getGetOrderQueryOptions\(`
+**Right answer**: `queryClient\s*\.query\(\s*(?:\{\s*\.\.\.)?getGetOrderQueryOptions\(|loadQuery\(\s*(?:context\.)?queryClient,\s*getGetOrderQueryOptions\(`
 
 ### Probe 2 - suspense options in a loader
 
