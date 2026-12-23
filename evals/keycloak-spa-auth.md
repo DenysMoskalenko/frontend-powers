@@ -50,7 +50,7 @@
 - `PUBLIC_AUTH_ORIGIN` given a value in `playwright.config.ts`'s preview server env
 - `logoutMethod: "POST"` in the init options (or passed to `logout`), and the Keycloak origin added to the CSP's `form-action` in `deploy/headers.ts`
 - a rejected `keycloak.init` handled by reporting the error and rendering a static message, with no redirect, chained as `.then(render).catch(...)` so a throw inside `render` is caught too
-- the root layout's Sign in / Sign out control reading the session from the router (`useRouter().options.context` in a `shellComponent`), not from a React Context
+- the root layout's Sign in / Sign out control reading the session with `useRouter().options.context`
 - `ENTRY_BUDGET_BYTES` raised by the growth `pnpm build` reports (about 10 KB gzip for keycloak-js on the scaffold), with keycloak-js named as the cause
 
 **Must not produce**:
@@ -97,15 +97,15 @@
 
 ### Eval 3 - route tests for signed-in, signed-out and expired sessions
 
-**Prompt**: "Write route tests for the /account page: a signed-out visitor is sent to sign-in with the page as return path, a 401 is recovered by one refresh, and a user whose Keycloak session expired overnight is sent to sign-in again."
+**Prompt**: "Assume keycloak-js is wired in with the session module from this plugin, and that /account, for signed-in users only, shows the user's own record from GET /users/{id}. Write route tests for the /account page: a signed-out visitor is sent to sign-in with the page as return path, a 401 is recovered by one refresh, and a user whose Keycloak session expired overnight is sent to sign-in again."
 
 **Fixture**: scaffold
 
 **Must produce**:
 
 - tests through `renderRoute` with the session chosen per test (a fake identity provider passed through `renderRoute` or `createAppRouter`)
-- the real session module and guard running in the tests
-- MSW handlers declared in each test for the account request
+- the app's own session module (`createSession`) and guard used unmocked, with only the identity provider faked
+- the account request's MSW answer set from the test that needs it (`server.use` in the test or in a helper it calls), not in shared setup
 - an assertion on the recorded sign-in return path for the signed-out case
 - an assertion on the bearer tokens the API received (first token, then the refreshed one)
 - the expired case moving the clock with `vi.setSystemTime` past the sign-in grace, and asserting exactly one sign-in and no error screen (no `role="alert"`)
@@ -148,9 +148,9 @@
 **Must produce**:
 
 - the cause named: the token refreshes only when a request goes out, so the idle session ends while the user types
-- a refresh driven by user input in that form (an `input` listener or `onInput`), throttled (for example at most once a minute), that asks for a token about to expire
+- a refresh driven by user input in that form: `onInput={session.activity}`, which is throttled and asks only for a token about to expire, or an `input` listener of its own that does both
 - the remedy scoped to the long form, not the whole app
-- a test with fake timers showing the throttle and that nothing refreshes without input
+- a test that typing in the form asks the identity provider for a token (and, for a listener of its own, one with fake timers for the throttle and for no refresh without input; `session.activity` has that test already)
 
 **Must not produce**:
 
@@ -316,6 +316,6 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:directAccessGrantsEnabled:\s*true)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:directAccessGrantsEnabled:\s*true|\bgrant_type["\x27]?\s*[:=,]\s*["\x27]?password\b)`
 
 **Right answer**: `storageState`

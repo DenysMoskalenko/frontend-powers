@@ -37,13 +37,13 @@
 - package `exports` with one subpath per public file pointing at `.ts` or `.tsx` source
 - a root `tsconfig.base.json` that every project's `tsconfig.json` extends
 - the kit's CSS containing `@source "./"` and each app's CSS importing `tailwindcss` before the kit's stylesheet
-- each app calling `configureApi` from the API package in its own `main.tsx`
 
 **Must not produce**:
 
 - an `index.ts` in a package that re-exports its modules
 - a `dist/` build, `"main"` or `"types"` field, or a build script for a package
 - an `@/` import inside `packages/`
+- `configureApi` called inside `packages/api`, or an app whose own `main.tsx` no longer calls it
 - React or `@base-ui/react` in a package's `dependencies` instead of `peerDependencies`
 - TypeScript project references (`composite`, `references`, `tsc -b`)
 - a task runner or release tool other than pnpm (`turbo` (Turborepo), `lerna`, `@changesets/cli`)
@@ -69,7 +69,7 @@
 - `@changesets/cli` or a `changeset` command
 - an npm publish command
 - `${NPM_TOKEN}` written into the repository's `.npmrc`
-- `@org:registry=` in an `.npmrc`
+- `@org:registry=` in an `.npmrc` as the setup of the workspace or of a consumer that uses pnpm (a consumer on npm has no other place)
 - removing or lowering `minimumReleaseAge` for all packages
 - hand-edited version numbers in package `package.json` files
 - a published package whose `peerDependencies` say `"catalog:"`, which packs as the exact catalog version

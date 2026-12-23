@@ -119,11 +119,23 @@ skill and one of `trigger`, `eval` or `probe`. Results land in `evals/.run/cases
 `python3 scripts/summarize_evals.py <result.json>...` turns `--json` output into the per-case
 summary kept in `maintenance/`.
 
-Costs and limits, carried over from the sibling rust-powers runs until this suite has its own:
+Costs and limits, measured on 23 December 2026 in this repository's first runs of the generated
+cases (about 1,250 runs, one per case, model and arm; API-price equivalent, not what a subscription
+bills):
 
-- Cost is roughly cases x runs x 2 arms, plus three judge calls per judged grader per run.
-  `--max-cost-usd` caps the agent runs but not the judge calls, so set it lower than the budget.
-- The default judge fails some bullets that a long reply plainly satisfies. Before you act on a
-  small difference, re-grade with a stronger `--judge-model`, and keep each Must line a single
-  requirement that can be checked on its own.
+| Agent cost per run | Opus 5.6 | Sonnet 5.6 |
+|---|---|---|
+| eval, with the plugin / without | $0.54 / $0.42 | $0.23 / $0.16 |
+| probe, with the plugin / without | $0.29 / $0.22 | $0.14 / $0.10 |
+| trigger, with the plugin only | $0.28 | $0.15 |
+
+- One run of every case is then about $240 on Opus 5.6 and $110 on Sonnet 5.6, judge excluded.
+  `claude plugin eval` makes three runs per case unless `--runs 1` is passed.
+- The judge votes three times on every `Must` line of an eval: about $0.45 more per eval run with
+  `claude-sonnet-5-6` as `--judge-model`, $0.02 with the default Haiku.
+- `--max-cost-usd` is checked before each run starts, so runs already in flight can pass it: set it
+  lower than the budget.
+- The judge fails some lines that a long reply plainly satisfies: with `claude-sonnet-5-6` judging,
+  9 of the 30 lines that both models failed were of this kind. Read the answer before you act on a
+  failed line, and keep each Must line a single requirement that can be checked on its own.
 - Trigger cases don't need a baseline arm: pass `--ablation none --tag trigger`.

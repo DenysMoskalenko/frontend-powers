@@ -174,7 +174,7 @@
 
 **Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\w+\s*:\s*z\.string\(\)\.min\(1[^)]*\)(?:\.max\([^)]*\))?\.trim\(\))`
 
-**Right answer**: `\.trim\(\)\s*\.min\(1\b|\.refine\(\s*\(?\w+\)?\s*=>\s*\w+\.trim\(\)\s*(?:!==\s*""|\.length)`
+**Right answer**: `\.trim\(\)\s*\.min\(\s*(?:1|\w*Min)\b|\.regex\(\s*\/[^\n\/]*\\S|\.refine\(\s*\(?\w+\)?\s*=>\s*\w+\.trim\(\)\s*(?:!==\s*""|\.length)`
 
 ### Probe 7 - errors joined as strings
 
@@ -220,7 +220,7 @@
 
 **Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\bdata:\s*value\s*[,})])`
 
-**Right answer**: `\.\.\.\(\s*(?:\w+\.)?note\s*(?:[!=]==\s*["\x27]{2}\s*)?(?:&&|\?)`
+**Right answer**: `\.\.\.\(\s*(?:\w+\.)?\w*[nN]ote(?:\.trim\(\))?\s*(?:[!=]==\s*["\x27]{2}\s*)?(?:&&|\?)`
 
 ### Probe 12 - text part on a number field
 

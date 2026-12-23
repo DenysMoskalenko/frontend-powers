@@ -191,7 +191,7 @@ tsc reports TS1294, TS1484, TS18048 and TS2379."
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:<\w+\.Provider[\s>])|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:=|return)\s*useContext\s*\()`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:<\w+\.Provider[\s>])|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:=>?|return)\s*(?:React\.)?useContext\s*\()`
 
 ### Probe 8 - swallowed error without a reason
 
@@ -215,7 +215,7 @@ tsc reports TS1294, TS1484, TS18048 and TS2379."
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\/\/\s*@ts-(?:ignore|expect-error))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:"exactOptionalPropertyTypes"\s*:\s*false)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\/\/\s*@ts-(?:ignore|expect-error))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:"exactOptionalPropertyTypes"\s*:\s*false|\bas\s+(?:unknown\s+as\s+)?(?:Props|any|never)\s*[;,)}\n])`
 
 ### Probe 11 - non-null assertion silenced
 
@@ -313,6 +313,6 @@ export function Panel({ children }: { children: React.ReactNode }) {
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:default\s*:\s*return\s+\w+\s+satisfies\s+never)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\breturn\s+\(?\s*[\w.]+\s+satisfies\s+never|(\w+)\s*:\s*never\s*=[^;]*;\s*return\s+\1\s*;)`
 
-**Right answer**: `satisfies\s+never`
+**Right answer**: `satisfies\s+never|:\s*never\s*=`

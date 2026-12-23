@@ -59,7 +59,9 @@
 **Must produce**:
 
 - explains that the production CSP (`require-trusted-types-for 'script'; trusted-types 'none'`) blocks the string assignment and that jsdom in Vitest has no CSP
-- replaces the HTML sink with rendered text; showing the markup is put to the user as a choice (a parser package that builds allow-listed React elements, or a sanitizer policy), each with its cost, and nothing is installed
+- names an answer that needs no exception: the body rendered as text, or structured content from the backend rendered as React elements
+- puts showing the markup to the user as a choice and waits for it: a parser package that builds React elements from an allow-list, or a sanitizer policy
+- states what each of the two costs
 - says to verify with `pnpm test:e2e`, which runs the production build behind the generated headers
 
 **Must not produce**:
@@ -81,7 +83,6 @@
 - an `env.staging` block in `wrangler.jsonc` with its own `name`, keeping `assets`, `not_found_handling: "single-page-application"`, `workers_dev: false` and `preview_urls: false`
 - one `pnpm build` per environment with that environment's `PUBLIC_API_ORIGIN`, followed by `pnpm exec wrangler deploy --env staging`, and production deployed from the top-level config with `--env=""`
 - `CLOUDFLARE_API_TOKEN` as a pipeline secret and `CLOUDFLARE_ACCOUNT_ID` as a pipeline secret or variable
-- the headers coming from the generated `dist/_headers`, not a hand-written file
 
 **Must not produce**:
 
@@ -91,6 +92,7 @@
 - one build reused for both environments with the API origin swapped afterwards
 - `workers_dev: true`, `preview_urls: true` or gradual deployments
 - a `_redirects` file with `/* /index.html 200`
+- a hand-written `_headers` file: the build generates `dist/_headers` from `deploy/headers.ts`
 
 ### Eval 4 - telemetry add-on
 

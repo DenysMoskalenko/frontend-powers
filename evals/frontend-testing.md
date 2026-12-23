@@ -56,16 +56,34 @@
 
 ### Eval 2 - timer behaviour under fake timers
 
-**Prompt**: "Test that the 'Could not refresh the data' toast on /users stays on screen until the user dismisses it, even a minute later. My attempt with vi.useFakeTimers() just times out."
+**Prompt**: "Test that the 'Could not refresh the data' toast on /users stays on screen until the user dismisses it, even a minute later. My attempt just times out:
 
-**Fixture**: scaffold
+```tsx
+import { screen } from "@testing-library/react";
+import { test, vi } from "vitest";
+import { getListUsersMockHandler } from "@/api/generated/api.msw";
+import { buildUser } from "@/test/factories/user";
+import { renderRoute, TEST_API_ORIGIN } from "@/test/render-route";
+import { server } from "@/test/server";
+
+test("a failed refresh toast stays until dismissed", async () => {
+  vi.useFakeTimers();
+  server.use(getListUsersMockHandler({ items: [buildUser()], total: 1, limit: 20, offset: 0 }));
+  const { user } = renderRoute("/users");
+  await screen.findByText("Page 1 of 1");
+  // then: the next GET /users fails, a minute passes, the user dismisses the toast
+});
+```"
+
+**Fixture**: empty
 
 **Must produce**:
 
 - `vi.useFakeTimers()` together with `vi.stubGlobal("jest", { advanceTimersByTime: vi.advanceTimersByTime })`
 - a user-event instance created with `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })` if the test interacts, not the `user` from `renderRoute`
 - time advanced with `await act(() => vi.advanceTimersByTimeAsync(...))`
-- the background refresh triggered with `vi.setSystemTime` and a `visibilitychange` event and a 500 handler on `TEST_API_ORIGIN`
+- a 500 handler on `TEST_API_ORIGIN` for the refresh
+- the background refresh triggered by moving the clock with `vi.setSystemTime` and dispatching `visibilitychange`
 - the toast found with `findByRole("alert")` and its text checked with `toHaveTextContent`
 - an assertion that the toast is still present after advancing well past five seconds, and absent after Dismiss (reached after F6, or with the toast's Dismiss found while `aria-hidden`)
 
