@@ -2,7 +2,7 @@
 name: tanstack-router-spa
 description: "Use when adding a page or URL, or changing a TanStack Router file route in src/routes: createFileRoute, validateSearch, filters, sort or paging kept in the URL, loaderDeps, a loader, notFound, redirect in beforeLoad, a pathless layout guard, Link or navigate, useBlocker, errorComponent, pendingComponent, createAppRouter, routeTree.gen.ts; also will not be code-split warnings and search params that arrive as numbers. Not for query options or mutations (tanstack-query-api), forms (frontend-forms), session or guard policy (keycloak-spa-auth), route tests (frontend-testing)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # TanStack Router in a client-rendered SPA
@@ -70,7 +70,7 @@ loaderDeps: ({ search }) => toListParams(search.page ?? 1),
 loader: ({ context, deps }) => loadQuery(context.queryClient, getListUsersQueryOptions(deps)),
 ```
 
-- `loadQuery` returns cached data at once however old, but refetches and awaits a query marked invalidated. A bare `queryClient.query({ ...options, staleTime: "static" })` returns invalidated data too (query-core checks `"static"` before `isInvalidated`), so a list visited before would paint its old rows after a create or a delete.
+- `loadQuery` returns cached data at once however old, but refetches and awaits a query marked invalidated, so a list visited before paints the change after a create or a delete, not its old rows.
 - `createAppRouter` sets `defaultStaleReloadMode: "blocking"`: on a return to a page the router still holds, it waits for the loader instead of painting the held page and re-running the loader behind it (the default, `"background"`, which paints the old rows even through `loadQuery`). The cost: a loader that awaits something slow keeps the previous page, under the pending bar, on every return.
 - An optional search key enters the API params only when set: `...(search.q !== undefined && { q: search.q })`; a bare `q: search.q` is TS2375.
 - Every loader that takes an id from the path (detail, edit, any child page) checks it with the generated params schema (`GetXParams` in `api.zod.ts`) and throws `notFound()` before any request, and turns a 404 into `notFound()`, with a `notFoundComponent` on the route (form in `references/search-and-loaders.md`).
@@ -79,6 +79,7 @@ loader: ({ context, deps }) => loadQuery(context.queryClient, getListUsersQueryO
 ## Navigation
 
 - In-app links are `<Link to="/users/$userId" params={{ userId }}>`, type-checked; a plain `<a href>` reloads the app.
+- A link from a detail page back to its list restores the list's search, carried in the row link's `state` (declare the key in `HistoryState`); a bare `<Link to="/users">` drops the filters (fine on a not-found page).
 - `activeOptions={{ exact: true }}` on a link to a parent path, or it stays active on every child. `disabled` renders it without `href`.
 - In a callback, `Route.useNavigate()` (after a write, in the order `tanstack-query-api`'s delete recipe gives); a redirect that needs only the URL or the context is `throw redirect({ to: "/users" })` in `beforeLoad` (the scaffold's `/`).
 
@@ -98,7 +99,7 @@ A pathless layout route whose `beforeLoad` reads the router context and either r
 
 ## Router creation
 
-`createAppRouter` (`src/app/router.tsx`) declares `Register`; its options and focus handling are in `references/navigation-and-guards.md`, the providers in its `Wrap` are `frontend-project-structure`'s. It focuses the first `h1` inside `main` after a path change, so every page renders exactly one `h1` and sets no `tabIndex`.
+`createAppRouter` (`src/app/router.tsx`) declares `Register`; its options and focus handling are in `references/navigation-and-guards.md`, the providers in its `Wrap` are `frontend-project-structure`'s. It focuses the first `h1` inside `main` after a path change, so a page sets no `tabIndex`. A router built elsewhere needs `scrollRestoration: true` (off by default), or Back opens a list at its top; a list that scrolls in its own box also needs `scrollToTopSelectors`, or its next page opens where the last one was scrolled.
 
 ## Prior-version corrections
 

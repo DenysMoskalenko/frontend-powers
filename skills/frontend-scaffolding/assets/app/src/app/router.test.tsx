@@ -40,7 +40,7 @@ test("a navigation to another page moves focus to its heading", async () => {
   await waitFor(() => expect(heading).toHaveFocus());
 });
 
-test("a search-only navigation leaves focus where it is", async () => {
+test("a search-only navigation leaves focus where it is while that control is enabled", async () => {
   server.use(listUsers());
   const { user } = renderRoute("/users");
   await screen.findByText("Page 1 of 3");
@@ -50,6 +50,12 @@ test("a search-only navigation leaves focus where it is", async () => {
 
   expect(await screen.findByText("Page 2 of 3")).toBeInTheDocument();
   expect(next).toHaveFocus();
+
+  // On the last page Next is disabled and can no longer hold the focus.
+  await user.click(next);
+
+  expect(await screen.findByText("Page 3 of 3")).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("heading", { name: "Users" })).toHaveFocus());
 });
 
 test("the first render focuses nothing", async () => {
@@ -85,7 +91,7 @@ test("a failure toast is announced at once and stays until dismissed", async () 
   await user.keyboard("{F6}");
   await user.click(screen.getByRole("button", { name: "Dismiss" }));
   await act(() => vi.advanceTimersByTimeAsync(1_000));
-  expect(alert).not.toBeInTheDocument();
+  expect(screen.queryByText("Could not refresh the data")).not.toBeInTheDocument();
 });
 
 test("a repeated failure updates its toast with the latest request id; another reason adds one", async () => {

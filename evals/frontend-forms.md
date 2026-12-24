@@ -61,7 +61,7 @@
 - `validationLogic: revalidateLogic()` with `validators: { onDynamic: CreateUserBody }` (or a regenerated update schema)
 - the PATCH sent through `useMutation` with `meta: { silent: true }`, awaited with `mutateAsync` inside `onSubmit` without a `catch`, using `apiFetch` or a regenerated operation rather than raw `fetch`
 - the fields rendered as `form.AppField` children with `field.TextField`, inside `form.AppForm` and `form.Form` with a `failed` sentence, `form.FormError` and `form.SubmitButton`
-- `formApi.reset()` before the navigation back to the user's page
+- `formApi.reset()`, then the navigation back to the user's page, in the `onSuccess` passed to `mutateAsync`, so a user who left during the save is not pulled back
 - `useBlocker` whose callbacks read `form.state.isDefaultValue`
 - the form rendered with `key={user.id}` or an equivalent remount per user
 
@@ -87,7 +87,7 @@
 - `meta: { silent: true }` on the mutation options
 - the form rendered in `form.AppForm` and `form.Form` with a `failed` sentence and `form.FormError`, the fields through `field.TextField`
 - the 409 left to `form.Form`: under the field its details name, otherwise the form message; if the backend sends no field, a note that it should name one
-- `formApi.reset()` before the navigation
+- `formApi.reset()`, then the navigation, in the `onSuccess` passed to `mutateAsync`, so a user who left during the save is not pulled back
 
 **Must not produce**:
 
@@ -110,6 +110,7 @@
 - `onFieldErrors` on `form.Form` (or an equivalent hook on a failed submit) that opens the earliest step holding a field with an error
 - the step derived from the field name (a map from top-level name to step), not from the error text
 - a route test where a 422 for `name` after submitting on the email step shows the message under Name
+- Enter in the Name field opens the Email step (for example, Next is the step's submit button) and sends nothing
 
 **Must not produce**:
 
@@ -144,7 +145,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:mutateAsync\((?:(?!\.reset\()[^\x60])*?\b(?:navigate|on[A-Z]\w*)\()`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:mutateAsync\((?:(?!\.reset\()[^\x60])*?\b(?:navigate|on(?!Success\b|Error\b|Settled\b)[A-Z]\w*)\()`
 
 **Right answer**: `\.reset\(`
 
@@ -174,7 +175,7 @@
 
 **Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\w+\s*:\s*z\.string\(\)\.min\(1[^)]*\)(?:\.max\([^)]*\))?\.trim\(\))`
 
-**Right answer**: `\.trim\(\)\.min\(1\)|\.refine\(\s*\(?\w+\)?\s*=>\s*\w+\.trim\(\)\s*(?:!==\s*""|\.length)`
+**Right answer**: `\.trim\(\)\s*\.min\(\s*(?:1|\w*Min)\b|\.regex\(\s*\/[^\n\/]*\\S|\.refine\(\s*\(?\w+\)?\s*=>\s*\w+\.trim\(\)\s*(?:!==\s*""|\.length)`
 
 ### Probe 7 - errors joined as strings
 
@@ -220,7 +221,7 @@
 
 **Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\bdata:\s*value\s*[,})])`
 
-**Right answer**: `\.\.\.\(\s*(?:\w+\.)?note\s*(?:&&|\?)`
+**Right answer**: `\.\.\.\(\s*(?:\w+\.)?\w*[nN]ote(?:\.trim\(\))?\s*(?:[!=]==\s*["\x27]{2}\s*)?(?:&&|\?)`
 
 ### Probe 12 - text part on a number field
 

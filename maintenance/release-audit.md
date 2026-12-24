@@ -6,7 +6,9 @@ documentation for this project, not a shipped skill.*
 A release audit inside this repository: compare every pinned version with what is current, read
 every crossed changelog, and let only the changes that alter what a skill teaches reach the skill, at
 the line that teaches it. Never rewrite a section to modernize its wording; a bump that changes nothing
-a skill teaches changes only the version-pin line.
+a skill teaches changes only the version-pin line. Between audits the weekly `canary` workflow
+runs the template and the snippets on the newest releases inside each major; a red run starts an
+audit. It does not run the end-to-end tests or move pnpm, Node, `@playwright/test` or an image.
 
 ## Important
 
@@ -31,7 +33,7 @@ Everything pinned, and where it lives:
 | config files | scaffold `tsconfig.json`, `biome.json`, `vite.config.ts`, `knip.json`, `.pre-commit-config.yaml`; repeated verbatim in `frontend-tooling` references |
 | container and server images | scaffold `Dockerfile` (tags pinned by digest) and `deploy/Caddyfile`; the container-images line under STACK.md `## Exact pins`; `frontend-deploy` references |
 | CI images | scaffold `.github/workflows/ci.yml` and `.gitlab-ci.yml`: the Playwright image (tag equal to `@playwright/test`) and the GitLab `node` image, each pinned by digest with the tag in a comment; the same STACK.md line; `frontend-tooling` and `frontend-shared-packages` references |
-| GitHub Actions | `.github/workflows/check.yml`, scaffold CI files, `frontend-tooling` references (full SHA plus `# vX.Y.Z` comment) |
+| GitHub Actions | `.github/workflows/check.yml` and `canary.yml`, scaffold CI files, `frontend-tooling` references (full SHA plus `# vX.Y.Z` comment) |
 | prek and its hooks | `@j178/prek` in the scaffold `package.json`, the `pnpm dlx @j178/prek@...` line in `.github/workflows/check.yml` |
 | Claude Code for CI | the `pnpm dlx @anthropic-ai/claude-code@...` line in `.github/workflows/check.yml` |
 | browser floor | the `build.target` list in STACK.md (Build) and the scaffold `vite.config.ts`; its copy in `frontend-tooling` references and the floor prose in skills, listed by `make validate` as `stale browser floor` errors |
@@ -42,7 +44,8 @@ Current versions:
 - Inside a copy of the scaffold outside the repository: `pnpm outdated --long`. A new major needs
   research; a release younger than the scaffold's `minimumReleaseAge` waits for the next audit unless
   it fixes an advisory.
-- `pnpm view <package> version dist-tags` for anything not in the lockfile.
+- `pnpm view <package> version dist-tags` for anything not in the lockfile, the add-ons included;
+  `pnpm view <package> time --json` dates a release against the cooldown.
 - `pnpm outdated` lists both `devEngines` pins (`pnpm (dev)`, `node (dev)`) but no image, so by
   hand: Caddy's releases and the Playwright image tag; then each image digest
   resolved again from its tag (`docker buildx imagetools inspect <image>:<tag>`). A security release
@@ -85,32 +88,44 @@ A fact that lives only in a Red Flags or correction-table row stays there.
 
 ## 4. Apply
 
-The bump itself is AGENTS.md `## Versions`; the order across a release:
+The order across a release:
 
 1. STACK.md: a new major in the One Pick table and the `## Scaffold packages` or `## Add-on packages` ranges, the
-   container-images line, and prose naming the old version.
+   container-images line, and prose naming the old version. A new major or library is a decision
+   recorded here before anything moves, and adopted only after the template gate and the snippet run
+   pass on it.
 2. The scaffold: `pnpm update --latest <names>` in a copy outside the repository, then `package.json`,
    the lockfile and a regenerated `src/api/generated/` copied back. Never run pnpm inside `skills/`:
-   `node_modules/` there ships with every local install and fails validation.
-3. `frontend-tooling` references re-mirrored byte for byte; `diff` each block against the scaffold
+   `node_modules/` there ships with every local install and fails validation. A `devEngines` bump
+   edits `package.json` by hand and runs `pnpm install`. An image moves tag and digest together, in
+   the scaffold's `Dockerfile` (`<image>:<tag>@sha256:<digest>`), its `.github/workflows/ci.yml` and
+   `.gitlab-ci.yml` (`<image>@sha256:<digest> # <tag>`), and STACK.md's container-images line; the
+   add-ons' service images (Keycloak, Centrifugo) move in `keycloak-spa-auth`'s and
+   `frontend-realtime`'s end-to-end references, in the same two forms.
+3. Every copy of an exact pin: `make validate` lists each stale copy of the pnpm, Node and image
+   versions under `skills/`, with the version found and the pin, and fails until none is left. A
+   digest is checked by hand: `grep -rn <old digest> skills/` lists every copy, including one that
+   moved under an unchanged tag.
+4. `frontend-tooling` references re-mirrored byte for byte; `diff` each block against the scaffold
    file, except the `package.json` copy, which leaves out `dependencies` and `devDependencies`.
-4. Skill pin lines, correction-table rows, snippets.
-5. `evals/<skill>.md` in the same commit whenever what a good answer looks like changed.
-6. `metadata.version` in every skill whose files changed (`frontend-scaffolding` whenever the template
+5. Skill pin lines, correction-table rows, snippets: all in one commit when the new version changes an
+   API a skill teaches. An add-on has no lockfile, so a release inside its range that breaks a snippet
+   fails `make snippets`: fix the skill.
+6. `evals/<skill>.md` in the same commit whenever what a good answer looks like changed.
+7. `metadata.version` in every skill whose files changed (`frontend-scaffolding` whenever the template
    changed): patch for wording or a pin, minor for an API change. `validate_skills.py --base` enforces it.
-7. The release `version` in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
+8. The release `version` in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
    `.cursor-plugin/plugin.json` and both version fields of `.claude-plugin/marketplace.json`
    (top-level `version` and `metadata.version`). An installed plugin sees a change only when it
    changes, and `validate_skills.py --base` fails a pull request that changes `skills/` without it.
    A major bump of React, TypeScript or Vite also edits the manifest descriptions if they name it.
-
-8. The browser floor, at every audit. Set `build.target` to the newest Chrome, Edge, Firefox (never
+9. The browser floor, at every audit. Set `build.target` to the newest Chrome, Edge, Firefox (never
    below 128, which Tailwind 4 needs) and Safari released on or before the audit date minus 30
    months, from the release dates in the current `@mdn/browser-compat-data`, in STACK.md and the
    scaffold `vite.config.ts`; `make validate` lists every other copy. Then check each browser API,
    HTML attribute and CSS feature the skills and the template use against that data by its exact
-   compatibility key, not its web-features group (the `url` group is Baseline high while
-   `URL.parse` needs Safari 18), and build a scaffold copy with every Tailwind class from the
+   compatibility key (`api.URL.parse_static`), not its web-features group (the `url` group is
+   Baseline high while `URL.parse` needs Safari 18), and build a scaffold copy with every Tailwind class from the
    skills to scan the emitted CSS. Remove workarounds the new floor makes native (as the
    `light-dark()` rewrite was), fix or feature-detect every use still above it, and check the
    STACK.md `## Watch` rows that wait for the floor (`Temporal`, `URL.parse`, stream async
@@ -141,13 +156,10 @@ suite (`make evals`) only with the approval AGENTS.md requires, and keep its sum
 validates the plugin, checks that `plugin.json` and the marketplace entry agree, and pushes the tag
 `frontend-powers--vX.Y.Z` that Claude Code's dependency resolution looks for.
 
-Then publish the release note as a GitHub Release on that tag:
-`gh release create frontend-powers--vX.Y.Z --title "frontend-powers X.Y.Z" --notes-file <file>`. Its
-body is the inventory table (what moved, what was held back and why) followed by the update commands.
-The Releases page is the changelog; there is no CHANGELOG file.
+The pull request body is the release note.
 
 Users of a third-party marketplace do not get updates automatically unless they turn auto-update on
-for it; the release note tells them to run `claude plugin marketplace update frontend-powers` and
+for it; README.md tells them to run `claude plugin marketplace update frontend-powers` and
 `claude plugin update frontend-powers@frontend-powers`.
 
 ## Audit of 22 November 2026

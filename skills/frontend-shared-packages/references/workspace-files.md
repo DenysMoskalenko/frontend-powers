@@ -106,11 +106,9 @@ allowBuilds:
   # Both postinstalls only re-check the platform binary that an optional dependency already installed.
   esbuild: false
   workerd: false
-permissions:
-  "@tanstack/react-router":
-    skills: false
-  "@tanstack/router-plugin":
-    skills: false
+# No agent skills from packages: the project's agent instructions stay the ones it chose.
+skills:
+  dirs: []
 ```
 
 | Key | Behaviour at pnpm 12.29 |
@@ -208,7 +206,7 @@ resolves to that app's `src/`.
 
 ## biome.json and the nested configs
 
-One root `biome.json`: the scaffold's with five changes.
+One root `biome.json`: the scaffold's with these changes.
 
 ```diff
 -  "files": { "includes": ["**", "!src/routeTree.gen.ts", "!src/api/generated"] },
@@ -216,6 +214,9 @@ One root `biome.json`: the scaffold's with five changes.
    "formatter": { "indentStyle": "space", "lineWidth": 100 },
 -  "tailwind": { "stylesheet": "./src/styles.css", "mergeFunctions": ["cx"] },
    "plugins": ["./biome-plugins/boundaries.grit"],
+...
+-      "includes": ["src/**", "!src/test/**", "!**/*.test.ts", "!**/*.test.tsx"],
++      "includes": ["**/src/**", "!**/src/test/**", "!**/*.test.ts", "!**/*.test.tsx"],
 ...
 -      "includes": ["src/routes/**"],
 +      "includes": ["**/src/routes/**"],
@@ -228,6 +229,9 @@ One root `biome.json`: the scaffold's with five changes.
 ...
 -      "includes": ["e2e/**"],
 +      "includes": ["**/e2e/**"],
+...
+-      "includes": ["e2e/*.spec.ts"],
++      "includes": ["**/e2e/*.spec.ts"],
 ```
 
 - `!.changeset`: Biome 2.6 formats Markdown and rewrites a change intent's front matter

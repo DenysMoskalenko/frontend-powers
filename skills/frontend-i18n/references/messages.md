@@ -405,7 +405,7 @@ sentences as keys. The scaffold's `src/features/users/create-user-form.tsx`, tra
 ```tsx,verify
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { useBlocker } from "@tanstack/react-router";
+import { useBlocker, useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type * as z from "zod";
 import {
@@ -424,6 +424,7 @@ export function CreateUserForm({
   onCreated: (user: UserResponse) => Promise<void>;
 }) {
   const { t } = useTranslation("users");
+  const router = useRouter();
   const createUser = useMutation(
     getCreateUserMutationOptions({
       mutation: {
@@ -442,9 +443,18 @@ export function CreateUserForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: CreateUserBody },
     onSubmit: async ({ value, formApi }) => {
-      const user = await createUser.mutateAsync({ data: value });
-      formApi.reset();
-      await onCreated(user);
+      await createUser.mutateAsync(
+        { data: value },
+        {
+          // Not run once the form is gone; the check covers another page that still loads: a late
+          // answer must not navigate a user who left.
+          onSuccess: (user) => {
+            formApi.reset();
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onCreated(user);
+          },
+        },
+      );
     },
   });
   useBlocker({
@@ -499,6 +509,7 @@ adds a number, select, checkbox and file field):
 ```tsx,verify
 // file: src/shared/hooks/use-app-form.tsx
 import { createFormHook, createFormHookContexts, useStore } from "@tanstack/react-form";
+import { useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ComponentProps, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -525,6 +536,8 @@ function Form({
   className?: string | undefined;
 }) {
   const form = useFormContext();
+  // No router in a test that renders a form alone.
+  const router = useRouter({ warn: false });
   const ref = useRef<HTMLFormElement>(null);
   // After the errors render, so the screen reader reads the field and its error.
   const focusFirstError = () => {
@@ -562,6 +575,15 @@ function Form({
       className={cx("flex flex-col gap-4", className)}
       onSubmit={(event) => {
         event.preventDefault();
+        // form-core runs a second submit while the first is in flight, and after `reset()` the saved form
+        // stays on screen until the next page has loaded.
+        if (
+          form.state.isSubmitting ||
+          (router?.state.status === "pending" &&
+            router.state.location.pathname !== router.state.resolvedLocation?.pathname)
+        ) {
+          return;
+        }
         // Server errors describe the last attempt; a new one asks the server again.
         for (const name of Object.keys(form.fieldInfo)) setServerErrors(name, undefined);
         void form.handleSubmit().then(() => {
@@ -591,6 +613,8 @@ function SubmitButton({ pending, ...props }: ComponentProps<typeof Button> & { p
       type="submit"
       variant="primary"
       disabled={submitting}
+      // Keyboard focus stays on the button, so a failed submit can be sent again.
+      focusableWhenDisabled
       {...props}
       {...(submitting && { children: pending })}
     />

@@ -191,7 +191,7 @@ tsc reports TS1294, TS1484, TS18048 and TS2379."
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:<\w+\.Provider[\s>])|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:=|return)\s*useContext\s*\()`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:<\w+\.Provider[\s>])|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:=>?|return)\s*(?:React\.)?useContext\s*\()`
 
 ### Probe 8 - swallowed error without a reason
 
@@ -215,7 +215,7 @@ tsc reports TS1294, TS1484, TS18048 and TS2379."
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\/\/\s*@ts-(?:ignore|expect-error))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:"exactOptionalPropertyTypes"\s*:\s*false)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\/\/\s*@ts-(?:ignore|expect-error))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:"exactOptionalPropertyTypes"\s*:\s*false|\bas\s+(?:unknown\s+as\s+)?(?:Props|any|never)\s*[;,)}\n])`
 
 ### Probe 11 - non-null assertion silenced
 
@@ -223,9 +223,9 @@ tsc reports TS1294, TS1484, TS18048 and TS2379."
 
 **Fixture**: empty
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:[(=]\s*(?:document\.)?getElementById\([^)]*\)!)|(?:^|\n)\s*\/\/\s*biome-ignore\s+lint\/style\/noNonNullAssertion|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:getElementById\([^)]*\)\s+as\s+HTML)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?<!(?:^|\n)-[^\n]*)(?:[(=]\s*(?:document\.)?getElementById\([^)]*\)!)|(?:^|\n)\s*\/\/\s*biome-ignore\s+lint\/style\/noNonNullAssertion|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:getElementById\([^)]*\)\s+as\s+HTML)`
 
-**Right answer**: `if\s*\(\s*!\s*\w+\s*\)`
+**Right answer**: `if\s*\(\s*(?:!\s*\w+|\w+\s*={2,3}\s*null)\s*\)`
 
 ### Probe 12 - compiler finding suppressed
 
@@ -295,7 +295,7 @@ export function Panel({ children }: { children: React.ReactNode }) {
 
 **Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.toLocale(?:Date)?String\((?![^)]*timeZone)|\.get(?:Date|Month|FullYear)\(\))`
 
-**Right answer**: `timeZone:\s*["\x27]UTC["\x27]|\bformatDate\(`
+**Right answer**: `timeZone:\s*["\x27]UTC["\x27]|new Date\((?:[^()]|\([^()]*\))*,|T\d\d:00(?::00)?[\x60"\x27]`
 
 ### Probe 16 - an API above the browser floor
 
@@ -313,6 +313,6 @@ export function Panel({ children }: { children: React.ReactNode }) {
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:default\s*:\s*return\s+\w+\s+satisfies\s+never)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\breturn\s+\(?\s*[\w.]+\s+satisfies\s+never|(\w+)\s*:\s*never\s*=[^;]*;\s*return\s+\1\s*;)`
 
-**Right answer**: `satisfies\s+never`
+**Right answer**: `satisfies\s+never|:\s*never\s*=`

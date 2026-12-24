@@ -167,6 +167,8 @@ export default defineConfig({
         },
       },
     ],
+    // Only ends a hang. Above asyncUtilTimeout, so a failed findBy* prints its query and the DOM.
+    testTimeout: 30_000,
     env: { TZ: "UTC" },
     restoreMocks: true,
     unstubGlobals: true,

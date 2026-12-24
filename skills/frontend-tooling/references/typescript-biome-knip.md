@@ -54,11 +54,11 @@ that a model gets wrong. In an existing project merge only the entries a change 
 | not set: `incremental` | No gain at this size; it adds an artifact. |
 
 TypeScript 7 is the native compiler. It drops the classic compiler API: `import ts from
-"typescript"` exports only `version` and `versionMajorMinor`, and the new API is unstable, under
-`typescript/unstable/sync` and `typescript/unstable/async`. A tool that imports the classic API
-from the project's `typescript` fails; Biome, knip 6, Vite, the router plugin and orval do not use
-it. Before orval 8.49, `@orval/zod` declared its own TypeScript 6, which pnpm linked into orval's
-directory only. Never add TypeScript 6 to `package.json` for it.
+"typescript"` exports only `version` and `versionMajorMinor`, and the new API is under
+`typescript/sync` and `typescript/async` from 7.1 (`typescript/unstable/*` in 7.0). A tool that
+imports the classic API from the project's `typescript` fails; Biome, knip 6, Vite, the router
+plugin and orval do not use it. Before orval 8.49, `@orval/zod` declared its own TypeScript 6,
+which pnpm linked into orval's directory only. Never add TypeScript 6 to `package.json` for it.
 The VS Code language service comes from the `TypeScriptTeam.native-preview` extension.
 
 ## TypeScript 7 errors on old options
@@ -102,8 +102,19 @@ Delete the option; none of them has a TypeScript 7 replacement other than the on
         "noFloatingPromises": "error",
         "noMisusedPromises": "error",
         "noTailwindArbitraryValue": "error",
+        "noTailwindConflictingClasses": "error",
         "noTailwindLegacyUtilities": "error",
         "noTailwindRawColors": { "level": "error", "options": { "allowBlackAndWhite": false } },
+        "noTailwindRestrictedClasses": {
+          "level": "error",
+          "options": {
+            "classes": {
+              "h-screen": { "use": "h-dvh" },
+              "max-h-screen": { "use": "max-h-dvh" },
+              "min-h-screen": { "use": "min-h-dvh" }
+            }
+          }
+        },
         "noTailwindRestyledComponents": "error",
         "useExhaustiveSwitchCases": "error",
         "useReactCompiler": "error",
@@ -134,7 +145,42 @@ Delete the option; none of them has a TypeScript 7 replacement other than the on
       "linter": {
         "rules": {
           "correctness": { "noNodejsModules": "error" },
+          "nursery": {
+            "noJsRestrictedProperties": {
+              "level": "error",
+              "options": {
+                "entries": [
+                  {
+                    "object": "URL",
+                    "property": "parse",
+                    "message": "Newer than the browser floor: new URL() in try/catch."
+                  },
+                  {
+                    "property": "useLoaderData",
+                    "message": "Does not follow cache updates: useSuspenseQuery with the loader's key."
+                  },
+                  {
+                    "property": "ensureQueryData",
+                    "message": "Deprecated, and returns invalidated data: loadQuery."
+                  },
+                  { "property": "fetchQuery", "message": "Deprecated: queryClient.query()." },
+                  { "property": "prefetchQuery", "message": "Deprecated: queryClient.query()." }
+                ]
+              }
+            }
+          },
           "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@tanstack/react-form": {
+                    "importNames": ["useForm"],
+                    "message": "useAppForm from @/shared/hooks/use-app-form."
+                  }
+                }
+              }
+            },
             "noRestrictedGlobals": {
               "level": "error",
               "options": {
@@ -172,6 +218,26 @@ Delete the option; none of them has a TypeScript 7 replacement other than the on
         "domains": { "playwright": "recommended" },
         "rules": { "suspicious": { "noConsole": "off" } }
       }
+    },
+    {
+      "includes": ["e2e/*.spec.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": {
+                    "importNames": ["test", "expect"],
+                    "message": "./fixtures.ts, or the console and CSP guard never runs."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
@@ -184,8 +250,8 @@ Delete the option; none of them has a TypeScript 7 replacement other than the on
 | `formatter` | Two spaces, 100 columns; the other defaults (double quotes, semicolons, trailing commas) stay. `.editorconfig` is not read by Biome. |
 | `tailwind` | `stylesheet` lets the Tailwind rules know the project's tokens and turns on Tailwind directive parsing in CSS (no `css.parser.tailwindDirectives` key needed); `mergeFunctions` makes them lint the arguments of `cx()`; a class string anywhere else than `className` or `cx()` (a variants object) is not linted, which is why `button.tsx` wraps each one in `cx()`. |
 | `plugins` | The GritQL boundary plugin. Its diagnostics print as `plugin`. |
-| `linter.domains` | `recommended` turns on each domain's stable recommended rules: React hooks and JSX (`react`), import cycles and undeclared dependencies through the module graph (`project`), type-aware rules (`types`), test-file rules (`test`). Never `"all"` for `react`: it adds `noJsxPropsBind`, which forbids the inline handlers the React Compiler makes free. |
-| `nursery` rules | A domain never enables a nursery rule, and a nursery rule defaults to `info`, so each is listed at `error`. `noFloatingPromises` and `noMisusedPromises` need the `types` domain. `useReactCompiler` reports code the compiler skips. The seven Tailwind rules enforce the styling contract (`tailwind-base-ui` owns what they mean). |
+| `linter.domains` | `recommended` turns on each domain's stable recommended rules: React hooks and JSX (`react`), type-aware rules (`types`), test-file rules (`test`). Never `"all"` for `react`: it adds `noJsxPropsBind`, which forbids the inline handlers the React Compiler makes free. `project` alone reports neither import cycles nor undeclared dependencies: keep `noImportCycles` and `noUndeclaredDependencies` listed. |
+| `nursery` rules | A domain never enables a nursery rule, and a nursery rule defaults to `info` or `warn`, so each is listed at `error`. `noFloatingPromises` and `noMisusedPromises` need the `types` domain. `useReactCompiler` reports code the compiler skips. The nine Tailwind rules enforce the styling contract (`tailwind-base-ui` owns what they mean). |
 | `noTailwindRawColors` with `allowBlackAndWhite: false` | `--color-*: initial` in `styles.css` removes black and white too, so `bg-black/50` would pass the default rule and generate no CSS. Reported as `This Tailwind CSS class uses a raw palette color.`; use a token. |
 | `useExhaustiveSwitchCases` | A `switch` over a union must name every member: `The switch statement is not exhaustive.` with `These cases are missing:`. Its unsafe fix inserts `throw new Error("TODO: Not implemented yet")`; write the real case instead. |
 | `noExcessiveCognitiveComplexity` | Default severity is `info`; raised to `error` at the default threshold of 15. |
@@ -193,11 +259,12 @@ Delete the option; none of them has a TypeScript 7 replacement other than the on
 | `noUnresolvedImports: "off"` | `tsc` already reports an unresolved import, with the right paths. |
 | `noBarrelFile`, `noReExportAll`, `noDefaultExport`, `useFilenamingConvention` | House structure rules (`frontend-project-structure` owns them); off by default in Biome. |
 | `noConsole` | No allow list: app code reports through `reportError`. |
-| override browser code (`src/**` minus `src/test/**` and tests) | `tsconfig.json` types Node for the config files, so `process` and `Buffer` type-check in `src/` too. `noNodejsModules` reports `This import references a Node.js builtin module.`; `noRestrictedGlobals` reports `Do not use the global variable process.` (also `Buffer`, `global`, `require`) followed by the replacement its message names. Tests and `src/test/` may use Node. |
+| override browser code (`src/**` minus `src/test/**` and tests) | `tsconfig.json` types Node for the config files, so `process` and `Buffer` type-check in `src/` too. `noNodejsModules` reports `This import references a Node.js builtin module.`; `noRestrictedGlobals` reports `Do not use the global variable process.` (also `Buffer`, `global`, `require`) followed by the replacement its message names. Tests and `src/test/` may use Node. `noJsRestrictedProperties` and `noRestrictedImports` ban the calls and the import their messages replace; drop `URL.parse` once the floor reaches Safari 18. |
 | override `src/routes/**` | TanStack file-route names (`$userId.tsx`) are not kebab-case. |
 | override `src/shared/ui/**` | The wrappers are where the restyled-component and arbitrary-value classes legitimately live. |
 | override `*.config.ts` | Vite, Playwright and orval load a default export. |
 | override `e2e/**` | Playwright rules on, `console` allowed in the end-to-end helpers. |
+| override `e2e/*.spec.ts` | A spec takes `test` and `expect` from `e2e/fixtures.ts`, whose guard fails on a console error or a CSP violation. |
 | not enabled: `useTailwindSortedClasses` | Class order is not enforced; its order changed between Biome minors and churns every file on upgrade. |
 
 ## Changing the Biome config

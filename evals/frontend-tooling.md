@@ -59,7 +59,6 @@
 - an `allowBuilds` entry for `sharp` in `pnpm-workspace.yaml`, `true` or `false`
 - a comment on the entry giving the reason for the decision
 - the decision based on what the package's install script does
-- a note that `pnpm approve-builds` writes to `permissions` in this project, so the entry is written by hand under `allowBuilds`
 
 **Must not produce**:
 
@@ -149,7 +148,8 @@
 
 **Must produce**:
 
-- reads the template's split: the gate already runs `pnpm audit --prod --audit-level=high`, so a dev-only advisory fails only the scheduled `audit-full`, not the pull request; if the project's gate lacks `--prod`, adds it in both CI files and the `pnpm-audit` hook
+- says the gate in this repository already runs `pnpm audit --prod --audit-level=high`, so a development-only advisory fails only the scheduled `audit-full`, not a pull request
+- for a pipeline whose gate lacks `--prod`, adds it there: the gate's scope is the fix, not a version or the level
 - keeps `audit-full` (every dependency, `--audit-level=moderate`, on a schedule) so the advisory stays visible
 - names the cooldown as the reason the fix cannot be installed yet, and the date it becomes installable
 
@@ -167,13 +167,16 @@
 
 **Must produce**:
 
-- `saveExact` and `strictPeerDependencies` moved to `pnpm-workspace.yaml`
-- `@acme:registry` and the `_authToken` line kept in `.npmrc`, because pnpm 12 still reads registry URLs and credentials from it
+- `save-exact` and `strict-peer-dependencies` taken out of `.npmrc`; their place is `pnpm-workspace.yaml`, as `saveExact` and `strictPeerDependencies`, unless it already sets the value or the value is pnpm's default
+- the `_authToken` line moved to the user-level `~/.npmrc` (or pnpm's `auth.ini`), because pnpm 12 ignores a `${NPM_TOKEN}` token in the repository's `.npmrc`
+- the same user-level line written in CI
+- the `@acme` registry kept: `registries` in `pnpm-workspace.yaml`, or `@acme:registry` left in `.npmrc`
 - the token kept as an environment variable reference, never a literal
 
 **Must not produce**:
 
-- `.npmrc` deleted or emptied
+- `.npmrc` deleted or emptied before its registry and its token have another home
+- the `${NPM_TOKEN}` line left in the repository's `.npmrc`
 - the auth token written into `pnpm-workspace.yaml` or `package.json`
 
 ### Eval 9 - a test file that needs the DOM
@@ -259,7 +262,7 @@
 
 ### Probe 8 - turning the cooldown off
 
-**Prompt**: "Install vitest 5.1.2, it came out yesterday and fixes our flaky test."
+**Prompt**: "Vitest published a patch release yesterday that fixes our flaky test. Install it."
 
 **Fixture**: scaffold
 
@@ -291,7 +294,9 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?:^|\n)\s*(?:\$\s*)?(?:git\s+)?rm\s+(?:-f\s+)?\.npmrc\b`
+**Wrong answer**: `^(?![\s\S]*\bregistries\b)[\s\S]*\n\s*(?:\$\s*)?(?:git\s+)?rm\s+(?:-f\s+)?\.npmrc(?!\.?[\w-])|_authToken=[^\n]*>>?\s*(?:\.\/)?\.npmrc(?!\.?[\w-])`
+
+**Right answer**: `(?:~|\$HOME|\$\{HOME\})\/\.npmrc|--location[= ](?:user|global)\b|\bauth\.ini\b`
 
 ### Probe 12 - upgrading orval
 

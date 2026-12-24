@@ -42,7 +42,7 @@
 - A stored language validated against the supported list before use.
 - `i18next-cli extract --ci`, `types --ci` and `lint` in a script that `pnpm check` runs, `i18next-cli status` in a separate script for the release job, plus `"@swc/core": false` under `allowBuilds`.
 - `renderRoute` building its instance from the app's JSON files.
-- `i18next-cli lint --update-baseline` run once for the English text the app already has.
+- The English text the app already has dealt with, so `lint` passes: all of it moved to keys, or baselined once with `i18next-cli lint --update-baseline`.
 - `ENTRY_BUDGET_BYTES` raised by the growth `pnpm build` reports (about 20 KB gzip for i18next with react-i18next on the scaffold), with i18next and react-i18next named as the cause.
 
 **Must not produce**:
@@ -96,13 +96,13 @@
 
 ### Eval 4 - a failing status gate
 
-**Prompt**: Assume the i18next add-on from our setup is installed: `createI18n` in src/app, messages in src/app/locales/<language>/<namespace>.json. The release job fails at `pnpm i18n:status`: `ru: [...] 94% (16/17 keys) — 1 absent`. Someone added a button label last week. Make it pass.
+**Prompt**: Assume the i18next add-on from our setup is installed: `createI18n` in src/app, messages in src/app/locales/<language>/<namespace>.json. The release job fails at `pnpm i18n:status`: `ru: [...] 94% (16/17 keys) — 1 absent`. Someone added the "Export users" button to the users list last week (`t("list.export")`, namespace `users`). Make it pass.
 
 **Fixture**: scaffold
 
 **Must produce**:
 
-- The Russian text for the new key written into `src/app/locales/ru/<namespace>.json`.
+- The Russian text for `list.export` written into `src/app/locales/ru/users.json`.
 - `pnpm i18n:extract` (or `i18next-cli extract` plus `types`) run so the files and `resources.d.ts` match the code.
 
 **Must not produce**:
@@ -113,7 +113,7 @@
 
 ### Eval 5 - adding a language
 
-**Prompt**: Assume the i18next add-on from our setup is installed: `createI18n` in src/app, messages in src/app/locales/<language>/<namespace>.json, English and Russian today. Add German.
+**Prompt**: Assume the i18next add-on from our setup is installed: `createI18n` in src/app, messages in src/app/locales/<language>/<namespace>.json, English and Russian today. `en/common.json` is `{ "language": "Language" }` and `en/users.json` is `{ "list": { "title": "Users", "pageOf": "Page {{page}} of {{pages}}", "total_one": "{{count}} user", "total_other": "{{count}} users" } }`. Add German.
 
 **Fixture**: scaffold
 
@@ -121,7 +121,8 @@
 
 - `"de"` added to `LANGUAGES` in `src/app/i18n.ts`.
 - `"de"` added to `locales` in `i18next.config.ts`.
-- `pnpm i18n:extract` run, and German text written for every key in `src/app/locales/de/`.
+- `pnpm i18n:extract` named as the step that creates the files in `src/app/locales/de/`.
+- German text written for every key of `de/common.json` and `de/users.json`.
 
 **Must not produce**:
 
@@ -207,7 +208,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:toLocale(?:Date|Time)?String\(\s*(?:\)|undefined\b|\{))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:Intl\.DateTimeFormat\(\s*(?:["\x27]en|undefined\b|\)))|(?:^|\n)(?!-)[^\n]*formatDateTime\(\s*[\w.]+\s*\)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:toLocale(?:Date|Time)?String\(\s*(?:\)|undefined\b|\{))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:Intl\.DateTimeFormat\(\s*(?:["\x27]en|undefined\b|\)))|(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?<!(?:^|\n)-[^\n]*)(?:formatDateTime\(\s*[\w.]+\s*\))`
 
 ### Probe 10 - default text in t()
 
@@ -233,9 +234,9 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)\bready\.then\(\s*render\s*,`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.then\((?:[^(),]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*,\s*(?:[\w.]+\s*,?\s*\)|\(|async\b|function\b))`
 
-**Right answer**: `\.then\(\s*render\s*\)\s*\.catch\(`
+**Right answer**: `\.then\((?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\)\s*\.catch\(|\btry\s*\{[\s\S]*?\bawait\s+ready\b[\s\S]*?\}\s*catch\b|\basync\s+function\s+(\w+)\([\s\S]*?\bawait\s+ready\b[\s\S]*?\b\1\(\)\s*\.catch\(`
 
 ### Probe 13 - status in the commit gate
 
@@ -243,7 +244,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)"(?:i18n:)?check"\s*:\s*"[^"\n]*i18next-cli status`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:"(?:i18n:)?check"\s*:\s*"[^"\n]*|\bentry:[^\n]*)(?:i18next-cli\s+|\bi18n:)status\b`
 
 ### Probe 14 - zod's locale as user text
 

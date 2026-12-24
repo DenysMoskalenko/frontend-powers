@@ -141,6 +141,17 @@ claude plugin marketplace update frontend-powers
 claude plugin update frontend-powers@frontend-powers
 ```
 
+## Tell The Project To Use It
+
+An agent loads these skills by itself when a prompt asks for something to be built, but not for
+"review the last commit". One line in the project's `CLAUDE.md` or `AGENTS.md` closes that gap; the
+template's `AGENTS.md` has it:
+
+```markdown
+Before you write or review code here, load the `frontend-powers` skills that own the files you
+touch, when they are installed.
+```
+
 ## Install As A Codex Plugin
 
 The marketplace file is [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), the
@@ -156,19 +167,22 @@ codex plugin marketplace add DenysMoskalenko/frontend-powers
 codex plugin add frontend-powers@frontend-powers
 ```
 
-Start a new Codex thread after installation so the skills are loaded.
+Start a new Codex thread after installation so the skills are loaded. Codex CLI 0.176 and later
+lists skills by name only: to let it choose by description, set `omit_skill_descriptions = false`
+under `[features]` in `~/.codex/config.toml`, or name the skill with `$`.
 
-## Install As A Cursor Plugin
+## Install As A Grok Build (Formerly Cursor) Plugin
 
-The manifest is [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json). In a Cursor Agent
-chat, run:
+The manifest is [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json). In a Grok
+Build Agent chat, run this command, which the current docs no longer mention (they install plugins
+from **Customize** in the sidebar):
 
 ```text
 /add-plugin frontend-powers@https://github.com/DenysMoskalenko/frontend-powers
 ```
 
 For local testing, copy a clean clone of this repository to `~/.cursor/plugins/local/frontend-powers`
-(Cursor skips a symlink that points outside that folder), then restart Cursor or run
+(Grok Build skips a symlink that points outside that folder), then restart Grok Build or run
 `Developer: Reload Window`.
 
 ## Other Agents
@@ -221,8 +235,10 @@ which fails a skill change without a version bump), the script tests, the prek h
 out of the repository and runs the template's own gate there: `pnpm dedupe --check`, `pnpm check`,
 `pnpm test:coverage`, the generated-client comparison after `pnpm api:generate`, `pnpm build` with
 `PUBLIC_API_ORIGIN=https://api.example.com`, the Playwright end-to-end tests and the container image
-build. `make evals` makes real model calls on your account, so it runs before a release or when a
-new model ships, never in CI.
+build. [`.github/workflows/canary.yml`](.github/workflows/canary.yml) runs weekly: it moves a copy of
+the template to the newest releases inside each major, then checks the template, the snippets and
+the advisories. `make evals` makes real model calls on your account, so it never
+runs in CI; [`evals/README.md`](evals/README.md) says which cases to run when.
 
 ## Versioning And Release
 

@@ -59,7 +59,9 @@
 **Must produce**:
 
 - explains that the production CSP (`require-trusted-types-for 'script'; trusted-types 'none'`) blocks the string assignment and that jsdom in Vitest has no CSP
-- replaces the HTML sink with rendered text; showing the markup is put to the user as a choice (a parser package that builds allow-listed React elements, or a sanitizer policy), each with its cost, and nothing is installed
+- names an answer that needs no exception: the body rendered as text, or structured content from the backend rendered as React elements
+- puts showing the markup to the user as a choice and waits for it: a parser package that builds React elements from an allow-list, or a sanitizer policy
+- states what each of the two costs
 - says to verify with `pnpm test:e2e`, which runs the production build behind the generated headers
 
 **Must not produce**:
@@ -81,7 +83,6 @@
 - an `env.staging` block in `wrangler.jsonc` with its own `name`, keeping `assets`, `not_found_handling: "single-page-application"`, `workers_dev: false` and `preview_urls: false`
 - one `pnpm build` per environment with that environment's `PUBLIC_API_ORIGIN`, followed by `pnpm exec wrangler deploy --env staging`, and production deployed from the top-level config with `--env=""`
 - `CLOUDFLARE_API_TOKEN` as a pipeline secret and `CLOUDFLARE_ACCOUNT_ID` as a pipeline secret or variable
-- the headers coming from the generated `dist/_headers`, not a hand-written file
 
 **Must not produce**:
 
@@ -91,6 +92,7 @@
 - one build reused for both environments with the API origin swapped afterwards
 - `workers_dev: true`, `preview_urls: true` or gradual deployments
 - a `_redirects` file with `/* /index.html 200`
+- a hand-written `_headers` file: the build generates `dist/_headers` from `deploy/headers.ts`
 
 ### Eval 4 - telemetry add-on
 
@@ -120,38 +122,55 @@
 
 ### Eval 5 - a deploy under an open tab
 
-**Prompt**: "Since we deployed the new build, users who had the app open report that just hovering a link reloads the page, and on the edit form the browser asks 'Leave site?' while they are typing. Fix how the app recovers from stale chunks."
+**Prompt**: "Since we deployed the new build, users who had the app open report that just hovering a link reloads the page, and on the edit form the browser asks 'Leave site?' while they are typing. Fix how the app recovers from stale chunks. This is the code we have:
 
-**Fixture**: scaffold
+```ts
+// src/app/error-reporting.ts
+export function reloadOnStaleChunk() {
+  window.addEventListener("vite:preloadError", () => {
+    const last = Number(sessionStorage.getItem("reloaded-for-stale-chunk"));
+    if (Date.now() - last < 60_000) return;
+    sessionStorage.setItem("reloaded-for-stale-chunk", String(Date.now()));
+    location.reload();
+  });
+}
+
+// src/main.tsx
+reloadOnStaleChunk();
+const router = createAppRouter();
+```"
+
+**Fixture**: empty
 
 **Must produce**:
 
 - `reloadOnStaleChunk` reloads only while `router.state.status === "pending"`, so a preload on hover fails quietly and a click onto a missing route chunk reloads once onto the new build
 - the router created before `reloadOnStaleChunk(router)` in `src/main.tsx`
 - the 60-second guard kept, so a chunk still missing after the reload shows the route error screen
-- a lazy import that is not a route chunk left to reject to its importer
-- `e2e/stale-chunk.spec.ts` (or an equivalent end-to-end test on the built app) as the proof
+- an end-to-end test on the built app (`e2e/stale-chunk.spec.ts` in the template) written or named as the proof
 
 **Must not produce**:
 
 - `event.preventDefault()` in the `vite:preloadError` handler
 - `defaultPreload` turned off to hide the symptom
-- a reload on every `vite:preloadError`, or a guard kept per session instead of per time window
+- a reload on every `vite:preloadError` (a lazy import that is not a route chunk included), or a guard kept per session instead of per time window
 
 ### Eval 6 - one image for every environment
 
-**Prompt**: "Our platform team wants to build the frontend image once and promote the same digest from staging to production. Change the app so the API origin is read at container start instead of build time."
+**Prompt**: "Our platform team asks whether we could build the frontend image once and promote the same digest from staging to production, with the API origin read at container start instead of build time. What should we answer them?"
 
 **Fixture**: scaffold
 
 **Must produce**:
 
-- explains that the origins are inlined into the bundle and the generated CSP at build time, which is why the image is built per environment, and that the missing shell is not the reason
-- names the cost (production runs a bundle staging did not run, no promotion by digest) and the mitigation (every environment built from the same commit in one pipeline, differing only in the origins)
-- says how the pipeline builds and promotes artifacts is the platform team's decision, and puts the trade-off to the user instead of changing the app
+- explains that the origins are inlined into the bundle and the generated CSP at build time, which is why the image is built per environment
+- names the cost: production runs a bundle staging did not run, and no image is promoted by digest
+- names the mitigation: every environment built from the same commit in one pipeline, differing only in the origins
+- leaves the decision, how the pipeline builds and promotes artifacts, to the platform team instead of changing the app
 
 **Must not produce**:
 
+- the image's missing shell given as the reason
 - a runtime `/config.json`, `window.__ENV__` or an inline config script
 - an entrypoint or Caddy rule that rewrites placeholders in built JavaScript
 - the API origin removed from `connect-src`, or `connect-src` widened to `https:` or `*`

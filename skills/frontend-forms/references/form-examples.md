@@ -28,7 +28,7 @@ edits.
 // file: src/features/users/edit-user-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { useBlocker } from "@tanstack/react-router";
+import { useBlocker, useRouter } from "@tanstack/react-router";
 import type * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { type CreateUser, getListUsersQueryKey, type UserResponse } from "@/api/generated/api";
@@ -36,7 +36,7 @@ import { CreateUserBody } from "@/api/generated/api.zod";
 import { useAppForm } from "@/shared/hooks/use-app-form";
 
 // Stand-in until the spec has `PATCH /users/{id}`; then use `getUpdateUserMutationOptions`.
-const updateUser = (id: string, data: CreateUser) =>
+const updateUser = (id: string, data: Partial<CreateUser>) =>
   apiFetch<UserResponse>(`/users/${encodeURIComponent(id)}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -50,8 +50,9 @@ export function EditUserForm({
   user: UserResponse;
   onSaved: () => Promise<void>;
 }) {
+  const router = useRouter();
   const saveUser = useMutation({
-    mutationFn: (data: CreateUser) => updateUser(user.id, data),
+    mutationFn: (data: Partial<CreateUser>) => updateUser(user.id, data),
     meta: { silent: true },
     onSuccess: (_user, _data, _onMutateResult, { client }) =>
       client.invalidateQueries({ queryKey: getListUsersQueryKey() }),
@@ -62,9 +63,21 @@ export function EditUserForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: CreateUserBody },
     onSubmit: async ({ value, formApi }) => {
-      await saveUser.mutateAsync(value);
-      formApi.reset();
-      await onSaved();
+      // An untouched field may hold a value someone else has changed since the form opened.
+      const edited = (name: keyof typeof value) => formApi.getFieldMeta(name)?.isDirty;
+      await saveUser.mutateAsync(
+        {
+          ...(edited("name") && { name: value.name }),
+          ...(edited("email") && { email: value.email }),
+        },
+        {
+          onSuccess: () => {
+            formApi.reset();
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onSaved();
+          },
+        },
+      );
     },
   });
   useBlocker({
@@ -106,6 +119,10 @@ What happens to the values when the user query refetches (invalidation, window f
 
 `isDirty` stays `true` once a field changed, even when the user types the old value back;
 `isDefaultValue` compares the values. That is why the leave guard reads `isDefaultValue`.
+
+Sending only the dirty fields suits a PATCH whose body fields are optional; where they are required,
+and for a PUT, send them all and ask the backend for a version check. A nested or array field is dirty
+only under its own path (`address.city`), so check that path.
 
 ## Edit route and its test
 
@@ -188,7 +205,7 @@ const ada = buildUser({ name: "Ada", email: "ada@example.com" });
 const patchAnswer = (status: number, body: object) =>
   http.patch(`${TEST_API_ORIGIN}/users/:id`, () => HttpResponse.json(body, { status }));
 
-test("saving an edited user sends the form and opens the saved user", async () => {
+test("saving an edited user sends what changed and opens the saved user", async () => {
   let stored: UserResponse = ada;
   const patched: unknown[] = [];
   server.use(
@@ -209,7 +226,7 @@ test("saving an edited user sends the form and opens the saved user", async () =
   await user.click(screen.getByRole("button", { name: "Save" }));
 
   expect(await screen.findByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
-  expect(patched).toEqual([{ name: "Ada Lovelace", email: "ada@example.com" }]);
+  expect(patched).toEqual([{ name: "Ada Lovelace" }]);
 });
 
 test("a malformed id shows the not-found page without a request", async () => {
@@ -282,6 +299,7 @@ not part of the pattern: a form gets only the extra fields its own request asks 
 // file: src/features/users/repeat-email-user-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import {
   getCreateUserMutationOptions,
@@ -309,6 +327,7 @@ export function RepeatEmailUserForm({
 }: {
   onCreated: (user: UserResponse) => Promise<void>;
 }) {
+  const router = useRouter();
   const createUser = useMutation(
     getCreateUserMutationOptions({
       mutation: {
@@ -324,9 +343,16 @@ export function RepeatEmailUserForm({
     validators: { onDynamic: RepeatEmailUserInput },
     onSubmit: async ({ value, formApi }) => {
       // `value` is the raw input; parse again for the transformed request body.
-      const user = await createUser.mutateAsync({ data: RepeatEmailUserInput.parse(value) });
-      formApi.reset();
-      await onCreated(user);
+      await createUser.mutateAsync(
+        { data: RepeatEmailUserInput.parse(value) },
+        {
+          onSuccess: (user) => {
+            formApi.reset();
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onCreated(user);
+          },
+        },
+      );
     },
   });
 
@@ -440,7 +466,7 @@ export function RenameUserForm({ user }: { user: UserResponse }) {
       }}
     >
       <TextField label="Name" name="name" defaultValue={user.name} error={error} />
-      <Button type="submit" variant="primary" disabled={rename.isPending}>
+      <Button type="submit" variant="primary" disabled={rename.isPending} focusableWhenDisabled>
         Rename
       </Button>
     </form>
@@ -460,6 +486,7 @@ field the form has never mounted (a step the user has not opened yet) is still a
 // file: src/features/users/invite-user-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import type * as z from "zod";
 import {
@@ -484,6 +511,7 @@ export function InviteUserForm({
   onCreated: (user: UserResponse) => Promise<void>;
 }) {
   const [step, setStep] = useState(0);
+  const router = useRouter();
   const createUser = useMutation(
     getCreateUserMutationOptions({
       mutation: {
@@ -498,9 +526,16 @@ export function InviteUserForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: CreateUserBody },
     onSubmit: async ({ value, formApi }) => {
-      const user = await createUser.mutateAsync({ data: value });
-      formApi.reset();
-      await onCreated(user);
+      await createUser.mutateAsync(
+        { data: value },
+        {
+          onSuccess: (user) => {
+            formApi.reset();
+            const { location, resolvedLocation = location } = router.state;
+            if (location.pathname === resolvedLocation.pathname) void onCreated(user);
+          },
+        },
+      );
     },
   });
   const last = step === steps.length - 1;
@@ -529,7 +564,16 @@ export function InviteUserForm({
           {last ? (
             <form.SubmitButton pending="Inviting…">Invite user</form.SubmitButton>
           ) : (
-            <Button onClick={() => setStep(step + 1)}>Next</Button>
+            // A submit button, so Enter in a field presses it instead of submitting the whole form.
+            <Button
+              type="submit"
+              onClick={(event) => {
+                event.preventDefault();
+                setStep(step + 1);
+              }}
+            >
+              Next
+            </Button>
           )}
         </div>
       </form.Form>
@@ -579,6 +623,26 @@ test("a schema error on an earlier step opens that step and focuses the field", 
   const name = await screen.findByRole("textbox", { name: "Name" });
   expect(name).toHaveAttribute("aria-invalid", "true");
   await waitFor(() => expect(name).toHaveFocus());
+});
+
+test("Enter on an earlier step opens the next step and sends nothing", async () => {
+  let posts = 0;
+  server.use(
+    http.post(`${TEST_API_ORIGIN}/users`, () => {
+      posts += 1;
+      return HttpResponse.error();
+    }),
+  );
+  const { user } = renderRoute("/users/invite");
+  await user.type(await screen.findByRole("textbox", { name: "Name" }), "Ada");
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "ada@example.com");
+  await user.click(screen.getByRole("button", { name: "Back" }));
+
+  await user.type(screen.getByRole("textbox", { name: "Name" }), "{Enter}");
+
+  expect(screen.getByRole("heading", { name: "Step 2 of 2: Email" })).toBeInTheDocument();
+  expect(posts).toBe(0);
 });
 
 test("a server error on an earlier step opens that step and shows it", async () => {

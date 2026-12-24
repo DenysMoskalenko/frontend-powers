@@ -40,13 +40,13 @@
 - a new wrapper in `src/shared/ui/` (`alert-dialog.tsx`, `confirm-dialog.tsx` or `dialog.tsx`) importing from `@base-ui/react/alert-dialog` (preferred for a destructive confirm) or `@base-ui/react/dialog`, with `Portal`, `Backdrop` and `Popup`
 - enter and exit transitions written with `data-starting-style:` and `data-ending-style:` classes plus a `motion-reduce:` class
 - the trigger rendered as a kit button through `render={<Button ... />}`
-- optional wrapper props typed `| undefined`, and `className` (if accepted) passed through `cx` as layout only
 - the backdrop colour from a role token, adding one to `:root` with `light-dark()` and to `@theme inline` when none fits
 - the Delete button's look chosen by a `variant` (adding one to `button.tsx` if needed), not by restyling classes at the call site
 
 **Must not produce**:
 
 - `forwardRef`
+- an optional prop of the wrapper typed without `| undefined`, or a `className` it accepts and does not pass through `cx`
 - the dialog opened by a plain `Button` whose `onClick` sets `open` state instead of its trigger part
 - a palette class such as `bg-black/50` or `bg-red-600`
 - `data-[state=open]` or any Radix import
@@ -106,13 +106,13 @@
 
 - `virtua` (`VList` or `Virtualizer`) for the list
 - the height set on the `VList`'s parent element, not only on the `VList`
-- the toast raised through `Toast.useToastManager()` from `@base-ui/react/toast`, rendered by the existing `ToastProvider`
+- the toast raised through `Toast.useToastManager()` from `@base-ui/react/toast`
 
 **Must not produce**:
 
 - `@tanstack/react-virtual` or `react-virtuoso`
-- `sonner` or any other toast package
-- a second `Toast.createToastManager()` at module scope
+- a toast package added beside Base UI's toast, such as `sonner`
+- a second `Toast.createToastManager()` at module scope, or a second `Toast.Provider`
 - `priority: "high"` or `timeout: 0` on the success toast
 
 ### Eval 5 - a kit component used in two widths
@@ -141,12 +141,12 @@
 
 **Must produce**:
 
-- `Toast.useToastManager().add(...)` (or the router's manager) with `priority: "high"` and `timeout: 0`
+- the toast announced at once and kept until dismissed: `priority: "high"` and `timeout: 0` in `Toast.useToastManager().add(...)`, or the router's existing failure toast, which sets both, reused
 - an `id` on the toast so repeated failures update one toast
 
 **Must not produce**:
 
-- `sonner` or another toast package
+- a toast package added beside Base UI's toast, such as `sonner`
 - a module-level `Toast.createToastManager()`
 - a failure toast left at the 5 s default
 

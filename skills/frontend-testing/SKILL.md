@@ -2,7 +2,7 @@
 name: frontend-testing
 description: "Use when writing or fixing Vitest route integration tests or Playwright specs in a Vite SPA: renderRoute, MSW 3 server.use with orval getXMockHandler, onUnhandledFrame, Requests without an MSW handler, document is not defined in a .test.ts, user-event, findByRole, buildUser factories, vi.useFakeTimers hangs, vi.stubEnv TZ, jsdom lacking matchMedia, data-testid, flaky shuffled runs, the e2e/fixtures.ts guard, expectedErrors, axe scans. Not for test-quality principles (writing-good-tests), vite.config.ts test keys or CI jobs (frontend-tooling), test sessions (keycloak-spa-auth)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Testing a Vite SPA
@@ -15,7 +15,7 @@ What makes a test worth having (naming the break, literal expectations, no asser
 
 ## Important
 
-- A screen is tested through `renderRoute(path)`: the real route tree, router, QueryClient and providers, with only the network fake. Never wrap a component in hand-made providers, and never `vi.mock` the app's own modules, the generated client, TanStack Router or TanStack Query; only a third-party network client with no HTTP seam (a WebSocket SDK) may become a fake module, as `frontend-realtime` shows. A component that needs no provider at all may be rendered bare (Which test).
+- A screen is tested through `renderRoute(path)`: the real route tree, router, QueryClient and providers, with only the network fake. Never wrap a component in hand-made providers, and never `vi.mock` the app's own modules, the generated client, TanStack Router or TanStack Query; only a third-party network client with no HTTP seam (a WebSocket SDK) may become a fake module, as `frontend-realtime` shows.
 - Every API answer a test depends on is declared in that test with `server.use(...)`: generated `get<Operation>MockHandler(<explicit data>)` for success, `http.<method>(\`${TEST_API_ORIGIN}/...\`)` with the backend's error body for failures. A generated handler called without data answers random strings. The one exception is a request the root layout makes on every page (`/me`): one `server.use(...)` in `src/test/setup.ts`'s `beforeEach` answers its neutral case.
 - The setup fails a test after its assertions when a request had no handler or the app called `reportError`. Route tests install no `rootErrorHandlers`, so a failed loader reports nothing; only a test whose behaviour is the report stubs `vi.stubGlobal("reportError", vi.fn())` and asserts on it, since a stub anywhere else hides a real failure.
 - The file name picks the environment: `*.test.tsx` and `*.dom.test.ts` run in jsdom, every other `*.test.ts` in Node, where `window`, `document` and storage are undefined.
@@ -56,7 +56,7 @@ Query retries are off. Assert navigation through the page that renders and `rout
 | A navigation waiting for its loader | `findByRole("progressbar", { name: "Loading page" })`, on a first load too, with the layout around it |
 | An element with no stable accessible name | `getByTestId("users-row-<id>")` with a one-line reason; role and name everywhere else |
 
-`await` every `user.*` call and wait with `findBy*`. `act()` only around `vi.advanceTimersByTimeAsync`.
+`await` every `user.*` call and wait with `findBy*`. `act()` only around a change that starts outside Testing Library: `vi.advanceTimersByTimeAsync`, `router.history.back()`, a language switch, a fake client's `emit`.
 
 ## Data and time
 

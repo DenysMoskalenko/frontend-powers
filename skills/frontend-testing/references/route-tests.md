@@ -202,6 +202,7 @@ server.use(
 | Form-level error, route error | `findByRole("alert")`; the form error and `RouteError` render `role="alert"` |
 | Failure toast | `const alert = await screen.findByRole("alert")`, then `expect(alert).toHaveTextContent("Could not refresh the data")`: a high-priority Base UI toast is announced through a visually hidden `role="alert"` copy, so `getByText(title)` finds two elements. The toast itself is an `aria-hidden` `alertdialog` with an `aria-hidden` Dismiss button until F6 moves focus into the toasts: `await user.keyboard("{F6}")`, then `getByRole("button", { name: "Dismiss" })` |
 | A disabled TanStack `Link` | `getByRole("link", { name: "Next" })` with `toHaveAttribute("aria-disabled", "true")`; it renders without `href` |
+| A busy button with `focusableWhenDisabled` (`form.SubmitButton` while the form saves, a delete button) | `findByRole("button", { name: "Creating…" })` with `toHaveAttribute("aria-disabled", "true")`; it keeps the keyboard focus, so it has no `disabled` attribute: `toBeDisabled()` fails and `toBeEnabled()` passes |
 | Navigation in progress | `findByRole("progressbar", { name: "Loading page" })` while a client-side navigation waits for its loader (a held handler, as `src/routes/__root.test.tsx` does); a page's own progress indicator needs another name. A first load shows the layout and the bar while the loaders run, so a test that starts at a slow page sees them; the page's own content arrives when the loader resolves |
 | An empty state | `findByText("No users yet.")` |
 | An element that is gone | `expect(screen.queryByText("…")).not.toBeInTheDocument()` |
@@ -323,7 +324,7 @@ test("the details show the email and the creation time", () => {
 
 ## A unit test and a config test
 
-App-wide router behaviour (the lossless search parser, focus moving to the page's `h1` after a path change but not after a search-only change or on the first render) and the failure toasts (one per reason, updated in place) are tested through `renderRoute` in `src/app/router.test.tsx`, the navigation progress bar, on a first load and after one, in `src/routes/__root.test.tsx`, and the test harness itself in `src/test/setup.dom.test.ts`.
+App-wide router behaviour (the lossless search parser, focus moving to the page's `h1` after a path change but not after a search-only change that keeps the focused control, or on the first render) and the failure toasts (one per reason, updated in place) are tested through `renderRoute` in `src/app/router.test.tsx`, the navigation progress bar, on a first load and after one, in `src/routes/__root.test.tsx`, and the test harness itself in `src/test/setup.dom.test.ts`.
 
 A unit test is for a pure function or policy with branches worth enumerating, next to it, with `test.each`, as a plain `.test.ts` in the `node` project: `src/features/users/pagination.test.ts` for paging math, `src/app/query-client.test.ts` for the retry policy (each status and failure count against the `retry` that `createQueryClient` configures, no QueryClient run). It imports the function and nothing else; if it needs `renderRoute` or MSW, it is a route test. When it needs one browser API (`window`, storage), it is a `.dom.test.ts`, as `src/app/error-reporting.dom.test.ts` is.
 

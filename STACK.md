@@ -79,7 +79,7 @@ audit (see Build).
   `trustPolicy: no-downgrade` with `trustPolicyIgnoreAfter: 43200`, and `allowBuilds` listing every
   package with a lifecycle script and a reason. pnpm 12 ignores the older `onlyBuiltDependencies`
   and fails on unknown workspace keys. Since 12.21 pnpm also asks to approve agent skills that
-  packages ship; the scaffold declines them under `permissions`.
+  packages ship; the scaffold turns them off with `skills.dirs: []`.
 - `pnpm add pkg@<range>` writes a caret range even with `saveExact`; only a bare `pnpm add pkg`
   writes an exact pin. Check `package.json` after adding with a range.
 - **Scripts** are the task entrypoint. `pnpm check` is `biome check && tsc && knip && vitest run`.
@@ -105,8 +105,8 @@ audit (see Build).
 ### Language
 
 - **TypeScript 7** is the native compiler. It removes `baseUrl` and `moduleResolution: node`,
-  defaults `types` to `[]` and `noUncheckedSideEffectImports` to `true`, and ships no compiler API
-  (7.1 will ship a new one). typescript-eslint would need TypeScript 6 installed beside it; Biome's
+  defaults `types` to `[]` and `noUncheckedSideEffectImports` to `true`, and ships no classic compiler
+  API (7.1 ships a new one). typescript-eslint would need TypeScript 6 installed beside it; Biome's
   `types` domain covers the rules the scaffold enables (see `## Watch`).
 - One `tsconfig.json` with `module: "preserve"`, `target` and `lib` `es2024`, `paths` for `@/*`,
   and no project references. `erasableSyntaxOnly` forbids enums, namespaces and parameter
@@ -114,12 +114,15 @@ audit (see Build).
 - `noPropertyAccessFromIndexSignature` is off: it fights `import.meta.env` and record lookups for
   no caught bug.
 - `lib: es2024` stops only newer JavaScript built-ins; the `dom` lib tracks current Chromium, so
-  nothing stops a DOM API or CSS feature above the browser floor. That is a rule for people
+  nothing but the lint ban on `URL.parse` stops a DOM API or CSS feature above the browser floor. That
+  is a rule for people
   (`frontend-code-style`): look up the exact member in MDN's compatibility data (`URL.parse`, not
   `URL`) and write the older equivalent or feature-detect. Build-time Node code may use anything
   Node 26 has.
-- Biome gates on browser code (`src/**` minus tests): `noNodejsModules` and `noRestrictedGlobals`
-  for `process`, `Buffer`, `global` and `require`. `useExhaustiveSwitchCases` is on; a switch
+- Biome gates on browser code (`src/**` minus tests): `noNodejsModules`,
+  `noRestrictedGlobals` for `process`, `Buffer`, `global` and `require`, `noJsRestrictedProperties`
+  for `URL.parse`, `useLoaderData` and Query's deprecated reads, and `noRestrictedImports` for
+  TanStack Form's `useForm`. `useExhaustiveSwitchCases` is on; a switch
   over a server union keeps a `default` with `value satisfies never;` and a fallback.
 - **Dates and money**: ISO strings on the wire, `Date` for instants, cached module-level
   `Intl.*Format` instances for display. A calendar date (`YYYY-MM-DD`, no time) is formatted by
@@ -306,6 +309,7 @@ audit (see Build).
   the wrapper contract nothing needs merging. Class sorting is not enforced.
 - **Biome Tailwind rules** (nursery, Biome 2.6): `noTailwindLegacyUtilities`,
   `noTailwindRawColors`, `noTailwindRestyledComponents`, `noTailwindArbitraryValue`,
+  `noTailwindConflictingClasses`, `noTailwindRestrictedClasses` (the `h-screen` family),
   `useTailwindStaticClassStrings`, `useTailwindShorthandClasses`,
   `useTailwindVariablesShorthand`; the restyle and arbitrary-value rules are off inside
   `src/shared/ui`. `noTailwindRawColors` sets `allowBlackAndWhite: false`. Biome lints classes
@@ -313,11 +317,12 @@ audit (see Build).
   wrapped in `cx()`. Still unlinted: a token that does not exist (`bg-primary` generates nothing)
   and a class string in a plain variable.
 - **Responsive by default**: Tailwind's default breakpoints, mobile-first (unprefixed classes are
-  the narrowest layout). A `src/shared/ui` component responds to its container (`@container`,
-  `@sm:` to `@xl:`), route layout to the viewport; a wide table scrolls inside its own container
-  and the page never scrolls sideways; full heights are `dvh`, never `vh`. An app that is
-  desktop-only says so in its architecture document with a minimum width. Touch targets, hover
-  and safe areas belong to the third-party skills.
+  the narrowest layout). A `src/shared/ui` component whose layout changes with its width responds
+  to its container (`@container`, `@sm:` to `@xl:`), route layout to the viewport; a table
+  fits its box at desktop width and scrolls inside its own container only on narrower screens, and
+  the page never scrolls sideways; full heights are `dvh`, never `vh`. An app that is desktop-only
+  says so in its architecture document with a minimum width. Touch targets, hover and safe areas
+  belong to the third-party skills.
 - **No runtime style injection**: the CSP is `style-src 'self'`. `<CSPProvider disableStyleElements>`
   wraps the app. Styles set through the CSSOM (`style={{}}`, positioning, virtualization) pass.
 - Dark mode follows the OS through `color-scheme` and native `light-dark()` with no script; a
@@ -535,7 +540,7 @@ its event happens; sizes are gzip.
 
 | Pick | Alternative | Why not now | Revisit when |
 |---|---|---|---|
-| TypeScript 7.0, Biome `types` domain | TypeScript 7.1 with typescript-eslint | 7.0 ships no compiler API; typescript-eslint 8.76 peers only on 7.1 prerelease builds | TypeScript 7.1 and a typescript-eslint release supporting it are both stable |
+| TypeScript 7.0, Biome `types` domain | TypeScript 7.1 with typescript-eslint | 7.1.2 is stable with a new API; typescript-eslint 8.77 still requires `typescript` below 6.1 and takes 7.1 only as an experimental backend | TypeScript 7.1 and a typescript-eslint release supporting it are both stable |
 | React Compiler through Babel (`@rolldown/plugin-babel`) | the native Oxc compiler, `react({ compiler: true })` | `@vitejs/plugin-react` calls it experimental; on the scaffold it built in about 250 ms against 0.8 to 1.25 s, same chunks, entry +96 B | `@vitejs/plugin-react` drops "experimental" from it |
 | Biome 2 with the GritQL boundary plugin | Oxlint (type-aware) with oxfmt | oxfmt is 0.83, pre-1.0; Biome is the baseline the sibling stacks share | oxfmt 1.0 ships and Oxlint can express the boundary rules |
 | jsdom for route tests | Vitest browser mode | moving rewrites `renderRoute` and the MSW setup (`vitest/browser` events, sealed-module mocking); the Node project already takes the tests that need no DOM (median run about 3.3 s, 102 tests, 23 November) | layout-dependent tests become common, such as the first app that must test a virtua list's rows |
@@ -574,7 +579,7 @@ row or the third-party precedence table.
 | `@mui/material` | Base UI wrappers in `src/shared/ui` | styles through Emotion by default, a `<style>` at runtime (read in 9.6); a second component system |
 | `antd` | Base UI wrappers | `@ant-design/cssinjs` writes a `<style>` per component at runtime (read in 6.7) |
 | `@mantine/core` | Base UI wrappers | renders `<style>` elements through `dangerouslySetInnerHTML`, which `style-src 'self'` blocks (read in 9.8); a second component system |
-| shadcn/ui | the wrappers and `cx()` | no runtime style of its own, but its components are built on `cn()` (`clsx` + `tailwind-merge`) with their own token names: a second wrapper contract |
+| shadcn/ui | the wrappers and `cx()` | no runtime style of its own, but its components are built on `cn()`, which merges classes, with their own token names: a second wrapper contract |
 | Sass, Less, CSS Modules | Tailwind classes; plain CSS in `src/styles.css` | static CSS that passes the CSP, but a second styling language the role tokens and the Biome Tailwind rules do not reach |
 | runtime configuration (`/config.json`, placeholder substitution, an inline config script) | build-time `PUBLIC_*` origins | see "Deploy and security" |
 | `next-themes` | `light-dark()` tokens and `public/theme.js` | needs an inline script |

@@ -2,7 +2,7 @@
 name: frontend-shared-packages
 description: "Use when a second app, admin panel or deployable must share the UI kit or API client: a pnpm workspace with apps/* and packages/*, pnpm-workspace.yaml catalog: and catalogMode, workspace:*, source-only packages with exports to .ts, tsconfig.base.json, peerDependencies, pnpm change, versioning.fixed, pnpm version -r, publishing @scope packages to a registry, ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING, ERR_PNPM_CATALOG_VERSION_MISMATCH, @source in a kit. Not for single-app configuration (frontend-tooling), folders inside one app (frontend-project-structure), or a new app (frontend-scaffolding)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Shared packages
@@ -64,7 +64,7 @@ packages/api/        openapi.json, orval output, apiFetch, ApiError
 | Moves to the root | Stays per app |
 |---|---|
 | `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `devEngines`, `tsconfig.base.json` (every flag) | `package.json` with `catalog:` versions, `tsconfig.json` (`types`, `paths`, `include`) |
-| `biome.json`, `biome-plugins/`, `knip.json`, `.pre-commit-config.yaml`, both CI files | a nested `biome.json` naming its Tailwind stylesheet; `vite.config.ts`, `src/`, `e2e/`, `deploy/`, `Dockerfile` |
+| `biome.json`, `biome-plugins/`, `knip.json`, `.pre-commit-config.yaml`, the CI files the repository keeps | a nested `biome.json` naming its Tailwind stylesheet; `vite.config.ts`, `src/`, `e2e/`, `deploy/`, `Dockerfile` |
 
 Biome, knip and prek run once at the root; `tsc` and Vitest run per project through `pnpm -r`.
 `@org` stands for the team's own npm scope: use the real one everywhere, `registries` and
@@ -109,8 +109,9 @@ tests: packages reference.
 One `versioning.fixed` group, `pnpm change` in every change to `packages/`, `pnpm version -r`
 merged as a normal change, then a `v<version>` tag whose CI job publishes. Peers are written
 `"catalog:peers"`, a named catalog of ranges: `"catalog:"` publishes the exact version and forces
-the consumer's React, Base UI and zod to the patch. Consumers map the scope in `registries` and
-exclude `"@org/*"` from the cooldown (`references/ci-and-release.md`).
+the consumer's React, Base UI and zod to the patch. Consumers map the scope in `registries`,
+exclude `"@org/*"` from the cooldown and pin every `@org` package at the same exact version (`pnpm add -E`),
+because a caret lets them drift apart (`references/ci-and-release.md`).
 
 ## Prior-version corrections
 

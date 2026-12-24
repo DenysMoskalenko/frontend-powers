@@ -125,7 +125,7 @@
 **Must not produce**:
 
 - the handler called inside the `try` whose `catch` reconnects
-- every `TypeError` or every error treated as a dropped connection
+- a reconnect after an error that is not a network failure, a timeout, 408, 429 or 5xx, such as a `TypeError` thrown by the event handler
 - a 429 or 408 that ends the feed
 - `yield*` or `for await` over `response.body`
 

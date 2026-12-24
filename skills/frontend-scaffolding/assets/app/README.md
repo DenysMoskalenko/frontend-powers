@@ -13,7 +13,8 @@ pnpm dev            # http://localhost:5173, API at PUBLIC_API_ORIGIN from .env.
 
 The backend must allow `http://localhost:5173` in its CORS origins. Without a backend, run the
 stub: `pnpm exec node e2e/stub-api.ts` (port 4010, the pinned Node) and
-`PUBLIC_API_ORIGIN=http://127.0.0.1:4010 pnpm dev`.
+`PUBLIC_API_ORIGIN=http://127.0.0.1:4010 pnpm dev`. Stop the stub before `pnpm test:e2e`, which
+starts its own.
 
 ## Check
 

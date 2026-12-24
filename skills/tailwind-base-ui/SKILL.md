@@ -2,7 +2,7 @@
 name: tailwind-base-ui
 description: "Use when using or wrapping a Base UI (@base-ui/react) button, dialog, menu, select or toast in src/shared/ui, editing src/styles.css or Tailwind CSS 4 (@theme, light-dark(), @container, breakpoints), adding a colour token or dark mode, or adding any package that renders UI (chart, date picker, virtual list, icons, font) under a strict CSP; on style-src-elem, 'Applying inline style violates', noTailwindRestyledComponents, bg-[--var], tailwind.config.js. Not for visual direction (frontend-design), motion (animate), component API design (vercel-composition-patterns), or biome.json (frontend-tooling)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Tailwind 4 and Base UI
@@ -19,7 +19,7 @@ Visual direction, token values and type choices belong to `frontend-design`; pol
 - Nothing may create a `<style>` element or inline script at runtime (CSP `style-src 'self'`, `script-src 'self'`): CSS-in-JS and CSS-injecting libraries are out; `style={{}}` and other CSSOM writes pass.
 - A wrapper's looks come from a `variant` prop backed by a record of complete class strings; its `className` is layout only (margin, width, placement), joined with `cx()`. No class-merging or variant library.
 - Style Base UI state with its data attributes as variants (`data-open:`, `data-disabled:`, `data-highlighted:`), and enter and exit with CSS transitions on `data-starting-style:` / `data-ending-style:`; never a `className` function.
-- Mobile-first, and the page never scrolls sideways: a `src/shared/ui` component responds to its container (`@container`), so it fits a column, a dialog or a sidebar; a route layout responds to the viewport.
+- Mobile-first, and the page never scrolls sideways: a `src/shared/ui` component whose layout changes with its width responds to its container (`@container`), so it fits a column, a dialog or a sidebar; a route layout responds to the viewport.
 
 ## References
 
@@ -40,12 +40,11 @@ Dark mode follows the OS with no script (`color-scheme: light dark` on `:root`).
 
 - Tailwind's default breakpoints (`sm` 40rem to `2xl` 96rem); another set is `--breakpoint-*` in `@theme` (`--breakpoint-xs: 30rem`; `--breakpoint-2xl: initial` removes one), never `min-[30rem]:`.
 - Unprefixed classes are the narrowest layout; prefixes widen it: `flex-col md:flex-row`.
-- A `src/shared/ui` component puts `@container` on its outer element and uses `@sm:` to `@xl:`; route layout uses the viewport's `md:`.
-- A wide table scrolls inside its own `overflow-x-auto` element, as the scaffold's `UserTable` does.
-- Full heights are `min-h-dvh` or `h-dvh`, never `h-screen`.
+- A `src/shared/ui` component whose layout changes with its width puts `@container` on a full-width outer element and uses `@sm:` to `@xl:` inside it; never on one sized by its content (a button, a badge, a menu), which it collapses.
+- A table fits its box without a sideways scroll at desktop width: columns as wide as their usual value, long text wrapped. `overflow-x-auto` around it, as in the scaffold's `UserTable`, is the fallback for narrower screens.
 - A desktop-only app says so in its architecture document, with its minimum width.
 
-No lint rule checks this; sideways scroll is caught only by the end-to-end phone project (`frontend-testing`).
+Lint checks only the `h-screen` family; sideways scroll is caught only by the end-to-end phone project (`frontend-testing`).
 
 ## Wrappers in `src/shared/ui`
 
@@ -58,7 +57,7 @@ The contract the scaffold's `button.tsx`, `text-field.tsx` and `toast.tsx` follo
 - A property the base string sets is never accepted through `className` but exposed as a variant (`DialogPopup`'s `size`): Tailwind orders the rules itself, so the caller's class can silently lose. An existing `className` prop stays when the variant is added.
 - `data-testid` reaches the element a user acts on; the wrappers reference says which part for each wrapper. Naming it is `frontend-testing`'s.
 
-A button that opens a dialog, menu or popover is that component's trigger part on a kit button, `<AlertDialogTrigger render={<Button variant="danger" />}>`, never a `Button` that sets `open` state: Safari does not focus a clicked button, so closing would return focus to the page. State drives `open` only when no button opens it (a navigation blocker). A link that looks like a button is `ButtonLink`; in a menu, `MenuLinkItem`.
+A button that opens a dialog, menu or popover is that component's trigger part on a kit button, `<AlertDialogTrigger render={<Button variant="danger" />}>`, never a `Button` that sets `open` state: Safari does not focus a clicked button, so closing would return focus to the page. State drives `open` only when no button opens it: a navigation blocker, or a menu item, whose `onClick` sets it while the dialog sits beside the menu, not in its popup. A link that looks like a button is `ButtonLink`; in a menu, `MenuLinkItem`.
 
 Popups portal after `#root`, which has `isolation: isolate`, so app code needs no `z-index` above `z-10`; the fixed layers are the kit's (dialog backdrop and popup, toast viewport, navigation bar). `<CSPProvider disableStyleElements>` in the router's `Wrap` stops Base UI's `<style>` tags; a second React root needs its own.
 
@@ -77,7 +76,7 @@ Placement of feature components is `frontend-project-structure`'s; wiring a fiel
 | `useTailwindStaticClassStrings` | a class built in a template literal | complete strings; `cx(a, b)` |
 | `noTailwindArbitraryValue` | `w-[37rem]` outside `src/shared/ui` | a scale, or a wrapper that owns the value |
 
-No lint catches a class whose token does not exist (`bg-primary` generates nothing and reports nothing), a class string in a variable or record outside `cx()`, or an arbitrary value inside `src/shared/ui`.
+No lint catches a class whose token does not exist (`bg-primary` generates nothing and reports nothing) or an arbitrary value inside `src/shared/ui`.
 
 ## Runtime styles and UI dependencies
 
@@ -107,6 +106,6 @@ A UI kit shared by several apps, its CSS and `@source` included, is `frontend-sh
 | `const tones = { ok: "bg-…" }` without `cx()` | `cx("bg-…")` per value: lint does not read a bare string |
 | `<Button render={<Link to="/x" />}>` | `<ButtonLink render={<Link to="/x" />}>`: Base UI forbids it |
 | `toastManager.add({ title })` for a failure | `priority: "high", timeout: 0` and the reason as `id`: a polite 5 s toast is missed |
-| `useVirtualizer` from `@tanstack/react-virtual` | virtua `VList`: the React Compiler silently skips a component calling that hook |
+| `useVirtualizer` from `@tanstack/react-virtual` | virtua `VList`: the React Compiler cannot compile a component calling that hook, and `useReactCompiler` fails `pnpm check` |
 | an inline `<script>` or `next-themes` against a theme flash | `public/theme.js` from the add-on: the CSP blocks inline script |
 | `dataset.theme = localStorage.getItem("theme")` | accept only `"light"` and `"dark"`: storage is untrusted input |

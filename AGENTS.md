@@ -5,7 +5,7 @@
 This repository is a shared, opinionated playbook for building frontend applications: a
 client-rendered Vite SPA in TypeScript and React that talks to OpenAPI backends. The only
 shipped artifact is the `skills/` tree; everything else exists to keep those skills accurate,
-portable, and installable in Claude Code, Codex, and Cursor.
+portable, and installable in Claude Code, Codex, and Grok Build (formerly Cursor).
 
 `STACK.md` is the single source of truth for library choices and the major of each; the exact
 tested versions live only in the scaffold's `package.json` and `pnpm-lock.yaml`. It is not a
@@ -87,9 +87,10 @@ the package and API names a reader arrives with (`validateSearch`, `useSuspenseQ
 `orval.config.ts`). Describe a skill by stack nouns and engineering artifacts, never by
 "React components", "data fetching", "component architecture", "review UI" or a bare "tests":
 those phrases belong to third-party descriptions. End with the negatives, each naming the
-skill that wins. The description is the entire triggering mechanism: it is loaded for every
-session while the body is not, so trigger words go first. Claude Code and Codex cap the whole
-session's skill listing (Claude Code 1 % of the context window, Codex 2 %, both 8,000
+skill that wins. In Claude Code the description is the entire triggering mechanism, so trigger
+words go first; Codex CLI lists only names and paths since 0.176 (`omit_skill_descriptions`), so
+there the name must carry the task. Claude Code and Codex cap the whole session's skill listing
+(Claude Code 1 % of the context window, Codex 2 %, both 8,000
 characters when the window is unknown), shared with every other installed skill. On overflow
 Claude Code drops whole descriptions of the least-invoked skills, and Codex shortens
 descriptions and then omits skills. The add-ons and `frontend-scaffolding` are invoked least,
@@ -123,7 +124,9 @@ qualify; general practice a current model already follows usually does not. The 
 current models first and must keep working on older ones, so general advice that only older
 models need moves to a one-line Red Flags row rather than disappearing. A rule that
 `pnpm check` already enforces earns an `## Important` bullet only when a recorded case shows
-agents breaking it. A rule without a recorded failure is not deleted for that reason alone
+agents breaking it. A rule a check can decide also goes into the template's checks, with a
+message that names the fix; the skill keeps one line for apps built differently.
+A rule without a recorded failure is not deleted for that reason alone
 until it has been measured on the smallest supported model. Say each rule once, give its
 reason in one clause, and prefer what to do over what to avoid.
 
@@ -187,18 +190,12 @@ headings is not exempt. The one npm command a skill may show is the bootstrap
 
 ## Evaluation Scenarios
 
-Every skill has `evals/<skill>.md` at the repository root. It holds one `### Triggering`
-block - prompts that should load the skill, and near misses that should not, each of those
-naming the skill that should win instead (a sibling here, or a third-party skill from the
-table above) - at least three `Eval N` blocks of Prompt / Must produce / Must not produce,
-and `Probe N` blocks that each test one rule with a wrong-answer regex. `evals/README.md` has
-the exact format, and the validator parses it. An eval never contradicts the skill it tests
-or a sibling skill.
+Every skill has `evals/<skill>.md` at the repository root: the prompts that should and should not
+load it, its evals and its probes. `evals/README.md` has the exact format, which the validator
+parses, how `make evals` runs the files, and which cases to run when. An eval never contradicts
+the skill it tests or a sibling skill.
 
-`make evals` generates `claude plugin eval` cases from these files into the gitignored
-`evals/.run/` and runs every eval and probe with and without the plugin, so each case reports
-what the skill adds. Runs are billed model calls: run the suite before a release, when a new
-model ships, and after a description change, never in CI. An agent that plans to run any eval
+Runs are billed model calls, never made in CI. An agent that plans to run any eval
 in a session asks the user in chat for approval at the start of that session, naming the
 cases, whether each runs with or without the plugin, and a cost cap, and runs only what was
 approved. Keep the per-case summary that justifies an `## Important` bullet or a Red Flags
@@ -215,41 +212,9 @@ eval file in the same commit.
 when that ref does not exist it says so and runs without `--base`. `make plugin-validate`
 skips with a notice when the `claude` binary is not installed.
 
-`scripts/validate_skills.py` checks that frontmatter parses and uses only the three
-allowed keys with a quoted `metadata.version`, `name` matches its directory, the description
-is double-quoted, at most 75 words and free of forbidden characters, the summed description
-length, line and word budgets, no skill `README.md` or `scripts/`, reference depth and TOCs,
-no reference-to-reference links, fence tags in the allowed set, no JSX under a `ts` tag, the
-`## References` index, `agents/openai.yaml` presence, `evals/<skill>.md` presence and format,
-no indented `ts` or `tsx` fence, every file a `## References` index names exists (dotfiles
-such as `.DS_Store` are ignored), no repository plumbing and no out-of-stack terms in skill
-text or in the template's `AGENTS.md` and `README.md`, the scope block, equal versions in
-every plugin manifest, no `SKILL.md` outside `skills/*/`, no build output inside `skills/`,
-that the scaffold's `package.json` parses, pins pnpm and Node exactly in `devEngines`, and lists
-exactly the packages of STACK.md's `## Scaffold packages`, each an exact version inside its range,
-that every entry there and in `## Add-on packages` is a major range (`"26"`, or `"0.55"` for a
-`0.x` package), that no add-on is already in the scaffold, and that every copy under
-`skills/` of what stays exact equals its pin. Those are the scaffold's `devEngines` pnpm and Node
-versions, found as `pnpm@`, `pnpm <x.y.z>`, `node:<v>`, `PNPM_VERSION:`, a `devEngines` copy, a
-table row `| pnpm | x.y.z |`, a YAML `name:` with its `version:`, or a bare version after the
-word pnpm or node in the same sentence; and the image tags (Playwright against the scaffold's
-`@playwright/test`, Caddy, and the add-ons' Keycloak and Centrifugo services against STACK.md's
-container-images line), as `<image>:<tag>` or a digest pin with the tag in a comment. Package
-versions are not checked: skill text names majors, and a version noted where a fact was measured
-(`on i18next 27.2.2`) is a record, not a pin. The check skips `pnpm-lock.yaml` and the first cell
-of a row under a `Prior-version` heading, and reports `file:line`, the name, the version found
-and the pin. It also
-checks the browser floor: STACK.md states it as one `build.target` list
-(`["chrome126", "edge126", "firefox128", "safari17.5"]`), and every `chrome<N>`, `edge<N>`,
-`firefox<N>`, `safari<N.N>` or `ios<N.N>` token in any file under `skills/` (the template's
-`vite.config.ts` included) must equal it, as must a prose version (`Firefox 128 and Safari 17.5`)
-in a markdown sentence or table cell that contains the word floor. A version the clause before it
-marks as a feature's (`needs`, `from`, `since`, `first`, `before`, `until`, `in`, `lacks` and
-similar: "`URL.parse` needs Safari 18") is skipped, and so is the first cell of a row under a
-`Prior-version` heading; a STACK.md without the list is an error. Warnings do not fail; errors exit 1. `--strict` promotes a missing eval file to an
-error, `--json` emits findings as JSON, and `--base <ref>` fails when a skill changed since
-that ref without a `metadata.version` bump, when `skills/` changed without a plugin version
-bump, and when a skill or plugin version moved backwards.
+`make validate` prints file, line and reason for every broken rule; the docstring of
+`scripts/validate_skills.py` lists the checks. Warnings do not fail. `--base <ref>` fails a skill
+change without a version bump.
 
 `make test-scripts` runs `scripts/test_validate_skills.py` (stdlib `unittest`, about 20
 seconds, no network): it seeds one violation per validator check into a temporary copy of the
@@ -292,7 +257,9 @@ repository after any change to the template. Never leave `node_modules/`, `dist/
 CI (`.github/workflows/check.yml`, on every push to `main` and every pull request) has two
 jobs. `check`: `validate_skills.py --strict` (with `--base origin/<base branch>` on a pull
 request), the script tests, prek, `claude plugin validate --strict .` and
-`check_snippets.py`. `scaffold`: the template gate above.
+`check_snippets.py`. `scaffold`: the template gate above. `.github/workflows/canary.yml` moves a
+copy of the template to the newest releases inside each major every Monday, then runs
+`pnpm check`, the build, `check_snippets.py` and `pnpm audit`; a red run starts a version audit.
 
 `make lint` runs `prek run --all-files --config .pre-commit-config.yaml` for whitespace,
 JSON and YAML hygiene. The `--config` flag is required: without it prek also discovers the
@@ -333,54 +300,11 @@ moves within each major (`frontend-scaffolding` step 9). Exact by design: the `d
 and Node, container images (tag and digest), the Playwright image equal to `@playwright/test`,
 and CI actions by commit SHA. The validator checks every copy of the pnpm, Node,
 `@playwright/test` and image-tag versions; digests and SHAs are checked by hand. At a version
-audit:
+audit follow `maintenance/release-audit.md`. Never bump a version only in a skill body.
 
-1. **Find the versions.** Take the newest release older than the three-day cooldown
-   (`minimumReleaseAge` in the scaffold's `pnpm-workspace.yaml`). In a copy of the scaffold
-   outside the repository, `pnpm outdated --long` lists the packages and both `devEngines` pins
-   (`pnpm (dev)`, `node (dev)`). Add-on packages are not
-   installed there: `pnpm view <package> time --json` shows whether a new major exists.
-   Container images: the tag on its registry and the digest it resolves to now
-   (`docker buildx imagetools inspect <image>:<tag>`).
-2. **Move the template.** In that copy, `pnpm update --latest <names>` (a new major only after
-   step 5), then `pnpm api:generate` when orval moved; copy `package.json`, `pnpm-lock.yaml` and
-   `src/api/generated/` back. Never run pnpm inside `skills/`. A `devEngines` bump edits
-   `package.json` by hand and runs `pnpm install`. An image moves, tag and digest together, in
-   the template's `Dockerfile` (`<image>:<tag>@sha256:<digest>`) and its
-   `.github/workflows/ci.yml` and `.gitlab-ci.yml` (`<image>@sha256:<digest> # <tag>`), and on
-   STACK.md's container-images line; the add-ons' service images (Keycloak, Centrifugo) move in
-   `keycloak-spa-auth`'s and `frontend-realtime`'s end-to-end references, in the same two forms.
-3. **Update every copy of an exact pin.** Run `python3 scripts/validate_skills.py`: it lists
-   every stale copy of the pnpm, Node and image versions under `skills/` as `file:line`, with
-   the version found and the pin, and fails until none is left. A digest is yours to check:
-   `grep -rn <old digest> skills/` lists every copy, including one that moved under an
-   unchanged tag.
-4. **An add-on** has no lockfile: the snippet run resolves its range to the newest release past
-   the cooldown on top of the template's lockfile, so a release inside the range that breaks a
-   snippet fails `make snippets`. Fix the skill.
-5. **A new major or library** is a decision recorded in STACK.md first (the One Pick table and
-   its range in `## Scaffold packages` or `## Add-on packages`), adopted only after the template
-   gate and the snippet run pass on it.
-6. **Teach the change.** If the new version changes an API a skill teaches, update that
-   skill's version-pin line and add a row to its prior-version correction table in the same
-   commit.
-7. **Bump versions.** Bump `metadata.version` of `frontend-scaffolding` (the template
-   changed) and of every other skill whose files changed, and the plugin version (step 6 of
-   Adding or Changing a Skill). `make validate` fails a pull request that skips either.
-8. **Re-run the gates.** The template gate from the outside copy (see Verification), then
-   `make check`.
-9. **Move the browser floor.** At every version audit, set `build.target` to the newest Chrome,
-   Edge, Firefox (never below 128) and Safari released on or before the audit date minus 30
-   months, from the current `@mdn/browser-compat-data` release dates, in the template's
-   `vite.config.ts` and in `STACK.md`; the validator then lists every stale copy under `skills/`.
-   Check each browser API and CSS feature the skills and the template use by its exact
-   compatibility key (`api.URL.parse_static`, not the `url` web-features group), remove
-   workarounds the new floor makes native, and fix or feature-detect every use still above it.
-   `maintenance/release-audit.md` has the full step.
-
-Never bump a version only in a skill body. `maintenance/` holds the release procedure and
-the research sources; it is repository documentation that no skill reads, though every install
-copies it with the rest of the repository root.
+`maintenance/` holds the release procedure and the research sources; it is repository
+documentation that no skill reads, though every install copies it with the rest of the repository
+root.
 
 ## What Belongs Here
 

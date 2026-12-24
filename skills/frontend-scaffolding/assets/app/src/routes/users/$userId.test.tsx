@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, test } from "vitest";
 import { getGetUserMockHandler } from "@/api/generated/api.msw";
@@ -51,7 +51,9 @@ test("a server error shows the request id, and Try again reloads the user", asyn
 
   await user.click(screen.getByRole("button", { name: "Try again" }));
 
-  expect(await screen.findByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
+  // Try again is gone and took the focus with it.
+  const heading = await screen.findByRole("heading", { name: "Ada Lovelace" });
+  await waitFor(() => expect(heading).toHaveFocus());
 });
 
 test("a malformed id shows the not-found page without asking the API", async () => {

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/users/")({
   // exactOptionalPropertyTypes.
   loader: async ({ context, deps }) => {
     const users = await loadQuery(context.queryClient, getListUsersQueryOptions(deps));
-    // A page past the end (an edited URL, the last user on it deleted) opens the last page.
+    // A page past the end (an edited URL, a return after the last user on it was deleted) opens the last page.
     if (users.items.length === 0 && deps.offset > 0) {
       const last = pageCount(users);
       throw redirect({

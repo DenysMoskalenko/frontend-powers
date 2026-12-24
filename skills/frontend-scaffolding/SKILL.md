@@ -2,7 +2,7 @@
 name: frontend-scaffolding
 description: "Use when creating a brand-new frontend from nothing: start, bootstrap or scaffold a new SPA, React app, admin panel, dashboard UI or web client for an OpenAPI backend in a directory without package.json. Copies a template with list, detail and form pages, Vitest, Biome, hooks, GitHub and GitLab CI, a container image and Cloudflare config, green from the first commit. Not for features in an existing app (frontend-project-structure), a second app (frontend-shared-packages) or tooling (frontend-tooling)."
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # Frontend Scaffolding (Greenfield Only)
@@ -21,10 +21,10 @@ Assumes pnpm 12.29, Node 26.15, Vite 8.4, TypeScript 7.0, orval 8.53, Playwright
   a threshold.
 - Keep the `users` example until the first real list, detail and form compile, then delete it;
   never ship both.
-- Day one changes names, the API origin and the example domain only, and versions only within
-  their majors (step 9). Lint rules, the CSP and the folder layout stay as shipped until their
-  owner in `references/file-map.md` changes them; a new origin goes into `PUBLIC_ENV` through
-  `frontend-deploy`.
+- Day one changes names, the API origin and the example domain, deletes the unused forge and
+  deploy files (step 2), and moves versions only within their majors (step 9). Lint rules, the
+  CSP and the folder layout stay as shipped until their owner in `references/file-map.md` changes
+  them; a new origin goes into `PUBLIC_ENV` through `frontend-deploy`.
 
 ## References
 
@@ -105,6 +105,16 @@ was edited: revert it.
 
 ## 5. Install the hooks
 
+Check first whether another tool owns the hook:
+
+```bash
+git config core.hooksPath                           # nothing when unset
+ls "$(git rev-parse --git-path hooks/pre-commit)"   # an error when free
+```
+
+A path from the first or a file from the second means another tool owns the hook, and `pnpm hooks`
+would move its file to `pre-commit.legacy` and install prek's: skip this step and say why. Otherwise:
+
 ```bash
 pnpm hooks
 ```
@@ -120,6 +130,8 @@ must allow `http://localhost:5173` in its CORS origins. With no backend yet, run
 pnpm exec node e2e/stub-api.ts                       # port 4010
 PUBLIC_API_ORIGIN=http://127.0.0.1:4010 pnpm dev     # http://localhost:5173
 ```
+
+Stop the stub before step 7: `pnpm test:e2e` starts its own on 4010 and fails while the port is taken.
 
 ## 7. Run the gate
 
@@ -138,7 +150,7 @@ Green: every Vitest file and Playwright test passes and the build prints
 | `PUBLIC_API_ORIGIN is not set` from `pnpm build` | the origin was not exported for the build |
 | `Executable doesn't exist` from Playwright | step 4's browser install was skipped |
 | `Not in a Git repository` from `pnpm hooks` | step 3 was skipped; never automate it with a `prepare` script (the container build has no `.git`) |
-| `ERR_CONNECTION_REFUSED` or `ECONNREFUSED` from Playwright | outside CI it reuses any server on 4010 or 4173, another project's too; stop it |
+| `is already used` or `EADDRINUSE` from Playwright | a server left on 4010 or 4173, maybe another project's; stop it if it is yours, otherwise ask. Never `reuseExistingServer: true`: it tests that server, not this code |
 | an advisory from `pnpm audit` | published after the lockfile: `frontend-tooling` |
 
 ## 8. First commit
@@ -184,9 +196,8 @@ cd <dest> && git checkout -- . && git clean -fd . && pnpm install --frozen-lockf
 
 When `<dest>` is a subdirectory of a repository:
 
-- Skip step 3. For step 5 follow `frontend-tooling`'s subdirectory procedure; when
-  `git rev-parse --git-path hooks/pre-commit` exists or `core.hooksPath` is set, another tool
-  owns the hook: skip step 5 and say why.
+- Skip step 3. After step 5's check finds no owner, install the hook by `frontend-tooling`'s
+  subdirectory procedure.
 - `<dest>/.github/` and `<dest>/.gitlab-ci.yml` do not run: CI reads only the repository root.
   Merge the repository's forge file into the root pipeline (`frontend-tooling`'s subdirectory
   procedure), delete both copies in `<dest>` and say so; until the merge, CI does not cover the app.
@@ -212,9 +223,10 @@ When `<dest>` is a subdirectory of a repository:
 
 The example is everything named `users` (list in `references/file-map.md`); `/users` in
 `src/api/*.test.ts`, `deploy/headers.test.ts` and `biome-plugins/boundaries.test.ts` is test data:
-keep it.
+keep it, but point the last test of `src/api/fetcher.test.ts`, which calls the generated `getUser`,
+at an operation of the new API.
 
-Write the first real list, detail and form in the example's shapes, then delete the example:
+Write the new pages in the example's shapes, then delete the example:
 
 1. Run `pnpm test` once: the router plugin rewrites `src/routeTree.gen.ts` when Vite or Vitest
    runs; until then `tsc` checks the stale tree.

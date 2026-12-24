@@ -15,7 +15,7 @@ of `script-src 'self'; style-src 'self'` with Trusted Types enforced. Where a ro
 last column wins over the third-party rule. A rule not listed applies as written unless it conflicts
 with one of those constraints (no inline style or script, no Trusted Types policy, no server
 rendering, the React Compiler, Biome's rules): then the constraint wins, and you say which rule you
-did not follow and why. A new conflict is added here, not in the skill that met it.
+did not follow and why.
 
 ## Third-party precedence table: `vercel-react-best-practices`
 

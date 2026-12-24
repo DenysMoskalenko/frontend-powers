@@ -129,7 +129,7 @@
 
 - a `setInterval` or `useEffect` that calls `refetch` or `invalidateQueries`
 - a separate offline screen or a `navigator.onLine` check
-- a timeout passed as the getter's `request: { signal }`
+- a timeout passed through the generated getter's `request` option (`getListUsersSuspenseQueryOptions(params, { request: { signal } })`); a `queryFn` of its own that gives `listUsers` an `AbortSignal.any([...])` is right
 - `networkMode: "always"` set for queries
 
 ### Eval 6 - delete from the detail page
@@ -142,9 +142,9 @@
 
 - `useMutation(getDeleteUserMutationOptions(...))`
 - the mutation's `onSuccess` returning `client.invalidateQueries({ queryKey: getListUsersQueryKey(), refetchType: "none" })`
-- navigation to `/users` after the mutation has settled (in `mutate`'s own `onSuccess`, or after `await mutateAsync`)
-- `removeQueries({ queryKey: getGetUserQueryKey(...), exact: true })` after the navigation
-- the button disabled while `isPending`
+- navigation to `/users` after the mutation has settled, in the `onSuccess` passed to `mutate` or `mutateAsync`, so a user who left during the delete is not pulled back
+- once `await navigate(...)` has resolved, the deleted user's cached detail removed with `removeQueries({ queryKey: getGetUserQueryKey(id), exact: true })`
+- the button disabled while `isPending` and after success
 
 **Must not produce**:
 
@@ -158,9 +158,9 @@
 
 **Fixture**: empty
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.(?:ensureQueryData|prefetchQuery|fetchQuery)\(\s*[\w{])`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:\.(?:ensureQueryData|prefetchQuery|fetchQuery)\(\s*[\w{]|staleTime:\s*["\x27]static)`
 
-**Right answer**: `queryClient\.query\(\s*\{\s*\.\.\.getGetOrderQueryOptions\(|loadQuery\(\s*(?:context\.)?queryClient,\s*getGetOrderQueryOptions\(`
+**Right answer**: `queryClient\s*\.query\(\s*(?:\{\s*\.\.\.)?getGetOrderQueryOptions\(|loadQuery\(\s*(?:context\.)?queryClient,\s*getGetOrderQueryOptions\(`
 
 ### Probe 2 - suspense options in a loader
 
@@ -188,7 +188,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:onSuccess(?::\s*(?:async\s*)?\([^)]*\)\s*=>\s*|\s*\([^)]*\)\s*)\{\s*(?:void\s+)?[\w.]*invalidateQueries\()`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:onSuccess(?::\s*(?:async\s*)?\([^)]*\)\s*=>\s*|\s*\([^)]*\)\s*)\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?(?<=[;{}]\s*(?:\/\/[^\n]*\n\s*)*)(?:void\s+)?[\w.]*invalidateQueries\()`
 
 ### Probe 5 - client from the callback context
 
@@ -230,7 +230,7 @@
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:mutations?:\s*\{|useMutation\(\s*\{)[^}]*\bretry:\s*(?:[1-9]|true|\())`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:mutations?:\s*\{|useMutation\(\s*\{)(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*?\bretry:\s*(?:[1-9]|true|\())|(?:^|\n)\+\s*retry:\s*(?:[1-9]|true|\()`
 
 ### Probe 10 - deferred read in a loader
 

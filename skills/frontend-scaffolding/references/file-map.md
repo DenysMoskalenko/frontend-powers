@@ -19,7 +19,7 @@ replaces it; the full list is under [The users example](#the-users-example).
 | --- | --- | --- |
 | `package.json` | scripts, `devEngines` (pnpm 12.29.0, Node 26.15.0), exact versions: the tested baseline that step 9 moves within each major | `frontend-tooling` |
 | `pnpm-lock.yaml` | the tested dependency set; committed | `frontend-tooling` |
-| `pnpm-workspace.yaml` | release cooldown, `saveExact`, trust policy, `allowBuilds`, skill permissions | `frontend-tooling` |
+| `pnpm-workspace.yaml` | release cooldown, `saveExact`, trust policy, `allowBuilds`, `skills.dirs` | `frontend-tooling` |
 | `tsconfig.json` | the one TypeScript config, `@/*` paths | `frontend-tooling` |
 | `biome.json` | formatter, linter, Tailwind rules, the boundary plugin, no Node globals in browser code | `frontend-tooling` |
 | `biome-plugins/boundaries.grit` | the layer and import rules as a Biome GritQL plugin | `frontend-tooling` |
@@ -72,7 +72,7 @@ replaces it; the full list is under [The users example](#the-users-example).
 | --- | --- | --- |
 | `src/main.tsx` | entry: `zod-config` first, `configureApi`, `createRoot` with the error handlers | `frontend-project-structure` |
 | `src/app/router.tsx` | `createAppRouter`: route tree, context, `defaultErrorComponent`, the `Wrap` provider slot, the failure toasts (titles in `NOTICES`, assertive, persistent, one per reason), the search parser that keeps `?q=1.50` text, focus on the page's `h1` after a path change | `tanstack-router-spa` |
-| `src/app/router.test.tsx` | search values as typed, focus after a path change but not after a search-only change or the first render, a failure toast that stays until dismissed, a repeated failure that updates its toast; **example**: its `/users` paths and handlers | `tanstack-router-spa` |
+| `src/app/router.test.tsx` | search values as typed, focus after a path change but not after a search-only change that keeps the focused control or the first render, a failure toast that stays until dismissed, a repeated failure that updates its toast; **example**: its `/users` paths and handlers | `tanstack-router-spa` |
 | `src/app/query-client.ts` | `createQueryClient(notify)`, retry and error-toast policy, mutations that fail at once offline; no user-facing text | `tanstack-query-api` |
 | `src/app/query-client.test.ts` | which failures the retry policy repeats, and a `silent` query's failed refresh raising no toast | `tanstack-query-api` |
 | `src/app/error-reporting.ts` | `rootErrorHandlers` into `reportError`, `reloadOnStaleChunk(router)` (reloads during a navigation only) | `frontend-code-style` |
@@ -101,7 +101,7 @@ replaces it; the full list is under [The users example](#the-users-example).
 | `src/shared/lib/load-query.ts` | `loadQuery(queryClient, options)`, every loader's read: cached data at once, an invalidated query refetched and awaited | `tanstack-router-spa` |
 | `src/shared/lib/submit-errors.ts` | `submitErrors`: a failed submit's server errors on the rendered fields, the rest as one form message with the request id | `frontend-forms` |
 | `src/shared/hooks/use-app-form.tsx` | `useAppForm` (`createFormHook`): `form.Form`, `form.FormError`, `form.SubmitButton`, `field.TextField`; focus on the first invalid field; `onFieldErrors` for a form in steps | `frontend-forms` |
-| `src/shared/hooks/use-app-form.test.tsx` | a server error for a field the user removed becomes the form message; in a form in steps it opens the field's step | `frontend-forms` |
+| `src/shared/hooks/use-app-form.test.tsx` | a server error for a field the user removed becomes the form message; in a form in steps it opens the field's step; a submit while the page loads new search params is sent | `frontend-forms` |
 
 ## Tests
 
@@ -142,3 +142,5 @@ What changes once the first real list, detail and form compile; delete each file
 - `src/app/router.test.tsx` uses the `users` list and its "New user" link, and
   `src/routes/__root.test.tsx` a held `/users` request: point them at the new list and create
   routes, keeping their cases.
+- The last test of `src/api/fetcher.test.ts` calls the generated `getUser`: point it and its two
+  expected URLs at an operation of the new API with a path parameter.

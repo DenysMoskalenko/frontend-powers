@@ -2,7 +2,7 @@
 name: keycloak-spa-auth
 description: "Use when adding login, sign-in or bearer tokens to the SPA with keycloak-js, or showing UI by role: keycloak.init, updateToken, checkLoginIframe, onLoad check-sso, configureApi getToken and retryToken, a 401 or 403 from the API, a sign-in redirect loop, a _signed-in guard route, sign-out and its form-action, PUBLIC_AUTH_ORIGIN, oidc-client-ts, signed-out sessions in route tests, Playwright against Keycloak. Not for beforeLoad and redirect mechanics (tanstack-router-spa), apiFetch and ApiError (tanstack-query-api), other CSP headers (frontend-deploy)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Keycloak sign-in for a browser-only SPA

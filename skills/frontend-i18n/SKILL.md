@@ -2,7 +2,7 @@
 name: frontend-i18n
 description: "Use when adding translations or a second language to a Vite React SPA, or fixing i18next code: useTranslation, t() keys, Trans components, plural keys _one _few _other, i18next-cli extract --ci, status or lint failing, resources.d.ts and CustomTypeOptions, 'pass these arguments as t() options', fallbackLng, changeLanguage, html lang, translated dates and server error text. Not for date and money formatting rules (frontend-code-style), form wiring (frontend-forms), the test harness (frontend-testing) or wording and tone (web-design-guidelines)."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Translations with i18next
@@ -15,7 +15,7 @@ Wording, tone and error copy belong to `web-design-guidelines`. If that skill is
 
 ## Important
 
-- After adding, renaming or editing a key, run `pnpm i18n:extract`, write the English text and run `pnpm check`: `types --ci` fails until `i18n:extract` regenerates `resources.d.ts` from the edited English text. Other languages may follow; `pnpm i18n:status` fails the release, not the commit.
+- After adding, renaming or editing a key, run `pnpm i18n:extract`, write the English text, run `pnpm i18n:extract` again, then `pnpm check`: the second run regenerates `resources.d.ts` from the edited text, or `types --ci` fails. Other languages may follow; `pnpm i18n:status` fails the release, not the commit.
 - Set `fallbackLng` and `supportedLngs` in `init`: i18next 27 defaults `fallbackLng` to `false`, so a key missing in one language renders as the key instead of the English text.
 - `main.tsx` starts `router.load()`, then renders after the messages: `ready.then(render).catch(startFailed)`, where `startFailed` reports and renders one static message. `ready` rejects when a message file fails, because i18next only emits `failedLoading`; with a session, `Promise.all([..., ready])`.
 

@@ -40,7 +40,7 @@ its own `CSPProvider`.
 | `@emotion/react`, `styled-components` | `<style>` at runtime; styles lost | Tailwind classes |
 | `next-themes` | needs an inline script | `light-dark()` tokens; the `public/theme.js` add-on |
 | `framer-motion` / `motion` 14 with `AnimatePresence mode="popLayout"` or `AnimateView` | `PopChild` and `AnimateView`'s view-transition reset each append a `<style>` | CSS transitions; `motion` 14 `motion.*` and plain `AnimatePresence` pass |
-| `@tanstack/react-virtual` | passes the CSP; `useVirtualizer` is a hook the React Compiler knows it cannot compile, so it silently skips the whole component | virtua |
+| `@tanstack/react-virtual` | passes the CSP; `useVirtualizer` is a hook the React Compiler knows it cannot compile, so it skips the whole component and Biome's `useReactCompiler` fails | virtua |
 | `react-virtuoso` | passes; 22 KB gzip against virtua's 4 KB | virtua |
 | `tailwind-merge`, `clsx`, `class-variance-authority`, `tailwind-variants` | pass; 0.3 to 20 KB gzip for nothing the wrapper contract needs | `cx()` and variant records |
 | `input-otp` 1.5 | appends a `<style>` to `<head>` on mount | Base UI `OTPField` (`@base-ui/react/otp-field`) |
@@ -49,7 +49,7 @@ its own `CSPProvider`.
 | `@mui/material` 9 | styles through Emotion by default: a `<style>` at runtime; a second component system beside Base UI | Base UI wrappers in `src/shared/ui` |
 | `antd` 6 | `@ant-design/cssinjs` writes a `<style>` per component at runtime | Base UI wrappers |
 | `@mantine/core` 9 | `MantineProvider` renders `<style>` elements through `dangerouslySetInnerHTML`, which `style-src 'self'` blocks; a second component system | Base UI wrappers |
-| shadcn/ui | no runtime style of its own; its CLI copies in components built on `cn()` (`clsx` + `tailwind-merge`) with their own token names: a second wrapper contract | the wrappers in this skill |
+| shadcn/ui | no runtime style of its own; its CLI copies in components built on `cn()`, which merges classes, with their own token names: a second wrapper contract | the wrappers in this skill |
 | Sass, Less, CSS Modules | compile to static CSS at build time and pass the CSP; a second styling language that the role tokens and the Biome Tailwind rules do not reach | Tailwind classes; plain CSS in `styles.css` |
 | Google Fonts `<link>` | needs `fonts.googleapis.com` in `style-src` and a font origin | `@fontsource-variable/*` |
 | a chart library | none measured here | run the proof below; it passes only when the grep finds no `<style>` creation, `adoptedStyleSheets`, `insertRule` or `innerHTML`, and the E2E page with a rendered chart (tooltip and legend shown) reports nothing. A chart drawn as React SVG elements with `style={{}}` passes by mechanism; one that builds SVG markup as a string or styles its tooltip with a `<style>` does not |
@@ -253,10 +253,6 @@ export function UsersGrid({ users }: { users: UserResponse[] }) {
   );
 }
 ```
-
-The install lists `@tanstack/react-table  skills` under `Packages awaiting approval:`: decline with
-`pnpm approve '!@tanstack/react-table'`, which writes `skills: false` under `permissions` in
-`pnpm-workspace.yaml`, as the scaffold does for the router.
 
 A cell or row component that receives a stable `row`, `cell` or `column` and reads table state
 through a method (`row.getIsSelected()`) renders stale under the React Compiler. The maintainers'

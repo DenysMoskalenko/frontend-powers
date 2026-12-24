@@ -2,7 +2,7 @@
 name: frontend-tooling
 description: "Use when changing package.json scripts, pnpm-workspace.yaml, tsconfig.json, biome.json, vite.config.ts, knip.json, .pre-commit-config.yaml or the CI files, or adding, removing or upgrading a dependency — ERR_PNPM_NO_MATURE_MATCHING_VERSION, ERR_PNPM_IGNORED_BUILDS, Packages awaiting approval, allowBuilds, devEngines, TS5102 baseUrl, TS5108, biome-ignore, the entry budget, pnpm check or CI failing on config. Not for fixing one lint finding (frontend-code-style), import-boundary rules (frontend-project-structure), Dockerfile or headers (frontend-deploy), or a new app (frontend-scaffolding)."
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # Frontend Tooling
@@ -24,8 +24,8 @@ Names such as `apiFetch`, `ApiError`, `createAppRouter`, `renderRoute` and the `
   package, in `pnpm-workspace.yaml`, with a reason comment. A request that names a version is
   not confirmation: ask before any cooldown exclusion, and exclude every package the error names.
 - Write no configuration key from memory: check `## Prior-version names` first.
-- A new gate step goes into `pnpm check` or a prek hook and into both CI files in the same
-  commit; `.github/workflows/ci.yml` and `.gitlab-ci.yml` always carry the same jobs.
+- A new gate step goes into `pnpm check` or a prek hook and into each CI file the repository
+  keeps, in the same commit; while it keeps both forges' files, they carry the same jobs.
 
 ## References
 
@@ -65,13 +65,13 @@ writes files Biome would lint.
 | What the agent sees | Do |
 |---|---|
 | `ERR_PNPM_NO_MATURE_MATCHING_VERSION` ... `within the minimumReleaseAge cutoff` | `pnpm add <pkg>` with no version takes the newest mature one. Say the version is inside the cooldown and what excluding it means. After the user confirms (or for a needed security fix), list each package the error names (vitest's own `@vitest/*` ship with it) as an exact `"pkg@version"` in `minimumReleaseAgeExclude`, with a comment naming the date to remove them. |
-| `ERR_PNPM_IGNORED_BUILDS` ... `Ignored build scripts: esbuild@0.28.2` | Read the script; add `pkg: false` (`true` only if the package needs it) under `allowBuilds` by hand, with a reason comment. Not `pnpm approve-builds`: with a `permissions` block it writes `permissions.<pkg>.build`, splitting build decisions across two lists. |
+| `ERR_PNPM_IGNORED_BUILDS` ... `Ignored build scripts: esbuild@0.28.2` | Read the script; add `pkg: false` (`true` only if the package needs it) under `allowBuilds` by hand, with a reason comment. |
 
 Every other install error (agent-skill approval, trust downgrade, unrecognized setting, dedupe,
 audit signatures, audit): its output and fix are in `references/package-and-pnpm.md`.
 
 Upgrade with `pnpm update <pkg> --latest`; then `pnpm exec biome migrate --write` for Biome,
-`pnpm api:generate` for orval, the image digest and its tag comment in both CI files for
+`pnpm api:generate` for orval, the image digest and its tag comment in each CI file for
 Playwright. Add a dependency in the same change as its first import, or knip fails; asked to add
 one with no caller named, install it and say that knip reports it until the first import lands.
 Never delete the lockfile.
@@ -79,7 +79,7 @@ Never delete the lockfile.
 ## Runtime and package manager
 
 `devEngines` pins pnpm 12.29.0 and Node 26.15.0 with `onFail: "download"`: any pnpm 12 switches
-to the pin and installs that Node into `node_modules`. Images bootstrap with
+to the pin and links that Node as `node_modules/.bin/node`. Images bootstrap with
 `npm install --global pnpm@$PNPM_VERSION`. A bump edits `devEngines`, `.gitlab-ci.yml` and the
 Dockerfile in one commit. `pnpm outdated` lists both pins, as `pnpm (dev)` and `node (dev)`; the
 package reference has the bump.
@@ -117,9 +117,9 @@ Fixing one finding in code is `frontend-code-style`'s; Dockerfile, wrangler and 
 | `"packageManager": "pnpm@x"` with `corepack enable` | `devEngines.packageManager` with `onFail: "download"`; no corepack in Node 25+ |
 | `.nvmrc`, `actions/setup-node`, `pnpm/action-setup` | `devEngines.runtime`; `pnpm/setup` installs pnpm, Node and dependencies in one step |
 | `.npmrc` `save-exact=true`, `npm_config_store_dir` | `saveExact` in `pnpm-workspace.yaml`; `PNPM_CONFIG_STORE_DIR` |
+| `//host/:_authToken=${NPM_TOKEN}` in the project's `.npmrc` | the same line in the user-level `~/.npmrc`: pnpm 12 ignores the project's |
 | `packageManagerStrict` | removed: `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS` |
 | `auditConfig.ignoreGhsas` | `audit.ignore`; pnpm 12.28 warns that pnpm 13 will not read `auditConfig` |
-| `Agent skills awaiting approval: <pkg>.` (before pnpm 12.23) | `Packages awaiting approval:` with `<pkg>  skills` under it; decline the same way |
 | `"baseUrl": "."`, `"moduleResolution": "node"` | `paths` alone, `module: "preserve"`; TS5102 and TS5108 in TypeScript 7 |
 | `tsconfig.app.json` + `tsconfig.node.json` + `references`, `tsc -b` | one `tsconfig.json`, `tsc` |
 | `build.rollupOptions`, `output.manualChunks`, `advancedChunks` | `build.rolldownOptions.output.codeSplitting` (the scaffold's one group is zod's) |
@@ -130,7 +130,7 @@ Fixing one finding in code is `frontend-code-style`'s; Dockerfile, wrangler and 
 | `react({ babel: { plugins: ["babel-plugin-react-compiler"] } })` | `babel({ presets: [reactCompilerPreset()] })` from `@rolldown/plugin-babel` (TS2353 otherwise) |
 | Biome 1 `files.ignore`, `files.include`, top-level `organizeImports` | `files.includes` with `!` globs; `assist.actions.source.organizeImports`, on by default |
 | Biome `useSortedClasses`, `css.parser.tailwindDirectives` | `useTailwindSortedClasses` (not enabled here); implied by `tailwind.stylesheet` |
-| ESLint with typescript-eslint, Prettier | Biome; typescript-eslint needs TypeScript 6 installed beside 7 until 7.1 ships a new API, and Biome's `types` domain covers what this config enables |
+| ESLint with typescript-eslint, Prettier | Biome; typescript-eslint still needs TypeScript 6 installed beside 7, and Biome's `types` domain covers what this config enables |
 | `eslint-plugin-react-hooks`, `eslint-plugin-react-compiler` | Biome `react` domain and `nursery/useReactCompiler` |
 | husky with lint-staged, lefthook, a `prepare` script | prek with `.pre-commit-config.yaml`, `pnpm hooks` once per clone |
 | size-limit, dependency-cruiser | `entryBudget` in `vite.config.ts`; `biome-plugins/boundaries.grit` |

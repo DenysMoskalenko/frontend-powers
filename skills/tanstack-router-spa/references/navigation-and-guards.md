@@ -114,7 +114,7 @@ export function LeavePrompt({ isDirty }: { isDirty: () => boolean }) {
 | `defaultErrorComponent` | `RouteError` | — | every route's error screen, inside its parent's layout; a route's own `errorComponent` overrides it |
 | `notFoundMode` | not set | `"fuzzy"` | an unknown URL renders the nearest matched parent's `notFoundComponent` |
 
-After the router is built, `createAppRouter` subscribes to `onRendered`: when `fromLocation` is set (not the first render) and `pathChanged` (not a search- or hash-only change), it gives the first `h1` inside `main` `tabIndex = -1` and focuses it with `preventScroll: true`, so a screen reader announces the new page and scroll restoration still holds on Back. The pinned router has no focus management of its own. A page therefore renders exactly one `h1`, inside the root layout's `main`, and sets no `tabIndex` itself.
+After the router is built, `createAppRouter` subscribes to `onRendered`: when `fromLocation` is set (not the first render) and the path changed, or a search- or hash-only change left focus on `body` or on a disabled link, it gives the first `h1` inside `main` `tabIndex = -1` and focuses it with `preventScroll: true`, so a screen reader announces the new page and scroll restoration still holds on Back. The pinned router has no focus management of its own. A page therefore renders exactly one `h1`, inside the root layout's `main`, and sets no `tabIndex` itself.
 
 The `Register` declaration at the bottom of `src/app/router.tsx` is what types `Link`, `useNavigate` and `getRouteApi` everywhere; it names `ReturnType<typeof createAppRouter>`, so a new router option needs no type change.
 

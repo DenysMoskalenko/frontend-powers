@@ -25,7 +25,8 @@ own server error on change, as the scaffold's `TextField` does, and `useBoundFie
 ```tsx,verify
 // file: src/shared/hooks/use-app-form.tsx
 import { createFormHook, createFormHookContexts, useStore } from "@tanstack/react-form";
-import { type ComponentProps, useRef, useState } from "react";
+import { useRouter } from "@tanstack/react-router";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { ApiError, type FieldError } from "@/api/api-error";
 import { submitErrors } from "@/shared/lib/submit-errors";
 import { Button } from "@/shared/ui/button";
@@ -51,6 +52,8 @@ function Form({
   className?: string | undefined;
 }) {
   const form = useFormContext();
+  // No router in a test that renders a form alone.
+  const router = useRouter({ warn: false });
   const ref = useRef<HTMLFormElement>(null);
   // After the errors render, so the screen reader reads the field and its error.
   const focusFirstError = () => {
@@ -88,6 +91,15 @@ function Form({
       className={cx("flex flex-col gap-4", className)}
       onSubmit={(event) => {
         event.preventDefault();
+        // form-core runs a second submit while the first is in flight, and after `reset()` the saved form
+        // stays on screen until the next page has loaded.
+        if (
+          form.state.isSubmitting ||
+          (router?.state.status === "pending" &&
+            router.state.location.pathname !== router.state.resolvedLocation?.pathname)
+        ) {
+          return;
+        }
         // Server errors describe the last attempt; a new one asks the server again.
         for (const name of Object.keys(form.fieldInfo)) setServerErrors(name, undefined);
         void form.handleSubmit().then(() => {
@@ -117,6 +129,8 @@ function SubmitButton({ pending, ...props }: ComponentProps<typeof Button> & { p
       type="submit"
       variant="primary"
       disabled={submitting}
+      // Keyboard focus stays on the button, so a failed submit can be sent again.
+      focusableWhenDisabled
       {...props}
       {...(submitting && { children: pending })}
     />
@@ -206,12 +220,18 @@ function BoundCheckboxField(
   return <CheckboxField {...props} {...field} checked={value} onCheckedChange={change} />;
 }
 
-/** One file; the input stays uncontrolled, a browser forbids setting its value. */
+/** One file; the input stays uncontrolled, a browser only lets code clear it. */
 function BoundFileField(props: BoundProps<ComponentProps<typeof TextField>>) {
-  const { name, error, change, onBlur } = useBoundField<File | null>();
+  const { name, value, error, change, onBlur } = useBoundField<File | null>();
+  const input = useRef<HTMLInputElement>(null);
+  // After a reset the browser's input would still name the old file.
+  useEffect(() => {
+    if (value === null && input.current) input.current.value = "";
+  }, [value]);
   return (
     <TextField
       {...props}
+      ref={input}
       name={name}
       error={error}
       onBlur={onBlur}
@@ -280,8 +300,9 @@ test.each(["0.05", "-0.5", "10.25"])("typing %s stores that number", async (type
   expect(screen.getByRole("spinbutton", { name: "Price" })).toHaveValue(Number(typed));
   expect(submitted).toEqual([Number(typed)]);
 });
-``` `SelectField`
-renders `tailwind-base-ui`'s `src/shared/ui/select-field.tsx` wrapper; the checkbox needs a wrapper of
+```
+
+`SelectField` renders `tailwind-base-ui`'s `src/shared/ui/select-field.tsx` wrapper; the checkbox needs a wrapper of
 the same shape, which `tailwind-base-ui` styles:
 
 ```tsx,verify
@@ -435,7 +456,7 @@ to `src/shared/lib/format-date.ts`; the scaffold does not ship it.
 // file: src/features/events/create-event-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { useBlocker } from "@tanstack/react-router";
+import { useBlocker, useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { useAppForm } from "@/shared/hooks/use-app-form";
@@ -470,6 +491,7 @@ const emptyEvent: z.input<typeof CreateEventBody> = {
 };
 
 export function CreateEventForm({ onCreated }: { onCreated: () => Promise<void> }) {
+  const router = useRouter();
   const create = useMutation({ mutationFn: createEvent, meta: { silent: true } });
   const form = useAppForm({
     defaultValues: emptyEvent,
@@ -477,9 +499,13 @@ export function CreateEventForm({ onCreated }: { onCreated: () => Promise<void> 
     validators: { onDynamic: CreateEventBody },
     onSubmit: async ({ value, formApi }) => {
       // The date input's `YYYY-MM-DD` goes as it is: `new Date()` would shift it a day west of UTC.
-      await create.mutateAsync(value);
-      formApi.reset();
-      await onCreated();
+      await create.mutateAsync(value, {
+        onSuccess: () => {
+          formApi.reset();
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname === resolvedLocation.pathname) void onCreated();
+        },
+      });
     },
   });
   useBlocker({
@@ -598,6 +624,7 @@ progress and cancelling are `tanstack-query-api`'s (`references/files.md`).
 // file: src/features/users/avatar-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { useAppForm } from "@/shared/hooks/use-app-form";
@@ -622,6 +649,7 @@ const uploadAvatar = (userId: string, avatar: File) => {
 };
 
 export function AvatarForm({ userId, onSaved }: { userId: string; onSaved: () => Promise<void> }) {
+  const router = useRouter();
   const upload = useMutation({
     mutationFn: (avatar: File) => uploadAvatar(userId, avatar),
     meta: { silent: true },
@@ -632,9 +660,13 @@ export function AvatarForm({ userId, onSaved }: { userId: string; onSaved: () =>
     validators: { onDynamic: AvatarInput },
     onSubmit: async ({ value, formApi }) => {
       if (!value.avatar) return;
-      await upload.mutateAsync(value.avatar);
-      formApi.reset();
-      await onSaved();
+      await upload.mutateAsync(value.avatar, {
+        onSuccess: () => {
+          formApi.reset();
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname === resolvedLocation.pathname) void onSaved();
+        },
+      });
     },
   });
 
@@ -670,6 +702,7 @@ function UserAvatarPage() {
       <title>Avatar</title>
       <h1 className="font-semibold text-2xl">Avatar</h1>
       <AvatarForm
+        key={userId}
         userId={userId}
         onSaved={() => navigate({ to: "/users/$userId", params: { userId } })}
       />
@@ -716,6 +749,7 @@ so a server error for the second tag arrives as `tags[1]` and lands under that i
 // file: src/features/users/tag-list-form.tsx
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import * as z from "zod";
 import { apiFetch } from "@/api/fetcher";
 import { useAppForm } from "@/shared/hooks/use-app-form";
@@ -733,6 +767,7 @@ const saveTags = (userId: string, data: z.infer<typeof TagsBody>) =>
 const noTags: z.input<typeof TagsBody> = { tags: [] };
 
 export function TagListForm({ userId, onSaved }: { userId: string; onSaved: () => Promise<void> }) {
+  const router = useRouter();
   const save = useMutation({
     mutationFn: (data: z.infer<typeof TagsBody>) => saveTags(userId, data),
     meta: { silent: true },
@@ -742,9 +777,13 @@ export function TagListForm({ userId, onSaved }: { userId: string; onSaved: () =
     validationLogic: revalidateLogic(),
     validators: { onDynamic: TagsBody },
     onSubmit: async ({ value, formApi }) => {
-      await save.mutateAsync(TagsBody.parse(value));
-      formApi.reset();
-      await onSaved();
+      await save.mutateAsync(TagsBody.parse(value), {
+        onSuccess: () => {
+          formApi.reset();
+          const { location, resolvedLocation = location } = router.state;
+          if (location.pathname === resolvedLocation.pathname) void onSaved();
+        },
+      });
     },
   });
 
@@ -794,6 +833,7 @@ function UserTagsPage() {
       <title>Tags</title>
       <h1 className="font-semibold text-2xl">Tags</h1>
       <TagListForm
+        key={userId}
         userId={userId}
         onSaved={() => navigate({ to: "/users/$userId", params: { userId } })}
       />

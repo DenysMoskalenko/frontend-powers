@@ -59,7 +59,7 @@ change needs into its own files.
   test tool is in `devDependencies`, listed in the scaffold's file; nothing is published, so the
   split only documents what reaches the bundle.
 - `devEngines` pins both pnpm and Node with `onFail: "download"`: a pnpm of any 12.x switches to
-  12.29.0 and installs Node 26.15.0 into `node_modules`, locked with integrity in
+  12.29.0 and links Node 26.15.0 as `node_modules/.bin/node`, locked with integrity in
   `pnpm-lock.yaml` (`pnpm exec node -v` prints `v26.15.0` whatever Node the machine has). There
   is no `packageManager` field, no corepack, no `.nvmrc`.
 - `hooks` exists so a fresh clone runs `pnpm hooks` once; there is no `prepare` script, so an
@@ -83,11 +83,9 @@ allowBuilds:
   # Both postinstalls only re-check the platform binary that an optional dependency already installed.
   esbuild: false
   workerd: false
-permissions:
-  "@tanstack/react-router":
-    skills: false
-  "@tanstack/router-plugin":
-    skills: false
+# No agent skills from packages: the project's agent instructions stay the ones it chose.
+skills:
+  dirs: []
 ```
 
 | Key | Why it is set |
@@ -97,7 +95,7 @@ permissions:
 | `trustPolicy: no-downgrade` | Refuses a version published with weaker provenance than an earlier one (a possible account takeover). |
 | `trustPolicyIgnoreAfter: 43200` | Minutes (30 days). Older releases are not checked, because many transitive packages were published before provenance existed. |
 | `allowBuilds` | One line per package with a lifecycle script: `true` runs it, `false` skips it. Each entry carries a comment with the reason. An undecided package fails the install. |
-| `permissions` | pnpm 12 records what a dependency may do. `skills: false` declines the agent skills a package ships. Its `build` capability does what `allowBuilds` does and takes precedence over it. |
+| `skills.dirs: []` | pnpm 12 links the agent skills a direct dependency ships into the project's agent directories after approval. The empty list turns that off, and no install asks. |
 
 pnpm 12 reads the project's install behaviour from this file; `npm_config_*` variables no longer
 configure it (`PNPM_CONFIG_STORE_DIR` is the CI store variable). `.npmrc` still carries how to
@@ -105,8 +103,11 @@ reach and trust a registry: `registry` and `@scope:registry` URLs, `//host/:_aut
 and the `ca`, `cafile`, `cert` and `key` settings. The project's `.npmrc` is read first, then
 pnpm's `auth.ini`, then `~/.npmrc`. Never delete or empty a `.npmrc` that holds one of those:
 move only a behaviour setting (`save-exact`, `store-dir`, `strict-peer-dependencies`, a proxy)
-into `pnpm-workspace.yaml`, where pnpm 12 reads it, and keep a token out of git (an environment
-variable in `${NPM_TOKEN}` form, or `auth.ini`).
+into `pnpm-workspace.yaml`, where pnpm 12 reads it, and a token into the user-level `~/.npmrc` or
+`auth.ini`, as `${NPM_TOKEN}`; each CI job writes the same line to its `~/.npmrc` before it installs.
+In the project's `.npmrc` pnpm 12 does not expand the variable
+(`[WARN] Ignored project-level auth setting`), so the registry answers 401, and a literal token
+there ends up in git.
 An unknown or misspelled key fails every command with `ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS`;
 the removed build lists (`onlyBuiltDependencies` and its siblings) are accepted and silently
 ignored, which is worse.
@@ -124,7 +125,7 @@ ignored, which is worse.
 | Upgrade Vitest | `pnpm update vitest @vitest/coverage-v8 --latest` | The two move together, at the same version. |
 | Upgrade Biome | `pnpm update @biomejs/biome --latest`, then `pnpm exec biome migrate --write` | Rewrites renamed keys; nursery rules can change in a minor. |
 | Upgrade orval | `pnpm update orval --latest`, then `pnpm api:generate` | A newer orval can rewrite the generated client; commit it in the same change, or CI fails on the drift. |
-| Upgrade Playwright | `pnpm update @playwright/test --latest` | Change both CI files' Playwright image, digest and tag comment, to the same version in the same commit. |
+| Upgrade Playwright | `pnpm update @playwright/test --latest` | Change the Playwright image, digest and tag comment in each CI file to the same version in the same commit. |
 
 `saveExact` applies only to a bare name: `pnpm add pkg@3` or `pkg@^3` writes `^3.0.6`, `pkg@~3.0`
 writes `~3.0.6`, and a bare `pnpm add pkg` on a package already listed keeps its existing range.
@@ -193,9 +194,8 @@ Error: ERR_PNPM_IGNORED_BUILDS
 Read what the script does (`node_modules/<pkg>/package.json` `scripts`), then add one line under
 `allowBuilds` with a comment: `false` when it only re-checks or downloads a binary that an
 optional dependency already installed, `true` when the package does not work without it. Write
-the entry by hand: because the file has a `permissions` block, `pnpm approve-builds` writes
-`permissions.<pkg>.build` instead, which splits build decisions across two lists. Never pass
-`--ignore-scripts` or set `dangerouslyAllowAllBuilds`.
+the entry by hand: `pnpm approve-builds` leaves out the reason. Never pass `--ignore-scripts` or
+set `dangerouslyAllowAllBuilds`.
 
 A release with weaker provenance than its predecessors:
 
@@ -220,29 +220,8 @@ Fix the spelling or replace the key with its pnpm 12 name.
 
 ## Agent skills that dependencies ship
 
-pnpm 12 links the agent skills a direct dependency ships (`skills/<name>/SKILL.md`) into the
-project's agent directories after approval, and an install prints:
-
-```text
-Packages awaiting approval:
-  @tanstack/react-router  skills
-  @tanstack/router-plugin  skills
-
-Run "pnpm approve" to review the packages awaiting approval.
-```
-
-The install still succeeds. Decline them unless the user asks for them, so the project's agent
-instructions stay the ones it chose:
-
-```bash
-pnpm approve '!@tanstack/react-router' '!@tanstack/router-plugin'
-```
-
-That writes `permissions.<pkg>.skills: false` (quoting scoped names the way the file already does,
-double quotes in the scaffold's; either quoting is valid YAML). `pnpm approve <pkg>` approves instead; `pnpm permissions` lists what is
-granted, denied and waiting. Always name the packages: without a terminal (an agent's shell, CI)
-a bare `pnpm approve` fails with `"pnpm approve" without package arguments or --all requires an
-interactive terminal`.
+An install that lists `<pkg>  skills` under `Packages awaiting approval:` has no `skills: { dirs: [] }`
+in `pnpm-workspace.yaml`: add it unless the user wants those skills.
 
 ## Lockfile, dedupe and audit
 

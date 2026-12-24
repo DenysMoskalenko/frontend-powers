@@ -36,7 +36,8 @@ A download is an action, not cached server state: run the generated function as 
 `mutationFn` with `onSuccess: (file) => saveFile(file, "report.pdf")`; a `text/csv` export arrives
 as a string, so save it as `saveFile(new Blob([text], { type: "text/csv" }), "users.csv")`, and an
 empty file resolves `undefined`, which has nothing to save. Disable the button while
-`isPending`, and set `meta: { silent: true }` with the error rendered next to the button, because
+`isPending`, with `focusableWhenDisabled` so keyboard focus stays on it, and set
+`meta: { silent: true }` with the error rendered next to the button, because
 the mutation toast says the change was not saved. The file name comes from the app: `apiFetch`
 returns the body only, not `Content-Disposition`. The read timeout stops at the response headers,
 so a slow file still arrives whole.

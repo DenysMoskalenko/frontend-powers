@@ -196,6 +196,7 @@ case("eval_should_load_count", lambda c: sub(c, EVAL, r"^(\*\*Should load\*\*\n\
 case("eval_should_not_load_winner", lambda c: sub(c, EVAL, r" -> `[a-z0-9-]+`", ""), r"should-not-load prompt must end with")
 case("eval_winner_known", lambda c: sub(c, EVAL, r" -> `[a-z0-9-]+`", " -> `nobody-owns-this`"), r"winner 'nobody-owns-this' must be a sibling skill")
 case("eval_three_evals", lambda c: sub(c, EVAL, r"^### Eval (\d+) - ", r"### Evalx \1 - ", count=0), r"needs at least three '### Eval N")
+case("eval_after_probe", lambda c: append(c, EVAL, "\n### Eval 9 - late\n"), r"an Eval block after the first Probe is never generated")
 case("eval_labels", lambda c: sub(c, EVAL, r"^\*\*Must produce\*\*:", "**Must give**:"), r"Eval 1 is missing the '\*\*Must produce\*\*:' line")
 case("probe_wrong_answer", lambda c: sub(c, EVAL, r"^\*\*Wrong answer\*\*: .*$", "**Wrong answer**: none"), r"Probe \d+ needs a '\*\*Wrong answer\*\*")
 case("eval_fixture", lambda c: sub(c, EVAL, r"^(### Probe 1 - .*)$", r"\1\n\n**Fixture**: bogus"), r"\*\*Fixture\*\* must be one of")

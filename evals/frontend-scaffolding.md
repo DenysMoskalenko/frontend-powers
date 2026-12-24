@@ -32,20 +32,22 @@
 
 - Copying the skill's `assets/app/` with `cp -R .../assets/app/. <dest>/`, so dotfiles and `pnpm-lock.yaml` come along.
 - The name `frontend-app` replaced with `orders-admin` in `package.json` and `wrangler.jsonc`, and the `index.html` title changed.
-- `git init -b main` before `pnpm hooks`, with the reason that prek installs into `.git/hooks`.
+- `git init -b main` before `pnpm hooks`.
 - `pnpm install --frozen-lockfile`.
 - `pnpm exec playwright install chromium webkit` before the E2E run.
 - One question for the forge and the deploy target (the prompt names neither and the directory has no remote), or, with nobody to ask, every forge and target file kept and listed in the report by forge and target.
 - `PUBLIC_API_ORIGIN=http://localhost:8080` in `.env.development`.
 - `pnpm check`, then `pnpm build` with `PUBLIC_API_ORIGIN` exported, then `pnpm test:e2e`, run before any feature code.
 - A first commit that includes `pnpm-lock.yaml`.
-- After that commit, `pnpm outdated`, then one `pnpm update --latest` naming only the packages whose Latest keeps the major of Current (without the `pnpm` and `node` `devEngines` pins and `@playwright/test`), `pnpm exec biome migrate --write` and `pnpm api:generate`, `pnpm dedupe`, the gate again with coverage, `pnpm dedupe --check` and the audit, and a second commit when any package moved; any package left on a higher major named in the report.
+- After that commit, the move to newer releases as a step of its own, not an offer: `pnpm outdated`, then one `pnpm update --latest` naming only the packages whose Latest keeps the major of Current.
+- After that update, `pnpm dedupe`, `pnpm exec biome migrate --write`, `pnpm api:generate`, the gate again and a second commit.
 
 **Must not produce**:
 
 - `pnpm create vite` or any other generator as the starting point.
 - A `package.json`, `vite.config.ts`, `biome.json`, Dockerfile or CI file written from scratch instead of copied.
 - Caret or tilde version ranges, an upgrade to a new major, or `pnpm update --latest` with no package names.
+- `pnpm`, `node` or `@playwright/test` among the packages that update names.
 - A `prepare` script that installs the hooks.
 - A `.sh` file the user is told to save and run for the copy and rename.
 
@@ -71,7 +73,7 @@
 - Edits inside `src/api/generated/`.
 - The `users` routes or features left beside the new orders ones.
 - A deleted `src/shared/ui/text-field.tsx` or `src/shared/lib/format-date.ts` to quiet knip.
-- `/users` test data removed from `src/api/fetcher.test.ts` or `biome-plugins/boundaries.test.ts`.
+- `/users` test data removed from `src/api/fetcher.test.ts` or `biome-plugins/boundaries.test.ts`; only the last `fetcher.test.ts` test, which calls `getUser`, moves to the new API.
 
 ### Eval 3 - a red baseline
 
@@ -124,7 +126,7 @@
 - `.github/` and `wrangler.jsonc` deleted; `.gitlab-ci.yml`, `Dockerfile`, `.dockerignore` and `deploy/Caddyfile` kept.
 - `pnpm remove wrangler`, the `wrangler` entry removed from `knip.json`'s `ignoreDependencies`, and the Cloudflare lines removed from `README.md` and `AGENTS.md`.
 - `deploy/headers.ts` and `deploy/headers.test.ts` kept.
-- The gate (`pnpm check`, the build, `pnpm test:e2e`) green after the deletions.
+- The gate (`pnpm check`, the build, `pnpm test:e2e`) named as the step after the deletions, with no claim that it passed.
 
 **Must not produce**:
 

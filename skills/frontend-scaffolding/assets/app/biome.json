@@ -23,8 +23,19 @@
         "noFloatingPromises": "error",
         "noMisusedPromises": "error",
         "noTailwindArbitraryValue": "error",
+        "noTailwindConflictingClasses": "error",
         "noTailwindLegacyUtilities": "error",
         "noTailwindRawColors": { "level": "error", "options": { "allowBlackAndWhite": false } },
+        "noTailwindRestrictedClasses": {
+          "level": "error",
+          "options": {
+            "classes": {
+              "h-screen": { "use": "h-dvh" },
+              "max-h-screen": { "use": "max-h-dvh" },
+              "min-h-screen": { "use": "min-h-dvh" }
+            }
+          }
+        },
         "noTailwindRestyledComponents": "error",
         "useExhaustiveSwitchCases": "error",
         "useReactCompiler": "error",
@@ -55,7 +66,42 @@
       "linter": {
         "rules": {
           "correctness": { "noNodejsModules": "error" },
+          "nursery": {
+            "noJsRestrictedProperties": {
+              "level": "error",
+              "options": {
+                "entries": [
+                  {
+                    "object": "URL",
+                    "property": "parse",
+                    "message": "Newer than the browser floor: new URL() in try/catch."
+                  },
+                  {
+                    "property": "useLoaderData",
+                    "message": "Does not follow cache updates: useSuspenseQuery with the loader's key."
+                  },
+                  {
+                    "property": "ensureQueryData",
+                    "message": "Deprecated, and returns invalidated data: loadQuery."
+                  },
+                  { "property": "fetchQuery", "message": "Deprecated: queryClient.query()." },
+                  { "property": "prefetchQuery", "message": "Deprecated: queryClient.query()." }
+                ]
+              }
+            }
+          },
           "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@tanstack/react-form": {
+                    "importNames": ["useForm"],
+                    "message": "useAppForm from @/shared/hooks/use-app-form."
+                  }
+                }
+              }
+            },
             "noRestrictedGlobals": {
               "level": "error",
               "options": {
@@ -92,6 +138,26 @@
       "linter": {
         "domains": { "playwright": "recommended" },
         "rules": { "suspicious": { "noConsole": "off" } }
+      }
+    },
+    {
+      "includes": ["e2e/*.spec.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": {
+                    "importNames": ["test", "expect"],
+                    "message": "./fixtures.ts, or the console and CSP guard never runs."
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]

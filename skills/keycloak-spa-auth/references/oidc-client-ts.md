@@ -56,8 +56,7 @@ export async function startOidc(settings: {
   const answer = new URLSearchParams(
     location.pathname === appUrl.pathname ? location.hash.slice(1) : "",
   );
-  const state =
-    answer.has("code") || answer.has("error") ? answer.get("state")?.split(";")[0] : undefined;
+  const state = answer.has("code") || answer.has("error") ? answer.get("state") : null;
   // An answer to a sign-in this browser never started (a crafted or stale link) is dropped, as
   // keycloak-js does; signinRedirectCallback would reject it on every reload of that URL.
   if (state && !localStorage.getItem(`oidc.${state}`)) {
@@ -65,7 +64,8 @@ export async function startOidc(settings: {
   } else if (state) {
     user = await manager.signinRedirectCallback(location.href);
     // `.` resolves the router path below the app's root.
-    const reopenAt = new URL(`.${sameOriginPath(user.url_state)}`, appUrl);
+    const returnTo = typeof user.state === "string" ? user.state : null;
+    const reopenAt = new URL(`.${sameOriginPath(returnTo)}`, appUrl);
     history.replaceState(history.state, "", reopenAt);
   }
   const justSignedOut = take(SIGNED_OUT_KEY) !== null && !user;
@@ -99,7 +99,7 @@ export async function startOidc(settings: {
       return user?.access_token;
     },
     async signIn(returnTo) {
-      await manager.signinRedirect({ url_state: returnTo, redirectMethod: "replace" });
+      await manager.signinRedirect({ state: returnTo, redirectMethod: "replace" });
       return new Promise<never>(() => {});
     },
     async signOut() {
@@ -161,7 +161,7 @@ OpenID provider (its issuer URL): sign-in, a refresh near expiry, sign-out by fo
 |---|---|
 | `userStore`: `sessionStorage` | tokens stay in memory: `WebStorageStateStore` over `InMemoryWebStorage` |
 | `automaticSilentRenew: true` | a timer one minute before expiry renews forever and keeps idle tabs signed in; renew on demand instead |
-| `stateStore`: `localStorage` | kept: only the request state and PKCE verifier, under `oidc.<state>`, removed on the callback |
+| `stateStore`: `localStorage` | kept: only the request state with its return path and PKCE verifier, under `oidc.<state>`, removed on the callback |
 | `response_mode`: unset | the provider's default for the code flow, the query string, which puts `code` and `state` in the app server's access log: set to `"fragment"`. The answer is read only at the app's root, from the fragment, by `state` plus `code` or `error`; a page's own `?state=` is left alone (run) |
 | `signinRedirectCallback()` with an unknown `state` | rejects with `No matching state found in storage`, so a crafted or stale link would stop the app from starting on every load. `startOidc` drops an answer whose `state` has no `oidc.<state>` entry in `localStorage` (the `stateStore` prefix) and starts signed out (run) |
 | `monitorSession: false` | kept: the check-session iframe needs third-party cookies |
@@ -169,7 +169,7 @@ OpenID provider (its issuer URL): sign-in, a refresh near expiry, sign-out by fo
 | concurrent `signinSilent()` | not serialized by the library: two parallel refreshes spend a rotated refresh token twice, so `renew` is single-flight |
 | `ErrorResponse` | thrown for an error answer from the provider (`invalid_grant`): the session ended (run) |
 | `signoutRedirect()` | a GET with `id_token_hint` in the query, and no POST option: `signOut` posts a form to the discovery document's `end_session_endpoint` instead, as keycloak-js does, and the CSP's `form-action` names the provider's origin (session-module reference) |
-| `url_state` | travels through the provider in `state` and returns on `User.url_state`: the return path, still checked with `sameOriginPath` (run) |
+| `state` | kept in `localStorage` under `oidc.<state>`, so the provider sees only the id, and returned on `User.state`: the return path, still checked with `sameOriginPath` (run) |
 
 Older examples keep the defaults: tokens in `sessionStorage` and `automaticSilentRenew: true`. Here
 the user store is `InMemoryWebStorage` and a token renews on demand.

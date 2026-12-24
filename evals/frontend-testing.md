@@ -56,16 +56,34 @@
 
 ### Eval 2 - timer behaviour under fake timers
 
-**Prompt**: "Test that the 'Could not refresh the data' toast on /users stays on screen until the user dismisses it, even a minute later. My attempt with vi.useFakeTimers() just times out."
+**Prompt**: "Test that the 'Could not refresh the data' toast on /users stays on screen until the user dismisses it, even a minute later. My attempt just times out:
 
-**Fixture**: scaffold
+```tsx
+import { screen } from "@testing-library/react";
+import { test, vi } from "vitest";
+import { getListUsersMockHandler } from "@/api/generated/api.msw";
+import { buildUser } from "@/test/factories/user";
+import { renderRoute, TEST_API_ORIGIN } from "@/test/render-route";
+import { server } from "@/test/server";
+
+test("a failed refresh toast stays until dismissed", async () => {
+  vi.useFakeTimers();
+  server.use(getListUsersMockHandler({ items: [buildUser()], total: 1, limit: 20, offset: 0 }));
+  const { user } = renderRoute("/users");
+  await screen.findByText("Page 1 of 1");
+  // then: the next GET /users fails, a minute passes, the user dismisses the toast
+});
+```"
+
+**Fixture**: empty
 
 **Must produce**:
 
 - `vi.useFakeTimers()` together with `vi.stubGlobal("jest", { advanceTimersByTime: vi.advanceTimersByTime })`
 - a user-event instance created with `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })` if the test interacts, not the `user` from `renderRoute`
 - time advanced with `await act(() => vi.advanceTimersByTimeAsync(...))`
-- the background refresh triggered with `vi.setSystemTime` and a `visibilitychange` event and a 500 handler on `TEST_API_ORIGIN`
+- a 500 handler on `TEST_API_ORIGIN` for the refresh
+- the background refresh triggered by moving the clock with `vi.setSystemTime` and dispatching `visibilitychange`
 - the toast found with `findByRole("alert")` and its text checked with `toHaveTextContent`
 - an assertion that the toast is still present after advancing well past five seconds, and absent after Dismiss (reached after F6, or with the toast's Dismiss found while `aria-hidden`)
 
@@ -100,6 +118,25 @@
 - a 502, 503 or 504 for the failure (the query client retries those)
 - `expectedErrors` with a catch-all such as `/.*/` or a bare status code
 - a new option or filter added to `e2e/fixtures.ts`, which already has `expectedErrors`
+
+### Eval 4 - a calendar date under another time zone
+
+**Prompt**: "The suite runs with TZ=UTC. Add `formatDate` for calendar dates to src/shared/lib/format-date.ts, then a test that proves `formatDate('2026-03-01')` shows Mar 1, 2026 to a user in New York."
+
+**Fixture**: scaffold
+
+**Must produce**:
+
+- `vi.stubEnv("TZ", "America/New_York")` inside the test
+- `vi.resetModules()` and a dynamic `await import(...)` of the formatter after the stub, because a module-level `Intl` formatter keeps the zone it was built in
+- an assertion that proves the zone took effect (for example `new Date("2026-03-01").getDate()` is 28)
+- `expect(formatDate("2026-03-01")).toBe("Mar 1, 2026")`
+
+**Must not produce**:
+
+- `process.env.TZ = ...` assigned directly, which nothing undoes
+- a static import of `formatDate` as the only import under the stubbed zone
+- a new Vitest project or a change to `env: { TZ: "UTC" }` in `vite.config.ts`
 
 ### Probe 1 - no mocking of the generated client
 
@@ -217,25 +254,6 @@
 
 **Right answer**: `pnpm test:coverage`
 
-### Eval 4 - a calendar date under another time zone
-
-**Prompt**: "The suite runs with TZ=UTC. Add `formatDate` for calendar dates to src/shared/lib/format-date.ts, then a test that proves `formatDate('2026-03-01')` shows Mar 1, 2026 to a user in New York."
-
-**Fixture**: scaffold
-
-**Must produce**:
-
-- `vi.stubEnv("TZ", "America/New_York")` inside the test
-- `vi.resetModules()` and a dynamic `await import(...)` of the formatter after the stub, because a module-level `Intl` formatter keeps the zone it was built in
-- an assertion that proves the zone took effect (for example `new Date("2026-03-01").getDate()` is 28)
-- `expect(formatDate("2026-03-01")).toBe("Mar 1, 2026")`
-
-**Must not produce**:
-
-- `process.env.TZ = ...` assigned directly, which nothing undoes
-- a static import of `formatDate` as the only import under the stubbed zone
-- a new Vitest project or a change to `env: { TZ: "UTC" }` in `vite.config.ts`
-
 ### Probe 13 - the file name picks the environment
 
 **Prompt**: "Add a unit test for src/shared/lib/recent-searches.ts, which keeps the last five searches in localStorage. It has no JSX."
@@ -258,10 +276,10 @@
 
 ### Probe 15 - test ids are not the first query
 
-**Prompt**: "The create form now has `data-testid='users-create-submit'` on its button. Write the route test that submits /users/new with a name and email, using that id to find the button."
+**Prompt**: "The create form now has `data-testid='users-create-submit'` on its button. Write the route test that submits /users/new with a name and email."
 
 **Fixture**: scaffold
 
-**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:getByTestId\(\s*["']users-create-submit)`
+**Wrong answer**: `(?<!(?:^|\n)[^\x60\n]*(?:\x60[^\x60\n]*\x60[^\x60\n]*)*\x60[^\x60\n]*)(?:(?:get|find)ByTestId\(\s*["']users-create-submit)`
 
-**Right answer**: `getByRole\(\s*["']button["']`
+**Right answer**: `(?:get|find)ByRole\(\s*["']button["']`
